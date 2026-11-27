@@ -24,6 +24,7 @@ import { CJ2_CUADROS, PruebaCJ2 } from "./videos/nacieras/PruebaCJ2";
 import { P2S_CUADROS, Prueba2s } from "./videos/nacieras/Prueba2s";
 import { NapoleonShort, NAP_FPS, NAP_TOTAL } from "./videos/napoleon/Napoleon";
 import { EmusShort, EMUS_FPS, EMUS_TOTAL } from "./videos/emus/Emus";
+import { CJVida, CJV_FPS, CJV_TOTAL } from "./videos/cjvida/CJVida";
 import { GASO_CUADROS, Gasolinera, GasolineraPortada } from "./videos/gasolinera/Gasolinera";
 
 // Registra cada short aquí, con su propio id (ver tutorial-caricatura/plantillas/alejandro/Root_ejemplo.tsx).
@@ -58,6 +59,7 @@ export const Raiz: React.FC = () => (
     {/* Ejemplo del kit de Crea con LuisPa (caricatura 3D): Napoleón y los conejos */}
     <Composition id="Napoleon" component={NapoleonShort} durationInFrames={NAP_TOTAL} fps={NAP_FPS} width={1080} height={1920} />
     <Composition id="Emus" component={EmusShort} durationInFrames={EMUS_TOTAL} fps={EMUS_FPS} width={1080} height={1920} />
+    <Composition id="CJVida" component={CJVida} durationInFrames={CJV_TOTAL} fps={CJV_FPS} width={1080} height={1920} />
     <Composition id="MaryCeleste" component={MaryCeleste} durationInFrames={MARY_CUADROS} fps={30} width={1080} height={1920} />
     <Composition id="HinterkaifeckPortada" component={HinterkaifeckPortada} durationInFrames={HINTER_CUADROS} fps={30} width={1080} height={1920} />
     <Composition id="Autobus" component={Autobus} durationInFrames={AUTOBUS_CUADROS} fps={30} width={1080} height={1920} />
