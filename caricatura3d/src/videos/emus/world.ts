@@ -49,7 +49,7 @@ export class World {
       m.layers.set(NOINK); m.renderOrder = 0; this.clouds.add(m);
     }
     R.add(this.clouds);
-    this.sun.castShadow = true; this.sun.shadow.mapSize.set(4096, 4096);
+    this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048);
     this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.03;
     R.add(this.sun, this.sun.target, this.hemi);
     // huecos en el trigo donde van personas y la ametralladora en primer plano

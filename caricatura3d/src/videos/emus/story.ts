@@ -20,9 +20,9 @@ export const layersAt = (f: number): { shot: number; w: number }[] => {
 };
 /** muestras de desenfoque de movimiento y obturador (en cuadros) */
 export const blurAt = (_f: number, shot: number) => {
-  if (shot === 3) return { n: 8, shutter: 1.0 };
-  if (shot === 4) return { n: 6, shutter: 0.9 };
-  return { n: 3, shutter: 0.6 };
+  if (shot === 3) return { n: 2, shutter: 0.9 };
+  if (shot === 4) return { n: 2, shutter: 0.8 };
+  return { n: 1, shutter: 0.6 };
 };
 
 export const WORDS: { a: number; b: number; w: string }[] = [
