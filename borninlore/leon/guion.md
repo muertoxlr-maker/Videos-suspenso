@@ -29,18 +29,18 @@ Los juegos nunca cuentan tu infancia. Solo sabemos que naces en mil novecientos 
 
 Lo logras. Tu primer día de trabajo es en Raccoon City, en mil novecientos noventa y ocho. Llegas de noche… y la ciudad está llena de zombis. Un virus de la empresa Umbrella.
 
-En una gasolinera conoces a Claire Redfield. Se separan. En la comisaría no queda nadie vivo. Una mujer de vestido rojo te salva la vida: Ada Wong. Dice que es del FBI. Miente. Recuérdalo.
+En una gasolinera conoces a Claire Redfield. Se separan. En la comisaría no queda nadie vivo. Y un gigante de gabardina y sombrero te persigue por los pasillos. Una mujer de vestido rojo te salva la vida: Ada Wong. Dice que es del FBI. Miente. Recuérdalo.
 
 Encuentras a Sherry, una niña sola. Su papá, William Birkin, se inyectó su propio virus y se volvió un monstruo. Ada cae al vacío. Escapas en tren. Detrás de ti, un misil borra la ciudad entera.
 
-Tu primer día de trabajo… fue el último de Raccoon City.
+Tu primer día de trabajo… fue el último día de Raccoon City.
 
 El gobierno te recluta como agente. Seis años después, tu misión: rescatar a Ashley, la hija del presidente. La secuestró una secta en un pueblo de España.
 
-Los aldeanos tienen un parásito. Y a ti también te lo meten. Luis, un científico, te ayuda y muere. Krauser, tu antiguo compañero, te traiciona. Y en medio de todo… una mujer de rojo. Ada. Otra vez.
+Los aldeanos te persiguen con hachas y motosierras. Tienen un parásito. Y a ti también te lo meten. Luis, un científico, te ayuda y muere. Krauser, tu antiguo compañero, te traiciona. Y en medio de todo… una mujer de rojo. Ada. Otra vez.
 
-Te sacas el parásito con un láser. Vences al líder de la secta. Y escapas con Ashley en una moto acuática, mientras la isla explota.
+Te sacas el parásito con un láser. Vences al líder de la secta. Ashley grita tu nombre todo el camino. Y escapan en una moto acuática, mientras la isla explota.
 
-Años después, el presidente, tu amigo, se convierte en zombi. Y tienes que dispararle tú.
+Años después, el presidente Benford, tu amigo, quiere contar la verdad de Raccoon City. Pero en un ataque se convierte en zombi. Y tienes que dispararle tú.
 
 Nada mal para un bebé sin placa. Sobreviviste a Raccoon City, salvaste a la hija del presidente, y sigues de pie.
