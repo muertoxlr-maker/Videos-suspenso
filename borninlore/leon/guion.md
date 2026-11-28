@@ -11,7 +11,7 @@
 Claire Redfield: la chica de la moto · Ada Wong: la mujer del vestido rojo · Sherry Birkin: una niña sola en la ciudad · William Birkin: el científico del virus G · Ashley Graham: la hija del presidente · Luis Sera: un científico que te ayuda · Jack Krauser: tu antiguo compañero · Osmund Saddler: el líder de la secta · Adam Benford: el presidente, tu amigo.
 
 ## Notas de lore revisadas
-- Leon nace en 1977. Los juegos no cuentan su infancia: se dice en voz alta y se dibuja algo genérico.
+- Leon nace en 1977. Los juegos no cuentan su infancia: se inventa una creíble (pueblo tranquilo, juega a ser policía, defiende al más chico, siempre llega tarde). El «llegas tarde» se paga en RE2, donde llega tarde a su primer día.
 - 29 de septiembre de 1998: su primer día en la policía de Raccoon City. La ciudad ya está infectada por el virus T de Umbrella.
 - Conoce a Claire Redfield, a Ada Wong y a Sherry Birkin. William Birkin se inyecta el virus G. La ciudad se destruye con un misil el 1 de octubre de 1998.
 - Después, el gobierno lo recluta como agente especial (a cambio de la seguridad de Sherry).
@@ -25,9 +25,9 @@ Claire Redfield: la chica de la moto · Ada Wong: la mujer del vestido rojo · S
 
 ¿Qué pasaría si nacieras como Leon, de Resident Evil? Serías un bebé común y corriente. Sin placa. Sin pistola. Sin idea de lo que viene.
 
-Los juegos nunca cuentan tu infancia. Solo sabemos que naces en mil novecientos setenta y siete y que creces queriendo ser policía.
+Naces en mil novecientos setenta y siete, en un pueblo tranquilo de Estados Unidos. De niño juegas a ser policía con una pistola de juguete, y siempre defiendes al más chico del salón. Pero tienes un defecto: siempre llegas tarde. A la escuela. A las fiestas. A todo. Guarda ese dato.
 
-Lo logras. Tu primer día de trabajo es en Raccoon City, en mil novecientos noventa y ocho. Llegas de noche… y la ciudad está llena de zombis. Un virus de la empresa Umbrella.
+Creces y lo logras: eres policía. Tu primer día de trabajo es en Raccoon City, en mil novecientos noventa y ocho. Y como siempre… llegas tarde. Llegas de noche… y la ciudad está llena de zombis. Un virus de la empresa Umbrella.
 
 En una gasolinera conoces a Claire Redfield. Se separan. En la comisaría no queda nadie vivo. Y un gigante de gabardina y sombrero te persigue por los pasillos. Una mujer de vestido rojo te salva la vida: Ada Wong. Dice que es del FBI. Miente. Recuérdalo.
 
