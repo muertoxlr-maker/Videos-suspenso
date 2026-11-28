@@ -10,7 +10,7 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split("?")[0]
 await new Promise(r=>srv.listen(port,r));
 const b=await puppeteer.launch({executablePath:process.env.CHROME||"/usr/bin/google-chrome",headless:"new",args:["--no-sandbox","--font-render-hinting=none","--disable-gpu"]});
 const pg=await b.newPage();await pg.setViewport({width:1080,height:1920,deviceScaleFactor:+(process.env.SCALE||1)});pg.on("pageerror",e=>console.error("ERR",e.message));pg.on("console",m=>{const t=m.text();if(!/404/.test(t))console.log(t)});
-await pg.goto(`http://127.0.0.1:${port}/`,{waitUntil:"networkidle0"});await pg.evaluate(()=>document.fonts.ready);
+await pg.goto(`http://127.0.0.1:${port}/${process.env.Q||""}`,{waitUntil:"networkidle0"});await pg.evaluate(()=>document.fonts.ready);
 if(still){for(const t of list){await pg.evaluate(t=>setTime(t),t);await pg.screenshot({path:path.join(out,`s_${t.toFixed(2)}.jpg`),type:"jpeg",quality:88})}}
 else{const N=Math.round((t1-t0)*30),F0=Math.round(t0*30);const tl=Date.now();
  for(let i=0;i<N;i++){const fr=F0+i;const t=fr/30;await pg.evaluate(t=>setTime(t),t);await pg.screenshot({path:path.join(out,`f_${String(fr).padStart(5,"0")}.jpg`),type:"jpeg",quality:92});

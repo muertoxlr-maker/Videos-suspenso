@@ -110,9 +110,10 @@ function gameTitle(T, at, x, y) {
 // ======================= TOMAS =======================
 // 1 · gancho: Leon de RE4
 shot(0, 4.46, (T, t) => {
-  let s = bgVillage() + ell(540, 1634, 160, 16, '#000', 0, OUT, 'opacity=".3"') + place(breathe(leonFigure({ head: { brow: "det" } }), T), 540, 1634, 1080);
-  s += nameBanner(T, 2.0, 540, 200, 'LEON') + gameTitle(T, 2.9, 540, 390);
-  return push(s, t, 4.46, 1000, 1.0, 1.06);
+  let s = bgVillage() + ell(540, 1634, 160, 16, '#000', 0, OUT, 'opacity=".3"') + place(breathe(leonFigure({ head: { brow: "det" } }), T), 540, 1660, INTRO_V ? 960 : 1080);
+  s += INTROS[INTRO_V] ? INTROS[INTRO_V](T) : nameBanner(T, 2.0, 540, 200, 'LEON') + gameTitle(T, 2.9, 540, 390);
+  const [dx, dy] = INTRO_V === 'E' ? shake(T, 2.12, 16, 0.4) : [0, 0];
+  return cam(s, 1.0 + 0.06 * eio(cl(t / 4.46)), 540, 1000, dx, dy);
 });
 // 2 · bebé con la lista
 shot(4.46, 10.54, (T, t) => {
