@@ -314,3 +314,167 @@ function bgVillage() {
   s += rect(0, 1240, 1080, 160, `url(#${fid})`);
   return s;
 }
+
+// ===================== ESCENA: Raccoon City 1998 (RE2) =====================
+// Leon novato con el uniforme de la policía (camisa azul marino, chaleco negro con R.P.D., cinturón con funda)
+const RPDB = '#2e4468', RPDBS = '#1f3050', RPDV = '#1c1c20', RPDVS = '#101012';
+function leonRPDTorso() {
+  const T = 'M 604 204 C 622 200 658 200 676 204 C 696 210 714 218 724 230 C 734 246 726 266 713 282 C 706 304 702 326 700 344 L 580 344 C 578 326 574 304 567 282 C 554 266 546 246 556 230 C 566 218 584 210 604 204 Z';
+  let s = o(T, RPDB, SW) + clip(uid('rpt'), T, f('M 664 200 C 716 224 720 300 702 350 L 760 350 L 760 200 Z', RPDBS, 'opacity=".6"'));
+  s += o('M 620 202 L 640 224 L 660 202 L 652 198 L 640 210 L 628 198 Z', RPDBS, 2); // cuello de camisa
+  // chaleco antibalas negro con placas y letras R.P.D.
+  const V = 'M 586 226 C 600 220 616 218 626 222 L 640 240 L 654 222 C 664 218 680 220 694 226 C 700 260 702 300 698 344 L 582 344 C 578 300 580 260 586 226 Z';
+  s += o(V, RPDV, SW) + clip(uid('rpv'), V, f('M 660 216 L 720 216 L 720 350 L 664 350 Z', RPDVS, 'opacity=".7"') + ln('M 590 300 L 690 300', '#2c2c32', 2));
+  s += `<text x="640" y="292" text-anchor="middle" font-family="Lilita,sans-serif" font-size="26" fill="#f2f0e8" letter-spacing="2">R.P.D.</text>`;
+  s += o('M 664 240 L 684 240 L 684 256 L 664 256 Z', '#d8b84a', 1.6); // placa
+  s += o('M 596 238 L 612 238 L 612 262 L 596 262 Z', '#2a2a30', 1.6); // radio
+  // cinturón con funda, cadera del pantalón azul
+  const P = 'M 576 360 L 704 360 L 712 452 L 652 456 L 640 420 L 628 456 L 568 452 Z';
+  s += f(P, PANT) + ln('M 576 360 L 568 452 M 704 360 L 712 452', OUT, SW) + ln('M 628 456 L 640 420 L 652 456', OUT, SW * 0.8);
+  s += o('M 574 336 C 610 344 670 344 706 336 L 708 360 C 670 368 610 368 572 360 Z', '#141414', 2.4) + o('M 632 340 L 648 340 L 648 362 L 632 362 Z', '#b8bec8', 1.8);
+  s += o('M 692 350 L 716 350 L 714 404 L 694 404 Z', '#141414', 2) + o('M 698 340 L 712 340 L 712 354 L 698 354 Z', '#2a2a2e', 1.6); // funda
+  return s;
+}
+const rpdArmFn = (A, op) => linkArm(A, Object.assign({}, op, { bare: false, sleeve: RPDB, sleeveS: RPDBS, glove: '#141414' }));
+function leonRPD(op = {}) {
+  return linkFigure(Object.assign({
+    headFn: leonHead, torso: leonRPDTorso, armFn: rpdArmFn, noGlove: true, headScale: 1.05,
+    L: { u: 16, f: 30, hand: 'fist' }, R: { u: -14, f: -10, hand: 'fist' }, legs: [5, -4], head: { brow: 'angry' },
+    mid: (AL) => { const c = add(AL.wr, dirA(AL.fAng), 26); return g(`translate(${c[0].toFixed(1)} ${c[1].toFixed(1)}) rotate(${(AL.fAng + 105).toFixed(1)}) scale(1 -1)`, pistolSide(1.25)); },
+  }, op));
+}
+// zombi: el mismo cuerpo humano con piel gris verdosa, ropa rota, ojos blancos, boca abierta, brazos estirados
+const ZMAP = { '#f0cdb0': '#9aa88a', '#d2a68a': '#7a8a6c', '#fae2cf': '#b4c0a2', '#a8785e': '#4e5a44' };
+const zskin = (s) => s.replace(/#(f0cdb0|d2a68a|fae2cf|a8785e)/gi, (m) => ZMAP[m.toLowerCase()]);
+function zombieHead() {
+  let s = o(FACE_LE, SKN, SW) + clip(uid('zf'), FACE_LE, f('M 650 56 C 688 72 690 126 668 182 L 720 182 L 720 56 Z', SKNS, 'opacity=".5"') + ell(624, 150, 8, 5, '#6a2a22', 0, OUT, 'opacity=".5"'));
+  s += o('M 600 104 C 594 72 612 52 640 52 C 668 52 686 72 680 104 C 670 86 656 78 640 78 C 624 78 610 86 600 104 Z', '#3a3430', SW); // pelo ralo
+  for (const ex of [621, 659]) s += ell(ex, 113, 9, 6, '#f4f2e0', 2, OUT) + circ(ex + 2, 114, 1.6, '#c8c4a8') + ln(`M ${ex - 11} 106 L ${ex + 9} 109`, '#3a3430', 3);
+  s += o('M 628 146 C 630 166 650 168 652 146 C 646 150 634 150 628 146 Z', '#3a1612', 2) + ln('M 632 148 L 634 156 M 640 149 L 640 158 M 648 148 L 646 156', '#d8d0b0', 2.4);
+  s += ln('M 664 124 C 668 132 670 140 668 148', '#6a2a22', 2.2, 'opacity=".7"');
+  return s;
+}
+function zombieTorso(col, colS) {
+  return () => {
+    const T = 'M 604 204 C 622 200 658 200 676 204 C 696 210 714 218 724 230 C 734 246 726 266 713 282 C 706 304 702 326 700 344 L 580 344 C 578 326 574 304 567 282 C 554 266 546 246 556 230 C 566 218 584 210 604 204 Z';
+    let s = o(T, col, SW) + clip(uid('zt'), T, f('M 664 200 C 716 224 720 300 702 350 L 760 350 L 760 200 Z', colS, 'opacity=".6"') + f('M 600 280 L 620 300 L 610 330 L 630 344 L 590 344 Z', SKN) + ln('M 650 250 L 670 280 M 660 240 L 688 268', '#6a2a22', 3, 'opacity=".6"'));
+    const P = 'M 576 344 L 704 344 L 712 452 L 652 456 L 640 420 L 628 456 L 568 452 Z';
+    s += f(P, '#4a4038') + ln('M 576 344 L 568 452 M 704 344 L 712 452', OUT, SW) + ln('M 628 456 L 640 420 L 652 456', OUT, SW * 0.8);
+    return s;
+  };
+}
+function zombie(col, colS, t = 0) {
+  const w = Math.sin(t) * 6;
+  return zskin(linkFigure({ headFn: zombieHead, torso: zombieTorso(col, colS), armFn: (A, op) => linkArm(A, Object.assign({}, op, { bare: false, sleeve: col, sleeveS: colS, glove: false })), noGlove: true, bare: false,
+    L: { u: -62 - w, f: -84 - w, hand: 'open', front: true }, R: { u: -78 - w, f: -92 - w, hand: 'open' }, legs: [6, -2] })); // brazos estirados hacia la derecha de la imagen
+}
+function bgRaccoon() {
+  let s = sky3('#0e1226', '#2a1e3a', '#7a2e2a');
+  s += circ(860, 300, 60, '#e8e4d0', 0, OUT, 'opacity=".85"') + circ(842, 288, 60, '#1a1830', 0, OUT, 'opacity=".0"'); // luna
+  // edificios lejanos en silueta, con fuego y humo
+  for (const [x, w, h] of [[-20, 160, 520], [130, 120, 640], [240, 180, 460], [700, 140, 560], [830, 120, 700], [940, 160, 500]]) {
+    s += o(`M ${x} 1250 L ${x} ${1250 - h} L ${x + w} ${1250 - h} L ${x + w} 1250 Z`, '#1c1a2a', 3);
+    for (let yy = 1250 - h + 30; yy < 1220; yy += 46) for (let xx = x + 16; xx < x + w - 24; xx += 36) s += rect(xx, yy, 18, 24, ((xx * 7 + yy) % 5) ? '#2a2638' : '#e8a040');
+  }
+  for (const [x, y, k] of [[180, 640, 1], [880, 600, 1.2]]) s += g(`translate(${x} ${y}) scale(${k})`, [0, 1, 2, 3].map(i => circ(i * 20 - 30, -i * 60, 50 + i * 12, '#3a3040', 0, OUT, 'opacity=".55"')).join(''));
+  s += g('translate(0 -20)', fireBank(1250, 120, 160, 120, 3) + fireBank(1250, 820, 200, 150, 7));
+  // comisaría R.P.D. a la izquierda: fachada con columnas, puerta, escalones y letrero
+  s += g('translate(-200 0)', o('M 330 1260 L 330 900 L 750 900 L 750 1260 Z', '#6a6672', 4) + o('M 300 900 L 540 780 L 780 900 Z', '#5a5662', 4) +
+    [360, 440, 620, 700].map(x => o(`M ${x} 1240 L ${x} 940 L ${x + 30} 940 L ${x + 30} 1240 Z`, '#8a8692', 3)).join('') +
+    o('M 490 1260 L 490 1080 C 490 1040 590 1040 590 1080 L 590 1260 Z', '#2a2630', 3) +
+    o('M 420 912 L 660 912 L 660 950 L 420 950 Z', '#2a2630', 3) + `<text x="540" y="942" text-anchor="middle" font-family="Lilita,sans-serif" font-size="30" fill="#e8e2d0">R.P.D.</text>` +
+    o('M 310 1260 L 770 1260 L 790 1290 L 290 1290 Z', '#7a7682', 3));
+  // calle, patrulla con torreta encendida
+  s += f('M 0 1290 L 1080 1290 L 1080 1920 L 0 1920 Z', '#2a2830') + ln('M 0 1560 L 1080 1560', '#e8c040', 6, 'stroke-dasharray="70 50"');
+  s += g('translate(700 1400)', o('M 0 0 L 300 0 L 300 -70 L 230 -70 L 200 -120 L 80 -120 L 50 -70 L 0 -70 Z', '#f2f0ea', 3.5) + o('M 0 -40 L 300 -40 L 300 -8 L 0 -8 Z', '#1c1c20', 2.5) +
+    `<text x="150" y="-16" text-anchor="middle" font-family="Lilita,sans-serif" font-size="22" fill="#f2f0ea">POLICE</text>` + o('M 90 -112 L 135 -112 L 135 -76 L 70 -76 Z M 150 -112 L 195 -112 L 215 -76 L 150 -76 Z', '#7aa0c0', 2.4) +
+    o('M 120 -136 L 150 -136 L 150 -122 L 120 -122 Z', '#e0302a', 2) + o('M 150 -136 L 180 -136 L 180 -122 L 150 -122 Z', '#3a6ae0', 2) + circ(64, 0, 26, '#1a1a1c', 3) + circ(240, 0, 26, '#1a1a1c', 3) + circ(64, 0, 10, '#8a8a90') + circ(240, 0, 10, '#8a8a90'));
+  return s;
+}
+function stillRaccoon(T = 30) {
+  _uid = 0;
+  let s = bgRaccoon();
+  s += place(zombie('#7a6a58', '#5a4c3e', 0.4), 880, 1520, 580, true) + place(zombie('#5a6a7a', '#3e4c5a', 1.6), 170, 1540, 600);
+  s += ell(540, 1700, 150, 14, '#000', 0, OUT, 'opacity=".35"') + place(leonRPD(), 540, 1700, 1000);
+  s += nameTag(540, 300, 'RACCOON CITY', 'tu primer día de trabajo');
+  s += title(540, 470, 84, '1998', '#f6d08a', 12);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${s}</svg>`;
+}
+
+// ===================== ESCENA: Ada Wong (la mujer del vestido rojo) =====================
+const ADAS = { '#f0cdb0': '#f2d4bc', '#d2a68a': '#d8ae94' };
+function adaHead() {
+  const F = 'M 640 64 C 616 64 604 80 604 102 C 604 124 609 141 618 153 C 625 162 633 167 640 167 C 647 167 655 162 662 153 C 671 141 676 124 676 102 C 676 80 664 64 640 64 Z';
+  let s = '';
+  // melena corta negra tipo bob (detrás de la cara)
+  s += o('M 594 112 C 584 70 606 40 640 40 C 674 40 696 70 686 112 C 690 132 690 150 684 162 C 670 158 660 156 656 150 L 624 150 C 620 156 610 158 596 162 C 590 150 590 132 594 112 Z', '#16141a', SW);
+  s += o(F, SKN, SW) + clip(uid('adf'), F, f('M 650 60 C 684 74 688 122 668 170 L 720 170 L 720 60 Z', SKNS, 'opacity=".38"') + ell(622, 138, 8, 4.5, '#ec9a90', 0, OUT, 'opacity=".3"'));
+  // ojos rasgados con delineado, cejas finas
+  for (const [ex, sg] of [[621, -1], [659, 1]]) {
+    s += o(`M ${ex - 10} ${113} C ${ex - 4} ${108} ${ex + 5} ${108} ${ex + 11} ${110 - sg}`, 'none', 0) + o(`M ${ex - 10} 113 C ${ex - 4} 108.5 ${ex + 5} 108.5 ${ex + 10} 111 C ${ex + 5} 116 ${ex - 4} 116 ${ex - 10} 113 Z`, '#fbf8f2', 1);
+    s += circ(ex, 112.6, 3.4, '#3a2418') + circ(ex, 112.6, 1.7, '#0e0806') + circ(ex + 1.1, 111.6, 0.8, '#fff');
+    s += ln(`M ${ex - 11} 113 C ${ex - 4} 107 ${ex + 5} 107 ${ex + 13} 109`, OUT, 2.8);
+    s += ln(`M ${ex - 10} 101 C ${ex - 3} 98 ${ex + 4} 98 ${ex + 10} 100`, '#16141a', 2.2);
+  }
+  s += ln('M 642 120 C 644 128 645 132 641 135', SKNS, 1.7);
+  s += o('M 630 147 C 635 144 645 144 650 147 C 646 153 634 153 630 147 Z', '#c8282e', 1.2) + ln('M 630 147 C 636 148.5 644 148.5 650 147', '#7a1418', 1.3); // labios rojos
+  // fleco recto y lados que enmarcan la cara
+  const top = 'M 600 112 C 592 76 610 48 640 48 C 670 48 688 76 680 112 C 676 100 672 92 664 86 C 650 90 630 90 616 86 C 608 92 604 100 600 112 Z';
+  s += o(top, '#16141a', SW) + clip(uid('adh'), top, ln('M 618 58 C 630 54 650 54 664 60', '#3a3644', 2.4));
+  s += o('M 600 104 C 596 124 598 146 606 160 C 610 146 612 126 610 106 Z', '#16141a', 2) + o('M 680 104 C 684 124 682 146 674 160 C 670 146 668 126 670 106 Z', '#16141a', 2);
+  return s;
+}
+function adaTorso() { // vestido rojo de tirantes, entallado, hasta la rodilla, con abertura
+  const D = 'M 612 212 C 626 208 654 208 668 212 C 690 222 702 238 700 262 C 696 290 690 320 690 344 C 700 380 714 430 722 480 C 726 510 726 534 722 556 L 558 556 C 554 534 554 510 558 480 C 566 430 580 380 590 344 C 590 320 584 290 580 262 C 578 238 590 222 612 212 Z';
+  let s = o('M 604 204 C 622 200 658 200 676 204 C 690 210 700 218 704 228 L 576 228 C 580 218 590 210 604 204 Z', SKN, SW); // hombros descubiertos
+  s += o(D, '#c8282e', SW) + clip(uid('add'), D, f('M 664 200 C 712 230 716 330 708 420 C 716 470 728 520 730 560 L 760 560 L 760 200 Z', '#962026', 'opacity=".7"') +
+    ln('M 600 270 C 616 280 630 282 640 276 C 650 282 664 280 680 270', '#962026', 2) + ln('M 600 400 C 610 450 612 500 610 556', '#962026', 2) + f('M 664 470 L 680 556 L 650 556 Z', '#1e1a1a') +
+    [0, 1, 2].map(i => circ(640, 232 + i * 20, 3, '#e8c060')).join(''));
+  for (const sg of [-1, 1]) s += ln(`M ${640 + sg * 26} 210 L ${640 + sg * 34} 198`, '#962026', 4); // tirantes
+  return s;
+}
+function adaLeg(side, deg = 0) { // piernas con medias negras y tacones
+  const hip = side < 0 ? LK.hipL : LK.hipR, sg = side < 0 ? -1 : 1, kn = [hip[0] + sg * 2, LK.knee], an = [hip[0] + sg * 2, LK.ankle];
+  const d = catmull([[hip[0] - 24, hip[1] - 6], [hip[0] + 24, hip[1] - 6], [kn[0] + 18, kn[1]], [an[0] + 14, an[1] - 60], [an[0] + 10, an[1] - 2], [an[0] - 10, an[1] - 2], [an[0] - 14, an[1] - 60], [kn[0] - 18, kn[1]]], true, .8);
+  let s = o(d, '#2a2428', SW) + clip(uid('adl'), d, f(`M ${hip[0] + 4} ${hip[1]} L ${hip[0] + 40} ${hip[1]} L ${an[0] + 30} ${an[1]} L ${an[0] + 4} ${an[1]} Z`, '#141014', 'opacity=".6"'));
+  const X = (v) => (an[0] + sg * v).toFixed(1);
+  const heel = `M ${X(-12)} 676 C ${X(-14)} 690 ${X(-12)} 700 ${X(-8)} 708 L ${X(30)} 708 C ${X(34)} 704 ${X(30)} 694 ${X(16)} 688 L ${X(12)} 676 Z`;
+  return o(heel, '#141014', SW) + o(`M ${X(-10)} 696 L ${X(-4)} 696 L ${X(-6)} 714 L ${X(-10)} 714 Z`, '#141014', 1.6) + g(`rotate(${deg} ${hip[0]} ${hip[1]})`, s);
+}
+function ada(op = {}) {
+  return linkFigure(Object.assign({
+    headFn: adaHead, torso: adaTorso, legFn: (sd, dg) => adaLeg(sd, dg), armFn: (A, o2) => linkArm(A, Object.assign({}, o2, { bare: true })), noGlove: true, bare: true, bodySX: 0.86,
+    L: { u: 20, f: 40, hand: 'fist' }, R: { u: -40, f: 50, hand: 'fist' }, legs: [2, -6], // mano en la cadera
+    mid: (AL) => { const c = add(AL.wr, dirA(AL.fAng), 26); return g(`translate(${c[0].toFixed(1)} ${c[1].toFixed(1)}) rotate(${(AL.fAng + 105).toFixed(1)}) scale(1 -1)`, pistolSide(1.1)); },
+  }, op)).replace(/#(f0cdb0|d2a68a)/gi, (m) => ADAS[m.toLowerCase()]);
+}
+function bgHall() { // pasillo oscuro de la comisaría: paredes de madera, columnas, lámpara, piso de mosaico
+  let s = rect(0, 0, 1080, 1920, '#2a2430');
+  s += rect(0, 0, 1080, 1250, '#3a3040') + [...Array(8)].map((_, i) => o(`M ${i * 140 + 20} 300 L ${i * 140 + 120} 300 L ${i * 140 + 120} 1180 L ${i * 140 + 20} 1180 Z`, '#463a4a', 3)).join('');
+  s += rect(0, 1180, 1080, 80, '#5a4630', 3) + rect(0, 260, 1080, 40, '#5a4630', 3);
+  for (const x of [60, 960]) s += o(`M ${x} 1260 L ${x} 240 L ${x + 70} 240 L ${x + 70} 1260 Z`, '#6a6070', 4);
+  s += o('M 520 0 L 560 0 L 560 120 L 520 120 Z', '#1a1a1c', 2) + o('M 480 120 L 600 120 L 580 170 L 500 170 Z', '#d8c890', 3) + `<ellipse cx="540" cy="900" rx="420" ry="700" fill="#f0d890" opacity=".12"/>`;
+  s += o('M 140 520 L 400 520 L 400 760 L 140 760 Z', '#6a5038', 4) + o('M 160 540 L 380 540 L 380 740 L 160 740 Z', '#2e2a30', 3) + ln('M 200 700 L 260 620 L 300 670 L 340 600', '#8a7a6a', 4); // cuadro
+  s += rect(0, 1260, 1080, 660, '#4a4450');
+  for (let y = 1260; y < 1920; y += 60) for (let x = (y / 60) % 2 ? 0 : 60; x < 1080; x += 120) s += rect(x, y, 60, 60, '#5a5462');
+  return s;
+}
+function stillAda(T = 30) {
+  _uid = 0;
+  let s = bgHall();
+  s += ell(560, 1700, 120, 12, '#000', 0, OUT, 'opacity=".35"') + place(ada(), 560, 1700, 1000);
+  s += nameTag(560, 520, 'ADA WONG', 'la mujer del vestido rojo');
+  s += stamp(T, 0, 250, 1500, 'MIENTE', '#d8312a', -9, 74) + stamp(T, 0, 740, 1830, 'RECUÉRDALO', '#d8312a', 6, 56);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${s}</svg>`;
+}
+
+// ===================== PORTADA =====================
+function stillCover() {
+  _uid = 0;
+  let s = bgVillage();
+  s += rect(0, 0, 1080, 900, '#000', 0, 0, 'opacity=".25"');
+  s += ell(540, 1700, 170, 16, '#000', 0, OUT, 'opacity=".35"') + place(leonFigure({ head: { brow: 'angry' } }), 540, 1700, 1080);
+  s += title(540, 200, 112, '¿Y SI NACIERAS', '#fbf0dc', 16) + title(540, 320, 112, 'COMO', '#fbf0dc', 16) + title(540, 520, 230, 'LEON?', '#FE482B', 18);
+  s += g('translate(540 1790) rotate(-3)', rect(-330, -50, 660, 100, '#fbf6ec', 5, 50) + `<text x="0" y="18" text-anchor="middle" font-family="Lilita,sans-serif" font-size="50" fill="#1c1816">EL <tspan fill="#d8312a">NOVATO</tspan> DE RACCOON CITY</text>`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${s}</svg>`;
+}
