@@ -109,9 +109,9 @@ function pistol(len = 120) {
 function leonFigure(op = {}) {
   return linkFigure(Object.assign({
     headFn: leonHead, torso: leonTorso, armFn: leonArmFn, noGlove: true,
-    L: { u: 14, f: 10, hand: 'fist' }, R: { u: -16, f: -30, hand: 'fist' }, legs: [4, -4], headScale: 1.05,
-    // la pistola va DEBAJO del puño (mid), con el cañón apuntando al piso y hacia afuera
-    mid: (AL, AR) => { const c = add(AR.wr, dirA(AR.fAng), 26); return g(`translate(${c[0].toFixed(1)} ${c[1].toFixed(1)}) rotate(${(AR.fAng + 75).toFixed(1)})`, pistolSide(1.25)); },
+    L: { u: 16, f: 30, hand: 'fist' }, R: { u: -14, f: -10, hand: 'fist' }, legs: [4, -4], headScale: 1.05,
+    // la pistola va DEBAJO del puño (mid), en la mano derecha de Leon, con el cañón al piso y hacia afuera
+    mid: (AL, AR) => { const c = add(AL.wr, dirA(AL.fAng), 26); return g(`translate(${c[0].toFixed(1)} ${c[1].toFixed(1)}) rotate(${(AL.fAng + 105).toFixed(1)}) scale(1 -1)`, pistolSide(1.25)); }, // en su mano DERECHA (izquierda del espectador): Leon es diestro
   }, op));
 }
 
