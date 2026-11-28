@@ -6,3 +6,6 @@ referencias_privadas/
 borninlore/*/node_modules/
 borninlore/*/frames/
 borninlore/*/qa/
+borninlore/*/logs/
+borninlore/*/final/*.mp4
+borninlore/*/audio/mix_*.wav
