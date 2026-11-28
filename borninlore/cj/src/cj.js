@@ -204,3 +204,32 @@ function stillCJHook() {
   s += nameTag(540, 360, 'CJ', 'de GTA San Andreas');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${s}</svg>`;
 }
+
+// ---------- bebé CJ en Grove Street (cuna de madera de la skill, piel morena) + lista LO QUE TIENES ----------
+const BABYMAP = { '#f2c29c': '#a06a44', '#e2a77e': '#7e4c2e', '#c48660': '#6a3e24' };
+const cjSkinBaby = (s) => s.replace(/#(f2c29c|e2a77e|c48660)/gi, (m) => BABYMAP[m.toLowerCase()])
+  .replace(/<path d="[^"]*" fill="#5a3420" *\/>/g, '').replace(/fill="#d4a24a"/g, 'fill="#2f8a3e"'); // sin la lambda espartana: botón verde de Grove Street
+function bgCJRoom() {
+  let s = rect(0, 0, 1080, 1920, '#e9dcc0');
+  for (let x = 0; x < 1080; x += 90) s += rect(x, 0, 26, 1500, '#d6c8a4', 0, 0, 'opacity=".7"');
+  // ventana con Grove Street afuera: cielo, palmera, casa de enfrente
+  const W = 'M 640 520 L 960 520 L 960 840 L 640 840 Z';
+  s += o('M 620 500 L 980 500 L 980 860 L 620 860 Z', '#f4f0e4', 5) + o(W, '#9cc8e8', 4) +
+    clip(uid('vw'), W, rect(640, 740, 320, 100, '#e8c8a0', 0) + o('M 660 840 L 660 760 L 820 760 L 820 840 Z', '#c8d4dc', 3) + palm(880, 860, 300, 0.45)) +
+    ln('M 800 520 L 800 840 M 640 680 L 960 680', '#f4f0e4', 10) + o('M 600 856 L 1000 856 L 990 880 L 610 880 Z', '#f4f0e4', 4);
+  for (const sg of [-1, 1]) s += o(`M ${sg < 0 ? 580 : 980} 480 L ${sg < 0 ? 650 : 1050} 480 L ${sg < 0 ? 640 : 1040} 900 L ${sg < 0 ? 590 : 990} 900 Z`, '#2f8a3e', 4);
+  s += rect(0, 1500, 1080, 420, '#a87a50') + [...Array(7)].map((_, i) => ln(`M 0 ${1540 + i * 60} L 1080 ${1540 + i * 60}`, '#7a5434', 3)).join('');
+  s += rect(0, 1488, 1080, 20, '#f2eee2', 3);
+  return s;
+}
+function stillCJBaby(T = 9.2) {
+  _uid = 0;
+  let s = bgCJRoom();
+  s += cjSkinBaby(babyCradle(T));
+  // cejitas de enojado
+  s += ln('M 405 1180 L 432 1188 M 475 1188 L 502 1180', '#2a1a12', 7);
+  s += chip2(T, 3.7, 440, 1000, 'TÚ', 'a los 0 años', 220);
+  s += checklist(T, 300, 330, 'LO QUE TIENES', [{ t: 'DINERO', at: 5.0, strike: 5.55 }, { t: 'COCHE', at: 6.15, strike: 6.75 }, { t: 'FUTURO FÁCIL', at: 7.4, strike: 8.5 }]);
+  s += badge(T, 3.5, 'GROVE STREET');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${s}</svg>`;
+}
