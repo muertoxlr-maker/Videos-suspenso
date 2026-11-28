@@ -245,12 +245,16 @@ function villageHouse(x, y, w, h, opt = {}) {
   let s = '';
   if (opt.chimney !== false) s += stoneWall(x + w * 0.7, y - h - 110, 40, 90, '#a89a86', '#6a5e50', '#c4b8a4', 9) + o(`M ${x + w * 0.7 - 6} ${y - h - 118} L ${x + w * 0.7 + 46} ${y - h - 118} L ${x + w * 0.7 + 46} ${y - h - 108} L ${x + w * 0.7 - 6} ${y - h - 108} Z`, '#6a5e50', 2.4);
   s += stoneWall(x, y - h, w, h, opt.base || '#b8aa94', opt.dark || '#6e6252', opt.light || '#cfc3ae', opt.seed || 3);
+  s += o(`M ${x - 6} ${y - 22} L ${x + w + 6} ${y - 22} L ${x + w + 6} ${y + 4} L ${x - 6} ${y + 4} Z`, '#7a6e5e', 2.4);
   s += tileRoof(x, y - h, w, opt.roofH || 90);
-  s += plankDoor(x + w * (opt.doorX ?? 0.14), y, 64, 120);
-  s += shutterWin(x + w * 0.6, y - 150, 70, 64, opt.lit !== false);
-  s += shutterWin(x + w * 0.22, y - h + 40, 60, 56, false);
+  // la puerta va de un lado y la ventana de abajo del otro, para que nunca se encimen
+  const dX = opt.doorX ?? 0.14, dx = x + w * dX, doorLeft = dX < 0.5;
+  const wx = doorLeft ? x + w * 0.62 : x + w * 0.14;
+  s += plankDoor(dx, y, 64, 120);
+  s += shutterWin(wx, y - 150, 70, 64, opt.lit !== false);
+  s += shutterWin(opt.balcony ? wx + 5 : (doorLeft ? x + w * 0.18 : x + w * 0.62), y - h + 40, 60, 56, false); // con balcón, la ventana va detrás del balcón
   if (opt.balcony) { // balcón de madera en el segundo piso
-    const bx = x + w * 0.5, by = y - h + 112;
+    const bx = Math.max(x + 8, (doorLeft ? x + w * 0.62 : x + w * 0.14) - 30), by = y - h + 112;
     s += o(`M ${bx} ${by} L ${bx + 130} ${by} L ${bx + 130} ${by + 12} L ${bx} ${by + 12} Z`, '#5a3a24', 2.4);
     for (let i = 0; i <= 8; i++) s += o(`M ${bx + 4 + i * 15.5} ${by - 44} L ${bx + 10 + i * 15.5} ${by - 44} L ${bx + 10 + i * 15.5} ${by} L ${bx + 4 + i * 15.5} ${by} Z`, '#6a4a30', 1.4);
     s += o(`M ${bx - 4} ${by - 50} L ${bx + 134} ${by - 50} L ${bx + 134} ${by - 42} L ${bx - 4} ${by - 42} Z`, '#5a3a24', 2.2);
@@ -282,6 +286,7 @@ function woodFence(x0, x1, y) {
 function bgVillage() {
   let s = sky3('#3e3e54', '#9a6e66', '#e8a070');
   s += circ(780, 840, 76, '#f6d08a', 0, OUT, 'opacity=".55"');
+  for (const [x, y, k] of [[180, 180, 1.1], [860, 120, 0.9], [560, 560, 0.8], [120, 520, 0.7]]) s += g(`translate(${x} ${y}) scale(${k})`, ell(0, 0, 110, 26, '#8a6a78', 0, OUT, 'opacity=".75"') + ell(70, -16, 70, 26, '#9a7a84', 0, OUT, 'opacity=".75"') + ell(-70, 4, 60, 20, '#7a5e6e', 0, OUT, 'opacity=".75"'));
   for (const [y, x0, x1] of [[260, -40, 600], [420, 500, 1120]]) s += f(`M ${x0} ${y} C ${x0 + 120} ${y - 18} ${x1 - 120} ${y - 18} ${x1} ${y} C ${x1 - 120} ${y + 12} ${x0 + 120} ${y + 12} ${x0} ${y} Z`, '#5a4258', 'opacity=".55"');
   s += f('M 0 1010 C 200 950 400 990 600 940 C 800 900 950 960 1080 930 L 1080 1320 L 0 1320 Z', '#5e5258');
   s += f('M 0 1060 C 220 1030 420 1070 640 1040 C 820 1016 960 1050 1080 1036 L 1080 1320 L 0 1320 Z', '#6e6058');
@@ -290,7 +295,7 @@ function bgVillage() {
   s += bellTower(800, 1080, 120, 300);
   s += f('M 0 1000 L 1080 1000 L 1080 1320 L 0 1320 Z', '#e8d8c8', 'opacity=".22"');
   // casas de enfrente, a los lados de Leon
-  s += villageHouse(-120, 1330, 360, 300, { seed: 3, doorX: 0.5, balcony: true });
+  s += villageHouse(-30, 1330, 330, 300, { seed: 3, doorX: 0.62, balcony: true });
   s += villageHouse(760, 1340, 380, 300, { seed: 5, base: '#c4b49c', doorX: 0.08 });
   s += haystack(700, 1360, 0.8) + woodFence(250, 520, 1350);
   // árbol seco y cuervos
@@ -298,7 +303,14 @@ function bgVillage() {
   s += ln('M 546 1090 C 510 1060 480 1050 450 1020 M 552 1130 C 596 1100 630 1090 660 1050 M 544 1060 C 536 1020 540 990 552 960', '#3a2a24', 6);
   for (const [x, y] of [[456, 1020], [652, 1044], [700, 700], [300, 640]]) s += f(`M ${x - 14} ${y} C ${x - 6} ${y - 8} ${x - 2} ${y - 4} ${x} ${y} C ${x + 2} ${y - 4} ${x + 6} ${y - 8} ${x + 14} ${y} C ${x + 6} ${y - 3} ${x + 2} ${y - 1} ${x} ${y + 2} C ${x - 2} ${y - 1} ${x - 6} ${y - 3} ${x - 14} ${y} Z`, '#1a1414');
   // suelo de tierra con piedras y niebla baja
-  s += f('M 0 1330 L 1080 1330 L 1080 1920 L 0 1920 Z', '#7a6448') + [...Array(16)].map((_, i) => ell((i * 97) % 1080, 1420 + ((i * 61) % 440), 26 + (i % 3) * 12, 7, '#5a4632', 0, OUT, 'opacity=".6"')).join('');
-  s += f('M 0 1310 C 200 1280 400 1320 600 1290 C 800 1262 950 1300 1080 1280 L 1080 1390 L 0 1390 Z', '#e8d8c8', 'opacity=".3"');
+  const gid = uid('gd');
+  s += `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8e7656"/><stop offset=".35" stop-color="#7a6448"/><stop offset="1" stop-color="#6a5640"/></linearGradient></defs>`;
+  s += f('M 0 1326 L 1080 1326 L 1080 1920 L 0 1920 Z', `url(#${gid})`);
+  s += f('M 300 1326 C 420 1330 660 1330 780 1326 L 1080 1920 L 0 1920 Z', '#9a8262', 'opacity=".55"'); // camino de tierra
+  s += [...Array(16)].map((_, i) => ell((i * 97) % 1080, 1420 + ((i * 61) % 440), 26 + (i % 3) * 12, 7, '#5a4632', 0, OUT, 'opacity=".55"')).join('');
+  s += [...Array(10)].map((_, i) => ell((i * 131 + 40) % 1080, 1360 + ((i * 47) % 500), 9, 6, '#8a8276', 2, '#4a3e30')).join(''); // piedritas
+  const fid = uid('fg');
+  s += `<defs><linearGradient id="${fid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8d8c8" stop-opacity="0"/><stop offset=".5" stop-color="#e8d8c8" stop-opacity=".35"/><stop offset="1" stop-color="#e8d8c8" stop-opacity="0"/></linearGradient></defs>`;
+  s += rect(0, 1240, 1080, 160, `url(#${fid})`);
   return s;
 }
