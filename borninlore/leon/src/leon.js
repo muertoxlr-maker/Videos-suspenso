@@ -109,10 +109,25 @@ function pistol(len = 120) {
 function leonFigure(op = {}) {
   return linkFigure(Object.assign({
     headFn: leonHead, torso: leonTorso, armFn: leonArmFn, noGlove: true,
-    L: { u: 14, f: 10, hand: 'fist' }, R: { u: -10, f: -6, hand: 'sword', weapon: pistol, len: 120, rot: 0 }, legs: [4, -4], headScale: 1.05,
+    L: { u: 14, f: 10, hand: 'fist' }, R: { u: -16, f: -30, hand: 'fist' }, legs: [4, -4], headScale: 1.05,
+    // la pistola va DEBAJO del puño (mid), con el cañón apuntando al piso y hacia afuera
+    mid: (AL, AR) => { const c = add(AR.wr, dirA(AR.fAng), 26); return g(`translate(${c[0].toFixed(1)} ${c[1].toFixed(1)}) rotate(${(AR.fAng + 75).toFixed(1)})`, pistolSide(1.25)); },
   }, op));
 }
 
+// pistola de perfil (estilo Red9/Silver Ghost): cañón hacia +x, empuñadura hacia +y; centro del agarre en (0, 30)
+function pistolSide(k = 1.25) {
+  const M = '#2c2d32', MS = '#1a1b1f', MH = '#5a5c64';
+  let s = '';
+  s += o('M -8 4 L 16 4 L 12 34 C 11 38 -8 38 -10 34 Z', '#3a2a22', 2.2) + ln('M -6 14 L 12 14 M -8 24 L 11 24', '#24180f', 1.4); // empuñadura (cachas)
+  s += o('M 16 6 C 16 22 22 26 34 26 C 42 26 44 18 44 6', 'none', 2.6, M);                                   // guardamonte
+  s += ln('M 26 6 C 26 14 28 18 32 20', MS, 2.4);                                                               // gatillo
+  s += o('M -12 -14 L 96 -14 L 96 0 L -12 0 Z', M, 2.4) + ln('M -6 -10 L 40 -10', MH, 2) + ln('M 50 -9 L 56 -9 M 60 -9 L 66 -9', MS, 1.6); // corredera
+  s += o('M -10 0 L 70 0 L 70 8 L -10 8 Z', MS, 2);                                                            // armazón
+  s += o('M 96 -11 L 108 -11 L 108 -3 L 96 -3 Z', MS, 1.8);                                                     // boca del cañón
+  s += o('M -18 -16 L -10 -16 L -10 -6 L -16 -4 Z', MS, 1.6) + o('M 88 -20 L 93 -20 L 93 -14 L 88 -14 Z', MS, 1.2); // martillo y mira
+  return g(`scale(${k}) translate(-2 -18)`, s);
+}
 // ---------- fondo: pueblo de España al atardecer (RE4): casas de piedra con tejas, campanario, árbol seco, cuervos, niebla ----------
 function stoneHouse(x, y, w, h, wall, roof) {
   let s = o(`M ${x - 14} ${y - h} L ${x + w / 2} ${y - h - 70} L ${x + w + 14} ${y - h} Z`, roof, 3.5);
