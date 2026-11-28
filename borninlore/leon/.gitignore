@@ -4,3 +4,5 @@ qa2/
 logs/
 final/*.mp4
 audio/*.wav
+qa_*/
+final/**/*.mp4
