@@ -631,6 +631,8 @@ python3 -c "import json;[print(w) for w in json.load(open('audio/words_final.jso
 - **Temblor** en impactos: `const [dx,dy]=shake(T,at,amp); cam(s,z,540,960,dx,dy)`.
 - **Parallax** en las tomas con capas: el fondo se mueve menos que la figura, y las brasas y la nieve más.
 
+> **Presentación del protagonista (pedido del usuario, video de Leon):** en la toma 1, cuando la voz dice su nombre, va un **listón rojo grande** con el nombre (puntas en «V», costura punteada, letras blancas Lilita con contorno, rebote al entrar), y al decir «de [juego]» el **título del juego** en letras propias rojas con contorno negro y gotas que escurren (`nameBanner` y `gameTitle` en `borninlore/leon/anim/shots.js`). **Nunca el logo oficial** (es marca registrada). El listón es **solo para el protagonista al inicio**; el resto de personajes siguen con sus chips o tarjetas normales.
+
 ### 9.5 Transiciones
 - **Corte duro** más punch-in más **whoosh** (en la mezcla, `cut − 0.22 s`, a −22 dB y 1.2× de velocidad). Es la transición normal.
 - **Hook → bebé:** a los 3.25 s, cuando la voz dice "Serías un bebé…", corta del Kratos adulto del hook a la cuna, con whoosh, pop del chip "TÚ · a los 0 años" y sonido de bebé en 3.6.
