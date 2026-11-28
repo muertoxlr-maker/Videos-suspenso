@@ -176,7 +176,7 @@ function bgNursery() {
     clip(uid('nw'), W, rect(640, 760, 320, 80, '#8aa860') + o('M 690 840 L 690 730 L 760 690 L 830 730 L 830 840 Z', '#e8dcc8', 3) + o('M 740 840 L 740 780 L 780 780 L 780 840 Z', '#6a4a30', 2)) +
     ln('M 800 520 L 800 840 M 640 680 L 960 680', '#f4f0e4', 10);
   // pistola de juguete en la repisa (guarda ese dato)
-  s += o('M 120 900 L 460 900 L 460 920 L 120 920 Z', '#c8a070', 4) + g('translate(250 870) rotate(90)', o('M -10 -20 L 10 -20 L 10 20 L -10 20 Z', '#e85a40', 3) + o('M -12 14 L 12 14 L 12 90 L -12 90 Z', '#f0c040', 3));
+  s += o('M 120 900 L 460 900 L 460 920 L 120 920 Z', '#c8a070', 4) + g('translate(250 880) scale(1.6)', pistolSide(1).replace(/#2c2d32/g, '#f0c040').replace(/#1a1b1f/g, '#e85a40').replace(/#3a2a22/g, '#e85a40').replace(/#5a5c64/g, '#fff4c0'));
   s += rect(0, 1500, 1080, 420, '#b89068') + [...Array(7)].map((_, i) => ln(`M 0 ${1540 + i * 60} L 1080 ${1540 + i * 60}`, '#8a6a48', 3)).join('') + rect(0, 1488, 1080, 20, '#f2eee2', 3);
   return s;
 }
