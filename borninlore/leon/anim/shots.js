@@ -83,11 +83,35 @@ function kidShorts0(cx, op) {
   return kid(Object.assign({ cx, tun: '#3a6ab8', tunS: '#2a4e8a', boot: '#3a3a40' }, op)).replace(/#(e2a77e|c48660|f2c29c)/gi, (m) => LKID[m.toLowerCase()]).replace(/#2b1a12/gi, '#c09a62').replace(/#4a3022/gi, '#dcbc86') + kidShorts(cx);
 }
 
+
+// ---------- nombre en listón rojo (en vez del cuadrito) y título propio del juego (no es el logo oficial) ----------
+function nameBanner(T, at, x, y, name, w = 560) {
+  const k = popS(T, at, 0.32); if (k <= 0.001) return '';
+  const h = 120, n = 46;
+  let b = o(`M ${-w / 2 - 70} ${-h / 2 + 22} L ${-w / 2 + 10} ${-h / 2 + 22} L ${-w / 2 + 10} ${h / 2 + 22} L ${-w / 2 - 70} ${h / 2 + 22} L ${-w / 2 - 40} 22 Z`, '#8e1c1a', 5) +
+    o(`M ${w / 2 + 70} ${-h / 2 + 22} L ${w / 2 - 10} ${-h / 2 + 22} L ${w / 2 - 10} ${h / 2 + 22} L ${w / 2 + 70} ${h / 2 + 22} L ${w / 2 + 40} 22 Z`, '#8e1c1a', 5);
+  b += f(`M ${-w / 2 + 10} ${h / 2 + 22} L ${-w / 2 + 10} ${h / 2} L ${-w / 2 + 30} ${h / 2} Z M ${w / 2 - 10} ${h / 2 + 22} L ${w / 2 - 10} ${h / 2} L ${w / 2 - 30} ${h / 2} Z`, '#5a1010');
+  b += o(`M ${-w / 2} ${-h / 2} L ${w / 2} ${-h / 2} L ${w / 2} ${h / 2} L ${-w / 2} ${h / 2} Z`, '#d8312a', 6) + f(`M ${-w / 2 + 6} ${-h / 2 + 6} L ${w / 2 - 6} ${-h / 2 + 6} L ${w / 2 - 6} ${-h / 2 + 22} L ${-w / 2 + 6} ${-h / 2 + 22} Z`, '#f05a4a', 'opacity=".6"');
+  b += ln(`M ${-w / 2 + 16} ${-h / 2 + 12} L ${w / 2 - 16} ${-h / 2 + 12} M ${-w / 2 + 16} ${h / 2 - 12} L ${w / 2 - 16} ${h / 2 - 12}`, '#fbf0dc', 3, 'stroke-dasharray="14 10" opacity=".8"');
+  b += `<text x="0" y="${n * 0.72}" text-anchor="middle" font-family="Lilita,sans-serif" font-size="${n * 2}" fill="#fbf6ec" stroke="#3a0c0a" stroke-width="12" stroke-linejoin="round" paint-order="stroke" letter-spacing="6">${name}</text>`;
+  return `<g transform="translate(${x} ${y}) rotate(-3) scale(${k.toFixed(3)})" opacity="${cl(k * 1.4).toFixed(2)}">${b}</g>`;
+}
+function gameTitle(T, at, x, y) {
+  const k = popS(T, at, 0.3); if (k <= 0.001) return '';
+  const q = pr(T, at + 0.2, 1.2); // las gotas escurren poco a poco
+  const word = (txt, yy, size) => `<text x="0" y="${yy}" text-anchor="middle" font-family="Lilita,sans-serif" font-size="${size}" fill="#c81e1e" stroke="#120808" stroke-width="16" stroke-linejoin="round" paint-order="stroke" letter-spacing="4">${txt}</text>` +
+    `<text x="0" y="${yy}" text-anchor="middle" font-family="Lilita,sans-serif" font-size="${size}" fill="none" stroke="#f06050" stroke-width="2" letter-spacing="4" opacity=".6">${txt}</text>`;
+  let d = '';
+  for (const [dx, dy, L] of [[-176, -8, 26], [-38, -8, 38], [104, -8, 22], [214, -8, 32], [-58, 104, 30], [46, 104, 22]])
+    d += o(`M ${dx - 7} ${dy} L ${dx + 7} ${dy} L ${dx + 6} ${dy + L * q} C ${dx + 9} ${dy + L * q + 12} ${dx - 9} ${dy + L * q + 12} ${dx - 6} ${dy + L * q} Z`, '#c81e1e', 3, '#120808');
+  return `<g transform="translate(${x} ${y}) scale(${k.toFixed(3)})" opacity="${cl(k * 1.4).toFixed(2)}">${d}${word('RESIDENT', 0, 120)}${word('EVIL', 112, 120)}</g>`;
+}
+
 // ======================= TOMAS =======================
 // 1 · gancho: Leon de RE4
 shot(0, 4.46, (T, t) => {
   let s = bgVillage() + ell(540, 1634, 160, 16, '#000', 0, OUT, 'opacity=".3"') + place(breathe(leonFigure({ head: { brow: "det" } }), T), 540, 1634, 1080);
-  s += chip(T, 1.0, 540, 360, 'LEON', 'de Resident Evil') + badge(T, 2.2, 'RESIDENT EVIL');
+  s += nameBanner(T, 2.0, 540, 200, 'LEON') + gameTitle(T, 2.9, 540, 390);
   return push(s, t, 4.46, 1000, 1.0, 1.06);
 });
 // 2 · bebé con la lista

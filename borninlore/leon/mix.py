@@ -34,11 +34,11 @@ import re
 SH=open('anim/shots.js').read()
 cuts=[float(x) for x in re.findall(r"^shot\(([\d.]+),",SH,re.M)][1:]
 for c in cuts: put('whoosh',c-0.22,-22,rate=1.2)
-pops=sorted(set(float(x) for x in re.findall(r"(?:chip2?|card|popIn|bubble|badge)\(T, ([\d.]+)",SH)))
+pops=sorted(set(float(x) for x in re.findall(r"(?:chip2?|card|popIn|bubble|badge|nameBanner)\(T, ([\d.]+)",SH)))
 for t in pops: put('pop',t,-19)
 for t in sorted(set(float(x) for x in re.findall(r"stamp\(T, ([\d.]+)",SH))): put('stamp',t,-15)
 for t in [6.95,8.1,9.9]: put('marker',t-.05,-18,dur=.4)
-put('baby',4.7,-22)
+put('baby',4.7,-22); put('stamp',2.9,-14)
 put('night',38.8,-30,dur=5.6,fi=.5,fo=.5); put('fire',38.8,-30,dur=5.6,fi=.4,fo=.4); put('hmm',39.7,-24,rate=.6)
 put('roar',50.9,-20,rate=.6); put('steps',51.3,-24,dur=2.5,fo=.4,rate=.8)
 put('boom',73.2,-14,rate=.75); put('crash',73.4,-22); put('fire',75.8,-28,dur=4.0,fi=.3,fo=.6)
