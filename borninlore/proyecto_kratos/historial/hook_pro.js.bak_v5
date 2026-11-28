@@ -1,0 +1,504 @@
+// Hook still — drawn 1:1 in official k_001 space (figure 660px, crown 48, feet 708),
+// then placed on 9:16 with ONE uniform scale.
+// Arms tucked to ~20° and blades to ~30° from vertical (his shot is ~47°),
+// so the full figure plus blades fits at ~60% of 1920. Ground line at 85%.
+// Shoulders are one silhouette: traps → deltoid → arm, deltoid overlaps the torso.
+// Shoulders ≈ 2× waist, with a clear pec shelf.
+
+const SHOW_OVERLAY = false;
+
+const CROWN_OFF = 48, FEET_OFF = 708, FIG_H_OFF = FEET_OFF - CROWN_OFF; // 660
+const TARGET_H = 1152;            // 60% of 1920
+const S = TARGET_H / FIG_H_OFF;   // 1.74545
+const FEET_Y = 1632;              // 85% of 1920
+const CROWN_Y = FEET_Y - TARGET_H; // 480
+const CX = 540;
+const TX = CX - 640 * S;
+const TY = CROWN_Y - CROWN_OFF * S;
+const ARM_DEG = 20;
+const BLADE_DEG = 30; // total from vertical
+
+const OUT = '#1b1210';
+const SW = 2.8; // official-space stroke; *S ≈ 3.8px in the scene
+let _uid = 0;
+const uid = (p='c') => p + (++_uid);
+
+const o = (d, fill, sw=SW, stroke=OUT, extra='') =>
+  `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`;
+const f = (d, fill, extra='') => `<path d="${d}" fill="${fill}" ${extra}/>`;
+const ln = (d, col, sw, extra='') =>
+  `<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`;
+const g = (tr, s) => `<g transform="${tr}">${s}</g>`;
+const circ = (cx,cy,r,fill,sw=0,stroke=OUT,extra='') =>
+  `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" ${sw?`stroke="${stroke}" stroke-width="${sw}"`:''} ${extra}/>`;
+const ell = (cx,cy,rx,ry,fill,sw=0,stroke=OUT,extra='') =>
+  `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" ${sw?`stroke="${stroke}" stroke-width="${sw}"`:''} ${extra}/>`;
+const rect = (x,y,w,h,fill,sw=0,rx=0,extra='') =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${sw?`stroke="${OUT}" stroke-width="${sw}" stroke-linejoin="round"`:''} ${extra}/>`;
+function clip(id, d, inner){
+  return `<defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs><g clip-path="url(#${id})">${inner}</g>`;
+}
+
+const ASH  = '#e4dbd1';
+const ASHS = '#c9bdb1';
+const ASHH = '#f3ece5';
+const ASHD = '#b3a496';
+const TAT  = '#c44532';
+const TATD = '#9a2d22';
+const BEARD= '#231815';
+const STRAP= '#4a3028';
+const BELT = '#5c3a2c';
+const BELTD= '#3d261c';
+const GOLD = '#d4a24a';
+const GOLDH= '#ecc878';
+const GOLDD= '#9a6a1e';
+const REDS = '#8a2c2a';
+const BOOT = '#6a3f28';
+const BOOTC= '#c48a50';
+const BLADE= '#e05628';
+const BLADEH='#f4a040';
+const BLADEC='#ffe07a';
+
+function nameTag(x, y, title, sub){
+  const w = 280, h = 72;
+  return g(`translate(${x} ${y})`,
+    rect(-w/2+5, -h/2+6, w, h, '#000', 0, 16, 'opacity=".28"')+
+    rect(-w/2, -h/2, w, h, '#fbf6ec', 4.5, 16)+
+    `<text x="0" y="${sub?-4:10}" text-anchor="middle" font-family="Nunito,sans-serif" font-size="28" font-weight="900" fill="#1c1816" letter-spacing="1">${title}</text>`+
+    (sub?`<text x="0" y="22" text-anchor="middle" font-family="Nunito,sans-serif" font-size="16" font-weight="800" fill="#4d3319">${sub}</text>`:'')
+  );
+}
+
+// ===================== BACKGROUND (scene 1080x1920) =====================
+function bgHook(){
+  let s = `<defs>
+    <linearGradient id="skyH" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a1624"/>
+      <stop offset=".4" stop-color="#3a3342"/>
+      <stop offset=".7" stop-color="#5a4a50"/>
+      <stop offset="1" stop-color="#3a2a28"/>
+    </linearGradient>
+    <linearGradient id="fireGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e87830" stop-opacity="0"/>
+      <stop offset=".55" stop-color="#e87830" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#c45018" stop-opacity=".35"/>
+    </linearGradient>
+    <filter id="ember" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="0.5"/>
+    </filter>
+    <linearGradient id="groundFade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a100c"/>
+      <stop offset=".3" stop-color="#0e0a08"/>
+      <stop offset="1" stop-color="#070606"/>
+    </linearGradient>
+  </defs>`;
+  s += rect(0,0,1080,1920,'url(#skyH)');
+
+  s += o('M-80 820 L200 580 L460 780 L620 520 L920 760 L1180 560 L1180 1200 L-80 1200 Z', '#6a5a62', 7);
+  s += f('M200 580 L250 680 L200 780 L145 680 Z', '#d8d0cc');
+  s += o('M-80 1080 L220 880 L500 1020 L780 840 L1180 960 L1180 1400 L-80 1400 Z', '#5a4a52', 0);
+
+  // smoke: upper sky and around the head (crown ≈ y=480)
+  const smokes = [
+    [100, 140, 210, 70], [340, 90, 240, 84], [560, 70, 260, 90],
+    [800, 110, 230, 78], [1020, 170, 190, 66],
+    [80, 320, 180, 64], [300, 400, 200, 70], [560, 360, 230, 80],
+    [820, 400, 200, 72], [1020, 330, 170, 60],
+    [180, 520, 150, 52], [900, 530, 160, 54]
+  ];
+  for(const [x,y,rx,ry] of smokes){
+    s += ell(x,y,rx,ry,'#7a5048', 5.5, '#2a1a18', 'opacity=".78"');
+    s += ell(x-rx*0.12, y-ry*0.18, rx*0.62, ry*0.5, '#9a6a58', 0, OUT, 'opacity=".25"');
+  }
+
+  // lightning in the upper sky, stopping above the head
+  s += ln('M520 30 L560 140 L510 200 L600 320 L540 380 L580 460', '#d8d0e0', 3, 'opacity=".55"');
+  s += ln('M520 30 L560 140 L510 200 L600 320 L540 380 L580 460', '#fff', 1.4, 'opacity=".4"');
+  s += ln('M780 60 L740 160 L790 220 L700 340', '#d8d0e0', 2.4, 'opacity=".4"');
+  s += ln('M780 60 L740 160 L790 220 L700 340', '#fff', 1.1, 'opacity=".3"');
+
+  const column = (x) => {
+    let c = o(`M${x} 980 L${x} 1632 L${x+56} 1632 L${x+56} 980 Z`, '#d6cdc4', 5);
+    c += f(`M${x+4} 984 L${x+16} 984 L${x+16} 1628 L${x+4} 1628 Z`, '#f2ece6');
+    c += o(`M${x-6} 968 L${x+12} 990 L${x+28} 960 L${x+44} 988 L${x+62} 968 L${x+56} 1000 L${x} 1000 Z`, '#d6cdc4', 5);
+    return c;
+  };
+  s += column(16);
+  s += column(1008);
+
+  // temple, upper right beside the head
+  s += g('translate(980 380) scale(0.85)',
+    o('M-80 52 L-80 128 L80 128 L80 52 Z', '#f2ebe3', 4.5)+
+    ln('M-52 52 V128 M-26 52 V128 M0 52 V128 M26 52 V128 M52 52 V128', '#c8bfb4', 4)+
+    o('M-98 52 L0 -18 L98 52 Z', '#d4a04a', 5)+
+    f('M-80 52 L0 -2 L80 52 Z', '#c48638')+
+    o('M-86 128 L-86 138 L86 138 L86 128 Z', '#f2ebe3', 4)
+  );
+  s += fireBank(520, 880, 200, 70, 4);
+
+  // Ground line at 85%. Extra 9:16 space below is a dark falloff, not a dirt slab.
+  s += o('M-40 1632 L1120 1632 L1120 1920 L-40 1920 Z', 'url(#groundFade)', 0);
+  s += rect(0, 1450, 1080, 470, 'url(#fireGlow)');
+  s += embers();
+  return s;
+}
+
+function fireFront(){
+  // Official composition: fire banks on the LEFT and RIGHT, overlapping the
+  // outer boots / lower blades, drawn AFTER the figure. No full-width fence.
+  // fireBank height is internally *0.62–1.02, so h must be tall enough that
+  // tips reach the boot line (y=1632).
+  let s = '';
+  // Side banks, gap in the center so the boots stand on the ground.
+  // Left boot occupies ~380–520, right ~560–700.
+  s += fireBank(1920, -60, 470, 520, 1);
+  s += fireBank(1910, -20, 420, 380, 3);
+  s += fireBank(1920, 650, 500, 520, 2);
+  s += fireBank(1910, 700, 440, 380, 4);
+  return s;
+}
+
+function fireBank(y, x0, width, h, seed){
+  let s='', x=x0, i=seed*13;
+  const tips=[];
+  while(x < x0+width){
+    const hh = h * (0.38 + ((i*17)%10)*0.062);
+    const mid = x + 18 + (i%3)*6;
+    const wob = ((i%2)?-10:12);
+    const w = 34 + (i%4)*8;
+    tips.push([x, mid+wob, x+w, hh]);
+    x += 28 + (i%5)*10;
+    i++;
+  }
+  let d = `M${tips[0][0]} ${y}`;
+  for(const [a,m,b,hh] of tips){
+    d += ` L${a} ${y} Q${m-10} ${y-hh*0.45} ${m} ${y-hh} Q${m+12} ${y-hh*0.42} ${b} ${y}`;
+  }
+  d += ` L${tips.at(-1)[2]} ${y} Z`;
+  s += o(d, '#e85a1c', 5);
+  let d2 = `M${tips[0][0]+10} ${y}`;
+  for(const [a,m,b,hh] of tips){
+    d2 += ` Q${m-4} ${y-hh*0.38} ${m} ${y-hh*0.68} Q${m+8} ${y-hh*0.36} ${b-8} ${y}`;
+  }
+  d2 += ' Z';
+  s += f(d2, '#ffd056');
+  s += f(d2, '#fff3a0', 'opacity=".35"');
+  return s;
+}
+function embers(){
+  let s='', r=7;
+  const rnd=()=>{ r=(r*16807)%2147483647; return (r%1000)/1000; };
+  for(let i=0;i<36;i++){
+    const x=60+rnd()*960, y=300+rnd()*1400, rad=1.4+rnd()*3.2, op=.3+rnd()*.55;
+    s += circ(x,y,rad, rnd()>.5?'#f8e0a0':'#f4c070', 0, OUT, `opacity="${op.toFixed(2)}" filter="url(#ember)"`);
+  }
+  for(let i=0;i<8;i++){
+    const x=150+rnd()*780, y=800+rnd()*800;
+    s += ln(`M${x-5} ${y} L${x+5} ${y} M${x} ${y-5} L${x} ${y+5}`, '#f8e8c0', 1.6, 'opacity=".7"');
+  }
+  return s;
+}
+
+// ===================== FIGURE (official 1280x720 coordinates, 1:1 with k_001) =====================
+
+function kratosHead(){
+  // Slightly squarer cranium, visible ear, jaw hidden in a full connected goatee:
+  // inverted rounded trapezoid from the nostrils down, plus small white mouth-gap highlights.
+  const cx=640;
+  let s = '';
+
+  // NECK — short, visible beside the beard, tucked into the traps
+  s += o(`M${cx-26} 148 L${cx-30} 175 Q${cx} 184 ${cx+30} 175 L${cx+26} 148 Z`, ASH, SW);
+  s += f(`M${cx+8} 152 H${cx+30} V175 H${cx+8} Z`, ASHS, 'opacity=".4"');
+  s += f(`M${cx+8} 158 L${cx+30} 154 L${cx+30} 175 L${cx+10} 180 Z`, TAT, 'opacity=".92"');
+
+  // official ears, small and compact
+  s += o('M576 90 Q560 94 560 104 Q561 114 576 116 Q581 104 578 96 Z', ASH, SW);
+  s += o('M704 90 Q720 94 720 104 Q719 114 704 116 Q699 104 702 96 Z', ASHS, SW);
+
+  // slightly squarer cranium: flatter crown, more vertical sides, wide rounded jaw hidden in the beard
+  const head = `M 578 92
+    C 578 64 606 48 640 48
+    C 674 48 702 64 702 92
+    C 704 118 702 138 694 150
+    C 682 156 658 158 640 158
+    C 622 158 598 156 586 150
+    C 578 138 576 118 578 92 Z`;
+
+  let inner = '';
+  inner += f('M 648 48 C 705 70 708 120 692 150 L 640 158 L 720 158 L 720 48 Z', ASHS, 'opacity=".4"');
+  inner += ell(632, 72, 20, 11, ASHH, 0, OUT, 'opacity=".45"');
+  inner += f('M 646 48 L 720 48 L 720 158 L 646 158 Z', TAT);
+  inner += f('M 678 64 L 720 72 L 720 130 L 674 112 Z', TATD, 'opacity=".35"');
+  s += o(head, ASH, SW+0.2);
+  s += clip(uid('hd'), head, inner);
+
+  s += ln('M 620 64 L 624 104', '#b05048', 3.0);
+
+  s += o('M 596 82 L 636 97 L 634 103 L 594 88 Z', BEARD, 0);
+  s += o('M 684 82 L 644 97 L 646 103 L 686 88 Z', BEARD, 0);
+  s += o('M 634 95 L 640 103 L 646 95 Z', BEARD, 0);
+
+  const eye = (ex) => {
+    const ey = 97;
+    let e = f(`M${ex-10} ${ey} C${ex-4} ${ey-4} ${ex+4} ${ey-4} ${ex+10} ${ey} C${ex+4} ${ey+3} ${ex-4} ${ey+3} ${ex-10} ${ey} Z`, '#f4eee6');
+    e += ell(ex, ey+0.2, 3.2, 2.5, '#c9a04a', 0);
+    e += circ(ex, ey+0.2, 1.6, '#1a1008');
+    e += circ(ex+1.0, ey-0.6, 0.7, '#fff');
+    e += ln(`M${ex-11} ${ey} C${ex-4} ${ey-5} ${ex+4} ${ey-5} ${ex+11} ${ey}`, OUT, 1.9);
+    return e;
+  };
+  s += eye(618) + eye(662);
+
+  s += ln('M 640 105 L 641 118', ASHD, 1.8);
+
+  // Official goatee: connected mustache + hanging shape, wide at the nostrils,
+  // tapering to a rounded bottom. Jaw fully hidden. Tiny cream slits in the mustache,
+  // not teeth.
+  // Connected goatee: wide at the nostrils to hide the jaw, tapering to a
+  // rounded bottom. Official-style cream slits in the mustache.
+  s += o(`M 600 121
+          C 618 114 662 114 680 121
+          C 688 130 684 150 668 168
+          C 656 178 644 180 640 180
+          C 636 180 624 178 612 168
+          C 596 150 592 130 600 121 Z`, BEARD, 2.1);
+  s += f('M 627 121 C 631 125 636 125 638 122 C 636 119 631 119 627 121 Z', '#f0e8dc');
+  s += f('M 642 122 C 644 125 649 125 653 121 C 649 119 644 119 642 122 Z', '#f0e8dc');
+  return s;
+}
+
+function kratosTorso(){
+  // Chest + traps. Deltoid caps are separate rounded shapes drawn on top of the
+  // arms so the silhouette is continuous: trapezius → round deltoid → upper arm.
+  // Shoulders (deltoid to deltoid) ≈ 304px, waist ≈ 160px — about 2×.
+  const T = `M 618 168
+    C 588 170 568 180 558 200
+    C 554 232 556 272 562 312
+    L 718 312
+    C 724 272 726 232 722 200
+    C 712 180 692 170 662 168
+    C 648 164 632 164 618 168 Z`;
+  let s = o(T, ASH, SW+0.15);
+  s += clip(uid('ts'), T,
+    f('M 640 170 C 740 185 760 230 740 270 L 718 314 L 640 314 Z', ASHS, 'opacity=".28"')+
+    // pec SHELF
+    f('M 570 198 C 604 188 628 204 630 236 C 628 258 604 266 580 260 C 562 250 558 214 570 198 Z', ASHS, 'opacity=".58"')+
+    f('M 710 198 C 676 188 652 204 650 236 C 652 258 676 266 700 260 C 718 250 722 214 710 198 Z', ASHS, 'opacity=".58"')+
+    ln('M 572 206 C 604 196 624 214 628 244', ASHD, 2.3)+
+    ln('M 708 206 C 676 196 656 214 652 244', ASHD, 2.3)+
+    ln('M 578 260 C 640 276 702 260 702 260', ASHD, 2.8)+
+    ln('M 640 248 L 640 310', ASHD, 1.7)+
+    ln('M 618 280 C 640 286 662 280 662 280', ASHD, 1.5)+
+    ln('M 620 298 C 640 304 660 298 660 298', ASHD, 1.5)+
+    ell(590, 208, 16, 9, ASHH, 0, OUT, 'opacity=".32"')
+  );
+
+  // ROUND deltoid caps sitting ON the torso (inboard), official outer ≈ 488 / 792.
+  // They overlap the chest and the arm tops — not side balloons.
+  const Ldel = `M 575 192
+    C 560 172 530 168 508 180
+    C 490 192 488 218 500 238
+    C 510 252 535 254 575 246
+    C 578 226 578 208 575 192 Z`;
+  s += o(Ldel, ASH, SW+0.15);
+  s += clip(uid('dl'), Ldel,
+    f('M 540 180 L 575 192 L 575 246 L 530 250 L 500 230 Z', ASHS, 'opacity=".35"')+
+    ell(524, 200, 16, 10, ASHH, 0, OUT, 'opacity=".3"')
+  );
+
+  const Rdel = `M 705 192
+    C 720 172 750 168 772 180
+    C 790 192 792 218 780 238
+    C 770 252 745 254 705 246
+    C 702 226 702 208 705 192 Z`;
+  s += o(Rdel, ASH, SW+0.15);
+  s += clip(uid('dr'), Rdel,
+    f('M 740 180 L 705 192 L 705 246 L 750 250 L 780 230 Z', ASHS, 'opacity=".32"')+
+    // red only on the outer-upper of the official-right deltoid, not the whole cap
+    f('M 748 176 C 765 174 782 186 788 210 C 786 228 770 238 752 236 C 742 220 738 190 748 176 Z', TAT, 'opacity=".95"')
+  );
+
+  s += o('M 578 176 L 598 168 L 708 358 L 686 366 Z', STRAP, 2.2);
+  s += f('M 590 172 L 598 168 L 708 358 L 698 362 Z', '#3a241c', 'opacity=".35"');
+  return s;
+}
+
+function greekBelt(){
+  let s = '';
+  s += o('M 548 314 L 544 358 L 736 358 L 732 314 Z', BELT, 2.3);
+  s += f('M 556 318 L 552 354 L 728 354 L 724 318 Z', '#6c4634');
+  s += f('M 680 318 L 732 318 L 736 358 L 680 358 Z', BELTD, 'opacity=".32"');
+  s += circ(640, 336, 16, GOLD, 2.1);
+  s += circ(640, 336, 12, GOLDH, 0);
+  s += f('M 640 326 L 633 346 H 638 L 640 336 L 642 346 H 647 Z', BELTD);
+  s += o('M 546 356 L 544 370 L 736 370 L 734 356 Z', REDS, 2.0);
+  const flaps = [556,576,596,616,636,656,676,696,716];
+  for(const x of flaps){
+    const w=14;
+    s += o(`M${x-w/2} 368 L${x-w/2-1} 438 Q${x} 448 ${x+w/2+1} 438 L${x+w/2} 368 Z`, BELT, 1.9);
+    s += f(`M${x-w/2+2} 372 L${x-w/2+1} 434 Q${x} 442 ${x+2} 434 L${x+3} 372 Z`, BELTD, 'opacity=".3"');
+    s += circ(x, 378, 3.0, GOLD, 1.2);
+  }
+  return s;
+}
+
+function kratosLegs(){
+  let s = '';
+  const leg = (side) => {
+    const x = side < 0 ? 587 : 693;
+    const dir = side;
+    const out = side < 0 ? -1 : 1;
+    // Fuller official thigh: outer nearly vertical, inner closer at the top (small gap),
+    // muscle belly, taper to the knee.
+    const d = `M${x+out*40} 448
+      L${x+out*40} 536
+      C${x+out*40} 550 ${x+out*12} 556 ${x} 556
+      C${x-out*10} 556 ${x-out*20} 548 ${x-out*20} 536
+      C${x-out*26} 500 ${x-out*34} 468 ${x-out*30} 448 Z`;
+    let a = o(d, ASH, SW);
+    a += clip(uid('lg'), d,
+      f(`M${x+2} 448 L${x+38} 448 L${x+22} 538 L${x+2} 556 Z`, ASHS, 'opacity=".38"')
+    );
+    a += ln(`M${x-16} 536 C${x} 544 ${x+14} 536 ${x+14} 536`, ASHD, 1.4);
+    a += o(`M${x-30} 536
+      C${x-32} 560 ${x-30} 584 ${x-27} 602
+      L${x+25} 602
+      C${x+28} 584 ${x+30} 560 ${x+28} 536 Z`, BOOTC, 2.2);
+    a += f(`M${x-20} 544 L${x+8} 544 L${x+8} 596 L${x-20} 596 Z`, '#e0b078', 'opacity=".4"');
+    a += o(`M${x-28} 598
+      C${x-32} 628 ${x-30} 656 ${x-30} 676
+      L${x-36} 694
+      C${x-44} 706 ${x-6} 712 ${x+dir*26} 710
+      C${x+20} 712 ${x+44} 706 ${x+36} 694
+      L${x+28} 676
+      C${x+30} 656 ${x+30} 628 ${x+26} 598 Z`, BOOT, SW);
+    a += f(`M${x+2} 598 L${x+26} 598 L${x+28} 676 L${x+dir*26} 710 L${x+2} 694 Z`, '#4a2c1c', 'opacity=".4"');
+    a += ln(`M${x-32} 700 C${x-6} 710 ${x+20} 710 ${x+32} 700`, '#2a1810', 2.0);
+    return a;
+  };
+  s += leg(-1) + leg(1);
+  return s;
+}
+
+function goldBracer(){
+  let s = o('M-17 -2 C-19 8 -19 22 -17 36 L17 36 C19 22 19 8 17 -2 Z', GOLD, 2.0);
+  s += f('M-12 1 C-13 10 -13 22 -12 33 L12 33 C13 22 13 10 12 1 Z', GOLDH, 'opacity=".4"');
+  s += f('M6 1 L17 -2 L17 36 L8 36 Z', GOLDD, 'opacity=".32"');
+  for(const y of [8,18,28]) s += circ(0, y, 4.2, 'none', 1.5, BELTD);
+  return s;
+}
+function chainMarks(){
+  let s='';
+  for(let i=0;i<5;i++){
+    s += ell((i%2?-4:4), 4+i*10, 9, 7, 'none', 1.45, '#6a5a58', 'opacity=".75"');
+  }
+  return s;
+}
+function fist(thumbSign){
+  const sk=ASH, sh=ASHS;
+  let s = o('M-14 0 Q-18 10 -13 24 Q-6 34 0 36 Q6 34 13 24 Q18 10 14 0 Q7 -8 0 -8 Q-7 -8 -14 0 Z', sk, 2.0);
+  s += f('M3 4 Q12 8 11 22 L0 26 L0 4 Z', sh, 'opacity=".4"');
+  s += ln('M-8 12 Q-6 20 -5 12 M0 14 Q2 22 3 14 M5 14 Q7 22 8 14', '#8a7a70', 1.1);
+  s += o(`M${thumbSign*2} 2 Q${thumbSign*20} -4 ${thumbSign*22} 10 Q${thumbSign*16} 18 ${thumbSign*4} 14 Z`, sk, 2.0);
+  return s;
+}
+function hangingChain(side){
+  // Official-style chain looping down from the hilt toward the body
+  const k = side < 0 ? 1 : -1;
+  let s = ln(`M 2 10 C ${k*28} 44 ${k*42} 88 ${k*10} 128`, '#1b1210', 2.2);
+  // a few oval links along the curve
+  s += ell(k*18, 48, 7, 5, 'none', 1.5, '#1b1210');
+  s += ell(k*28, 78, 7, 5, 'none', 1.5, '#1b1210');
+  s += ell(k*20, 108, 6, 4.5, 'none', 1.5, '#1b1210');
+  return s;
+}
+function bladeOfChaos(){
+  let s = o('M-11 -6 L11 -6 L12 8 L-12 8 Z', '#8a8a8a', 1.9);
+  s += o('M-7 -4 L7 -4 L7 16 L-7 16 Z', '#5c5c5c', 1.8);
+  s += f('M-4 -4 L-1 -4 L-1 16 L-4 16 Z', '#9a9a9a');
+  // Leaf along +y, length ≈ 200 so the 30° tips stay on a 60%-tall 9:16 frame
+  const leaf = 'M-22 10 C-26 50 -24 100 -14 155 C-8 180 0 200 0 200 C 8 180 14 155 16 100 C 18 50 14 16 22 10 Z';
+  s += o(leaf, BLADE, 2.2);
+  s += f('M-12 22 C-14 60 -12 110 -6 155 C-2 175 0 190 0 190 C 4 175 8 145 10 100 C 10 60 8 28 12 22 Z', BLADEH);
+  s += f('M-3 40 C-4 90 -2 145 0 175 C 2 145 3 90 3 40 Z', BLADEC, 'opacity=".8"');
+  s += ln('M8 4 C16 14 14 36 2 28 C-2 22 4 8 8 4', '#2a1c18', 1.6);
+  return s;
+}
+
+function kratosArm(side){
+  // No detached deltoid cap — the upper arm starts UP inside the torso deltoid
+  // (local y negative) so the silhouette is continuous: trap → deltoid → bicep.
+  // Rotated ARM_DEG; blades at BLADE_DEG from vertical.
+  const sh = ASHS;
+  let s = '';
+  const up = `M-26 -50
+    C-32 -16 -32 24 -28 68
+    C-26 100 -20 128 -14 142
+    L 14 142
+    C 20 128 24 100 24 68
+    C 22 24 18 -16 14 -50
+    C 4 -62 -16 -62 -26 -50 Z`;
+  s += o(up, ASH, SW);
+  let upShade = f('M 2 -36 L 20 -20 L 14 142 L 2 142 Z', sh, 'opacity=".36"');
+  if(side > 0){
+    upShade += o('M-40 10 L30 4 L32 28 L-40 34 Z', TAT, 0);
+    upShade += o('M-40 70 L28 64 L30 88 L-40 94 Z', TAT, 0);
+  }
+  s += clip(uid('ua'), up, upShade);
+
+  const fo = `M-15 134
+    C-18 156 -18 178 -16 200
+    C-14 216 -8 226 0 228
+    L 10 228
+    C 16 226 20 216 20 200
+    C 20 178 18 156 15 134
+    C 8 130 -8 130 -15 134 Z`;
+  s += o(fo, ASH, SW);
+  s += clip(uid('fa'), fo,
+    f('M 2 134 L 20 138 L 18 228 L 2 228 Z', sh, 'opacity=".36"')+
+    g('translate(0 144)', chainMarks())
+  );
+
+  s += g('translate(0 190)', goldBracer());
+  s += g('translate(0 238)', fist(side < 0 ? 1 : -1));
+  const extra = BLADE_DEG - ARM_DEG; // 10°
+  s += g(`translate(0 252) rotate(${side < 0 ? extra : -extra})`, hangingChain(side) + bladeOfChaos());
+  return g(`rotate(${-side * ARM_DEG})`, s);
+}
+
+function kratosFigure(){
+  // Arms first, then torso/deltoids on top of the arm roots — no gap at the shoulder.
+  let s = '';
+  s += kratosLegs();
+  s += kratosHead();
+  s += g('translate(520 248)', kratosArm(-1));
+  s += g('translate(760 248)', kratosArm(1));
+  s += kratosTorso();
+  s += greekBelt();
+  return s;
+}
+
+function stillHookPro(){
+  _uid = 0;
+  let s = bgHook();
+  if(SHOW_OVERLAY){
+    s += `<image href="overlay_k001.png" x="0" y="0" width="1080" height="1920" opacity="0.30"/>`;
+  }
+  s += g(`translate(${TX} ${TY}) scale(${S})`, kratosFigure());
+  s += fireFront(); // fire in front of the boots
+  s += nameTag(540, 180, 'KRATOS', 'de God of War');
+  s += `<defs><linearGradient id="cutH" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1a1010" stop-opacity="0"/>
+    <stop offset=".6" stop-color="#1a1010" stop-opacity=".4"/>
+    <stop offset="1" stop-color="#1a1010" stop-opacity=".7"/>
+  </linearGradient></defs>` + rect(0, 1750, 1080, 170, 'url(#cutH)');
+  return s;
+}
+
+function renderHookPro(){
+  _uid = 0;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${stillHookPro()}</svg>`;
+}
+if(typeof window !== 'undefined') window.renderHookPro = renderHookPro;
+if(typeof module !== 'undefined') module.exports = {renderHookPro, SHOW_OVERLAY};

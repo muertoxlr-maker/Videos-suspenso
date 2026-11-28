@@ -1,0 +1,7 @@
+{
+  "name": "proyecto-kratos-borninlore",
+  "private": true,
+  "type": "commonjs",
+  "description": "Render por código del video borninlore de Kratos (SVG + Puppeteer + ffmpeg)",
+  "dependencies": { "puppeteer-core": "^25.19.0" }
+}

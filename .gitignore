@@ -3,3 +3,6 @@ salida/
 __pycache__/
 *.pyc
 referencias_privadas/
+borninlore/*/node_modules/
+borninlore/*/frames/
+borninlore/*/qa/

@@ -1,0 +1,450 @@
+// Hook still — drawn over a k_001 overlay in official pixel space.
+// Official frame is 1280x720, crown y=49, feet y=719 (H=670 ≈ 4.65 heads of 144px).
+// Scene transform places that figure at 85% of 1080x1920 height.
+// SHOW_OVERLAY: official k_001 at 30% under our drawing, for matching.
+
+const SHOW_OVERLAY = false;
+
+const OFF_W = 1280, OFF_H_FRAME = 720;
+const CROWN_OFF = 49, FEET_OFF = 719, FIG_H_OFF = FEET_OFF - CROWN_OFF; // 670
+const HEAD_OFF = 144; // crown → beard tip
+const TARGET_H = 1632; // 85% of 1920
+const S = TARGET_H / FIG_H_OFF; // 2.43582
+const CROWN_Y = 200, CX = 540;
+const TX = CX - 640 * S;
+const TY = CROWN_Y - CROWN_OFF * S;
+
+const OUT = '#1b1210';
+const SW = 2.15; // official-space stroke; *S ≈ 5.2px in the scene
+let _uid = 0;
+const uid = (p='c') => p + (++_uid);
+
+const o = (d, fill, sw=SW, stroke=OUT, extra='') =>
+  `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`;
+const f = (d, fill, extra='') => `<path d="${d}" fill="${fill}" ${extra}/>`;
+const ln = (d, col, sw, extra='') =>
+  `<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`;
+const g = (tr, s) => `<g transform="${tr}">${s}</g>`;
+const circ = (cx,cy,r,fill,sw=0,stroke=OUT,extra='') =>
+  `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" ${sw?`stroke="${stroke}" stroke-width="${sw}"`:''} ${extra}/>`;
+const ell = (cx,cy,rx,ry,fill,sw=0,stroke=OUT,extra='') =>
+  `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" ${sw?`stroke="${stroke}" stroke-width="${sw}"`:''} ${extra}/>`;
+const rect = (x,y,w,h,fill,sw=0,rx=0,extra='') =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${sw?`stroke="${OUT}" stroke-width="${sw}" stroke-linejoin="round"`:''} ${extra}/>`;
+function clip(id, d, inner){
+  return `<defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs><g clip-path="url(#${id})">${inner}</g>`;
+}
+
+const ASH  = '#e4dbd1';
+const ASHS = '#c9bdb1';
+const ASHH = '#f3ece5';
+const ASHD = '#b3a496';
+const TAT  = '#c44532';
+const TATD = '#9a2d22';
+const BEARD= '#231815';
+const STRAP= '#4a3028';
+const BELT = '#5c3a2c';
+const BELTD= '#3d261c';
+const GOLD = '#d4a24a';
+const GOLDH= '#ecc878';
+const GOLDD= '#9a6a1e';
+const REDS = '#8a2c2a';
+const BOOT = '#6a3f28';
+const BOOTC= '#c48a50';
+const BLADE= '#e05628';
+const BLADEH='#f4a040';
+const BLADEC='#ffe07a';
+
+function nameTag(x, y, title, sub){
+  const w = 280, h = 72;
+  return g(`translate(${x} ${y})`,
+    rect(-w/2+5, -h/2+6, w, h, '#000', 0, 16, 'opacity=".28"')+
+    rect(-w/2, -h/2, w, h, '#fbf6ec', 4.5, 16)+
+    `<text x="0" y="${sub?-4:10}" text-anchor="middle" font-family="Nunito,sans-serif" font-size="28" font-weight="900" fill="#1c1816" letter-spacing="1">${title}</text>`+
+    (sub?`<text x="0" y="22" text-anchor="middle" font-family="Nunito,sans-serif" font-size="16" font-weight="800" fill="#4d3319">${sub}</text>`:'')
+  );
+}
+
+// ===================== BACKGROUND (scene 1080x1920) =====================
+function bgHook(){
+  let s = `<defs>
+    <linearGradient id="skyH" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#241e2e"/>
+      <stop offset=".35" stop-color="#3e3542"/>
+      <stop offset=".65" stop-color="#5a4a50"/>
+      <stop offset="1" stop-color="#3a2a28"/>
+    </linearGradient>
+    <linearGradient id="fireGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e87830" stop-opacity="0"/>
+      <stop offset=".55" stop-color="#e87830" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#c45018" stop-opacity=".32"/>
+    </linearGradient>
+    <filter id="ember" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="0.5"/>
+    </filter>
+  </defs>`;
+  s += rect(0,0,1080,1920,'url(#skyH)');
+
+  // mountains behind the figure
+  s += o('M-80 860 L200 620 L460 820 L620 560 L920 800 L1180 600 L1180 1200 L-80 1200 Z', '#6a5a62', 7);
+  s += f('M200 620 L250 720 L200 820 L145 720 Z', '#d8d0cc');
+  s += o('M-80 1100 L220 900 L500 1040 L780 860 L1180 980 L1180 1400 L-80 1400 Z', '#5a4a52', 0);
+
+  // smoke ovals around the head (upper third), official graphic clouds
+  const smokes = [
+    [80, 280, 200, 68], [320, 210, 230, 80], [560, 170, 250, 86],
+    [820, 220, 230, 76], [1040, 300, 180, 64], [200, 360, 160, 56],
+    [900, 360, 170, 58]
+  ];
+  for(const [x,y,rx,ry] of smokes){
+    s += ell(x,y,rx,ry,'#7a5048', 5.5, '#2a1a18', 'opacity=".78"');
+    s += ell(x-rx*0.12, y-ry*0.18, rx*0.62, ry*0.5, '#9a6a58', 0, OUT, 'opacity=".25"');
+  }
+  s += ln('M600 80 L640 260 L590 330 L680 560', '#d8d0e0', 3, 'opacity=".5"');
+  s += ln('M600 80 L640 260 L590 330 L680 560', '#fff', 1.3, 'opacity=".35"');
+
+  // columns peeking at the far sides, behind the shoulders
+  const column = (x) => {
+    let c = o(`M${x} 900 L${x} 1680 L${x+64} 1680 L${x+64} 900 Z`, '#d6cdc4', 5);
+    c += f(`M${x+5} 904 L${x+18} 904 L${x+18} 1676 L${x+5} 1676 Z`, '#f2ece6');
+    c += o(`M${x-6} 888 L${x+14} 910 L${x+32} 880 L${x+52} 908 L${x+70} 888 L${x+64} 920 L${x} 920 Z`, '#d6cdc4', 5);
+    return c;
+  };
+  s += column(10);
+  s += column(1006);
+
+  // temple, upper right beside the head
+  s += o('M880 520 L1000 400 L1120 530 L1120 620 L880 620 Z', '#e8e0da', 5);
+  s += f('M1000 400 L1060 530 L1000 530 Z', '#c8c0ba', 'opacity=".4"');
+  s += g('translate(1000 410) scale(0.72)',
+    o('M-80 52 L-80 128 L80 128 L80 52 Z', '#f2ebe3', 4.5)+
+    ln('M-52 52 V128 M-26 52 V128 M0 52 V128 M26 52 V128 M52 52 V128', '#c8bfb4', 4)+
+    o('M-98 52 L0 -18 L98 52 Z', '#d4a04a', 5)+
+    f('M-80 52 L0 -2 L80 52 Z', '#c48638')+
+    o('M-86 128 L-86 138 L86 138 L86 128 Z', '#f2ebe3', 4)
+  );
+
+  s += o('M-40 1680 L1120 1680 L1120 1920 L-40 1920 Z', '#3a2218', 0);
+  s += rect(0, 1500, 1080, 420, 'url(#fireGlow)');
+  s += fireBank(1780, -20, 1140, 200, 1);
+  s += fireBank(1750, 20, 1080, 130, 2);
+  s += fireBank(560, 900, 200, 80, 4); // temple fire
+  s += embers();
+  return s;
+}
+
+function fireBank(y, x0, width, h, seed){
+  let s='', x=x0, i=seed*13;
+  const tips=[];
+  while(x < x0+width){
+    const hh = h * (0.62 + ((i*17)%10)*0.04);
+    const mid = x + 22;
+    const wob = ((i%2)?-6:8);
+    tips.push([x, mid+wob, x+44, hh]);
+    x += 36 + (i%3)*4;
+    i++;
+  }
+  let d = `M${tips[0][0]} ${y}`;
+  for(const [a,m,b,hh] of tips){
+    d += ` L${a} ${y} Q${m-10} ${y-hh*0.45} ${m} ${y-hh} Q${m+12} ${y-hh*0.42} ${b} ${y}`;
+  }
+  d += ` L${tips.at(-1)[2]} ${y} Z`;
+  s += o(d, '#e85a1c', 5);
+  let d2 = `M${tips[0][0]+10} ${y}`;
+  for(const [a,m,b,hh] of tips){
+    d2 += ` Q${m-4} ${y-hh*0.38} ${m} ${y-hh*0.68} Q${m+8} ${y-hh*0.36} ${b-8} ${y}`;
+  }
+  d2 += ' Z';
+  s += f(d2, '#ffd056');
+  s += f(d2, '#fff3a0', 'opacity=".35"');
+  return s;
+}
+function embers(){
+  let s='', r=7;
+  const rnd=()=>{ r=(r*16807)%2147483647; return (r%1000)/1000; };
+  for(let i=0;i<36;i++){
+    const x=60+rnd()*960, y=400+rnd()*1400, rad=1.4+rnd()*3.2, op=.3+rnd()*.55;
+    s += circ(x,y,rad, rnd()>.5?'#f8e0a0':'#f4c070', 0, OUT, `opacity="${op.toFixed(2)}" filter="url(#ember)"`);
+  }
+  for(let i=0;i<8;i++){
+    const x=150+rnd()*780, y=900+rnd()*800;
+    s += ln(`M${x-5} ${y} L${x+5} ${y} M${x} ${y-5} L${x} ${y+5}`, '#f8e8c0', 1.6, 'opacity=".7"');
+  }
+  return s;
+}
+
+// ===================== FIGURE (official 1280x720 coordinates) =====================
+// Origin is the official frame origin. The scene transform maps crown→y=200, feet→y=1832.
+
+function kratosHead(){
+  // Official head INCLUDING the goatee is 144px (crown 49 → beard tip 193).
+  // Skull is a slightly-taller-than-wide oval; the goatee is the lower third, not a hanging bib.
+  const cx=640, cy=113;
+  const hw=66, hh=64; // crown = 49, chin = 177
+  let s = '';
+  // neck — short, tucked into the traps
+  s += o(`M${cx-28} ${cy+48} L${cx-32} ${cy+130} Q${cx} ${cy+140} ${cx+32} ${cy+130} L${cx+28} ${cy+48} Z`, ASH, SW);
+  s += f(`M${cx+8} ${cy+58} H${cx+32} V${cy+130} H${cx+8} Z`, ASHS, 'opacity=".45"');
+  s += f(`M${cx+8} ${cy+66} L${cx+32} ${cy+60} L${cx+32} ${cy+130} L${cx+10} ${cy+136} Z`, TAT, 'opacity=".92"');
+
+  // smaller official ears, tight to the skull
+  s += o(`M${cx-hw+2} ${cy-2} Q${cx-hw-16} ${cy} ${cx-hw-18} ${cy+16} Q${cx-hw-16} ${cy+30} ${cx-hw+2} ${cy+34} Q${cx-hw+6} ${cy+16} ${cx-hw+4} ${cy+6} Z`, ASH, SW);
+  s += o(`M${cx+hw-2} ${cy-2} Q${cx+hw+16} ${cy} ${cx+hw+18} ${cy+16} Q${cx+hw+16} ${cy+30} ${cx+hw-2} ${cy+34} Q${cx+hw-6} ${cy+16} ${cx+hw-4} ${cy+6} Z`, ASHS, SW);
+
+  const head = `M${cx-hw} ${cy}
+    C${cx-hw} ${cy-hh*0.62} ${cx-hw*0.62} ${cy-hh} ${cx} ${cy-hh}
+    C${cx+hw*0.62} ${cy-hh} ${cx+hw} ${cy-hh*0.62} ${cx+hw} ${cy}
+    C${cx+hw} ${cy+hh*0.58} ${cx+50} ${cy+hh*0.95} ${cx} ${cy+hh}
+    C${cx-50} ${cy+hh*0.95} ${cx-hw} ${cy+hh*0.58} ${cx-hw} ${cy} Z`;
+
+  let inner = '';
+  inner += f(`M${cx+hw*0.12} ${cy-hh} C${cx+hw} ${cy-hh*0.5} ${cx+hw} ${cy+16} ${cx+hw*0.65} ${cy+hh*0.55} L${cx} ${cy+hh} L${cx+hw+16} ${cy+hh} L${cx+hw+16} ${cy-hh} Z`, ASHS, 'opacity=".45"');
+  inner += ell(cx-10, cy-40, 22, 12, ASHH, 0, OUT, 'opacity=".5"');
+  // official tattoo: a clean VERTICAL stripe over the left third, through the eye
+  inner += f(`M${cx+6} ${cy-hh}
+    L${cx+hw+8} ${cy-hh}
+    L${cx+hw+8} ${cy+hh}
+    L${cx+8} ${cy+hh}
+    L${cx+6} ${cy-hh} Z`, TAT);
+  inner += f(`M${cx+40} ${cy-50} L${cx+hw+8} ${cy-40} L${cx+hw+8} ${cy+40} L${cx+36} ${cy+20} Z`, TATD, 'opacity=".35"');
+  s += o(head, ASH, SW+0.25);
+  s += clip(uid('hd'), head, inner);
+
+  // scar, viewer's left
+  s += ln(`M${cx-22} ${cy-50} L${cx-18} ${cy+8}`, '#b05048', 3.2);
+
+  // heavy official V-brows, low over the eyes
+  const by = cy+6;
+  s += o(`M${cx-50} ${by-16} L${cx-5} ${by+2} L${cx-7} ${by+8} L${cx-52} ${by-8} Z`, BEARD, 0);
+  s += o(`M${cx+50} ${by-16} L${cx+5} ${by+2} L${cx+7} ${by+8} L${cx+52} ${by-8} Z`, BEARD, 0);
+  s += o(`M${cx-7} ${by} L${cx} ${by+8} L${cx+7} ${by} Z`, BEARD, 0);
+
+  // narrow official squint, whites, tucked under the brows
+  const eye = (ex) => {
+    const ey = cy+13;
+    let e = f(`M${ex-10} ${ey} C${ex-4} ${ey-4} ${ex+4} ${ey-4} ${ex+10} ${ey} C${ex+4} ${ey+3} ${ex-4} ${ey+3} ${ex-10} ${ey} Z`, '#f4eee6');
+    e += ell(ex, ey+0.2, 3.3, 2.6, '#c9a04a', 0);
+    e += circ(ex, ey+0.2, 1.7, '#1a1008');
+    e += circ(ex+1.0, ey-0.6, 0.7, '#fff');
+    e += ln(`M${ex-11} ${ey} C${ex-4} ${ey-5} ${ex+4} ${ey-5} ${ex+11} ${ey}`, OUT, 1.9);
+    return e;
+  };
+  s += eye(cx-23) + eye(cx+23);
+
+  // official nose: a short bridge and a small rounded tip, same color as the skin
+  s += ln(`M${cx} ${cy+16} L${cx+1} ${cy+36}`, ASHD, 2.0);
+  s += o(`M${cx-5} ${cy+34} Q${cx} ${cy+42} ${cx+5} ${cy+34} Q${cx} ${cy+38} ${cx-5} ${cy+34} Z`, ASHS, 1.6);
+
+  // official goatee: WIDE, compact, rounded, covers the mouth, ends at y≈193
+  // mustache almost cheek-to-cheek; bottom is a soft rounded pad, not a hanging tongue
+  s += o(`M${cx-42} ${cy+38}
+          C${cx-16} ${cy+32} ${cx+16} ${cy+32} ${cx+42} ${cy+38}
+          C${cx+46} ${cy+48} ${cx+40} ${cy+64} ${cx+28} ${cy+76}
+          C${cx+14} ${cy+86} ${cx} ${cy+88} ${cx} ${cy+88}
+          C${cx} ${cy+88} ${cx-14} ${cy+86} ${cx-28} ${cy+76}
+          C${cx-40} ${cy+64} ${cx-46} ${cy+48} ${cx-42} ${cy+38} Z`, BEARD, 2.2);
+  s += f(`M${cx-8} ${cy+46} C${cx} ${cy+42} ${cx+8} ${cy+46} ${cx+6} ${cy+70} C${cx} ${cy+80} ${cx-6} ${cy+70} Z`, '#3a2c24');
+  return s;
+}
+
+function kratosTorso(){
+  // Official V: broad rounded deltoids at y≈250, narrow waist into the belt at y≈350.
+  // Shoulder outer ≈ x=488 and x=792 (cx=640 ± 152).
+  // CHEST only — official deltoids belong to the arms, not a wide torso shelf.
+  // Collarbones narrow, pecs wider, waist into the belt. Armpits ~x=545 / 735.
+  const T = `M 618 200
+    C 588 204 562 220 544 244
+    C 528 274 530 314 550 348
+    L 730 348
+    C 750 314 752 274 736 244
+    C 718 220 692 204 662 200
+    C 648 196 632 196 618 200 Z`;
+  let s = o(T, ASH, SW+0.2);
+  s += clip(uid('ts'), T,
+    f('M 640 222 C 720 226 736 270 728 330 L 720 350 L 640 350 Z', ASHS, 'opacity=".36"')+
+    // official pec mounds + sternum + under-pec + a hint of abs
+    f('M 568 248 C 600 240 628 256 632 300 C 628 324 604 334 580 324 C 560 310 556 270 568 248 Z', ASHS, 'opacity=".58"')+
+    f('M 712 248 C 680 240 652 256 648 300 C 652 324 676 334 700 324 C 720 310 724 270 712 248 Z', ASHS, 'opacity=".58"')+
+    ln('M 570 254 C 604 246 626 268 630 312', ASHD, 2.3)+
+    ln('M 710 254 C 676 246 654 268 650 312', ASHD, 2.3)+
+    ln('M 580 324 C 640 340 700 324 700 324', ASHD, 2.5)+
+    ln('M 640 300 L 640 348', ASHD, 1.8)+
+    ell(586, 256, 16, 9, ASHH, 0, OUT, 'opacity=".35"')+
+    // tattoo flows from the left neck onto the left trap / upper pec
+    f('M 668 220 C 700 224 724 236 728 258 L 700 250 L 668 228 Z', TAT, 'opacity=".92"')
+  );
+  // leather strap, viewer's left shoulder down to right side of the belt
+  s += o('M 568 236 L 590 226 L 710 352 L 686 360 Z', STRAP, 2.2);
+  s += f('M 580 230 L 590 226 L 710 352 L 700 356 Z', '#3a241c', 'opacity=".35"');
+  return s;
+}
+
+function greekBelt(){
+  // Official: brown belt, gold lambda medallion, red under-strip, 9 pteruges with gold studs.
+  let s = '';
+  s += o('M 530 336 L 522 378 L 758 378 L 750 336 Z', BELT, 2.3);
+  s += f('M 538 340 L 532 374 L 748 374 L 742 340 Z', '#6c4634');
+  s += f('M 680 340 L 750 340 L 758 378 L 680 378 Z', BELTD, 'opacity=".32"');
+  s += circ(640, 357, 18, GOLD, 2.2);
+  s += circ(640, 357, 13.5, GOLDH, 0);
+  s += f('M 640 347 L 632 368 H 637 L 640 358 L 643 368 H 648 Z', BELTD);
+  s += o('M 526 376 L 520 392 L 760 392 L 754 376 Z', REDS, 2.0);
+  const flaps = [560,584,608,632,656,680,704,728];
+  // 8-9 flaps across the belt
+  const xs = [548,572,596,620,640,660,684,708,732];
+  for(const x of xs){
+    const w=18;
+    s += o(`M${x-w/2} 388 L${x-w/2-2} 468 Q${x} 478 ${x+w/2+2} 468 L${x+w/2} 388 Z`, BELT, 2.0);
+    s += f(`M${x-w/2+3} 392 L${x-w/2+1} 464 Q${x} 472 ${x+3} 464 L${x+4} 392 Z`, BELTD, 'opacity=".3"');
+    s += circ(x, 398, 3.6, GOLD, 1.3);
+  }
+  return s;
+}
+
+function kratosLegs(){
+  // Official: long legs, slightly apart, mid-calf tan cuff, brown shaft to the ground.
+  // Belt ~y=360, pteruges end ~y=475, boot cuff ~y=600, feet y=719.
+  let s = '';
+  const leg = (side) => {
+    const x = 640 + side*48;
+    // thigh + shin down to the cuff
+    const d = `M${x-26} 400
+      C${x-28} 460 ${x-24} 530 ${x-18} 598
+      L${x+18} 598
+      C${x+24} 530 ${x+26} 460 ${x+24} 400 Z`;
+    let a = o(d, ASH, SW);
+    a += clip(uid('lg'), d,
+      f(`M${x+2} 400 L${x+20} 400 L${x+22} 598 L${x+2} 598 Z`, ASHS, 'opacity=".4"')
+    );
+    // boot shaft + foot
+    a += o(`M${x-26} 608 L${x-28} 700 C${x-24} 718 ${x+6} 724 ${x+32} 710 L${x+24} 608 Z`, BOOT, SW);
+    a += f(`M${x+4} 608 L${x+24} 608 L${x+32} 710 L${x+6} 700 Z`, '#4a2c1c', 'opacity=".4"');
+    // tan cuff
+    a += o(`M${x-28} 588 L${x-26} 618 L${x+26} 618 L${x+28} 588 Z`, BOOTC, 2.2);
+    a += f(`M${x-22} 592 L${x+10} 592 L${x+10} 612 L${x-22} 612 Z`, '#e0b078', 'opacity=".4"');
+    return a;
+  };
+  s += leg(-1) + leg(1);
+  return s;
+}
+
+function goldBracer(){
+  let s = o('M-18 -5 L18 -5 L20 38 L-20 38 Z', GOLD, 2.1);
+  s += f('M-13 -2 L13 -2 L15 35 L-15 35 Z', GOLDH, 'opacity=".4"');
+  s += f('M6 -2 L18 -5 L20 38 L8 38 Z', GOLDD, 'opacity=".32"');
+  for(const y of [6,18,30]) s += circ(0, y, 5.2, 'none', 1.7, BELTD);
+  return s;
+}
+function chainMarks(){
+  let s='';
+  for(let i=0;i<6;i++){
+    s += ell((i%2?-5:5), 6+i*11, 11, 8, 'none', 1.55, '#6a5a58', 'opacity=".75"');
+  }
+  return s;
+}
+function fist(thumbSign){
+  // rounded official fist, thumb wrapping the top/inner side, knuckle hints
+  const sk=ASH, sh=ASHS;
+  let s = o('M-16 0 Q-20 12 -15 28 Q-7 38 0 40 Q7 38 15 28 Q20 12 16 0 Q8 -10 0 -10 Q-8 -10 -16 0 Z', sk, 2.1);
+  s += f('M3 4 Q14 10 12 26 L0 30 L0 4 Z', sh, 'opacity=".4"');
+  s += ln('M-10 14 Q-8 22 -6 14 M-1 16 Q1 24 3 16 M6 16 Q8 24 10 16', '#8a7a70', 1.15);
+  s += o(`M${thumbSign*3} 2 Q${thumbSign*24} -6 ${thumbSign*26} 10 Q${thumbSign*18} 20 ${thumbSign*5} 16 Z`, sk, 2.1);
+  return s;
+}
+function bladeOfChaos(){
+  // Official curved orange leaf, yellow core. Local: origin at the hilt, +y toward the tip.
+  let s = o('M-12 -8 L12 -8 L13 10 L-13 10 Z', '#8a8a8a', 2.0);
+  s += o('M-8 -5 L8 -5 L8 20 L-8 20 Z', '#5c5c5c', 1.9);
+  s += f('M-5 -5 L-2 -5 L-2 20 L-5 20 Z', '#9a9a9a');
+  const leaf = 'M-22 16 C-34 50 -36 95 -20 140 C-10 170 0 188 0 188 C6 172 22 140 24 105 C26 68 16 36 20 16 Z';
+  s += o(leaf, BLADE, 2.2);
+  s += f('M-10 28 C-18 60 -18 100 -8 135 C-3 165 0 176 0 176 C4 165 12 132 14 100 C14 66 8 40 10 28 Z', BLADEH);
+  s += f('M-3 40 C-5 80 -3 120 0 155 C3 120 3 80 3 40 Z', BLADEC, 'opacity=".85"');
+  s += ln('M7 6 C26 22 32 60 12 48 C3 40 8 14 7 6', '#2a1c18', 1.7);
+  return s;
+}
+
+function kratosArm(side){
+  // side -1 = viewer's left (his right). Organic bezier muscle, NO robot elbow balls.
+  // Arm is built along +y (down) and rotated slightly outward.
+  // At 85% scale, official 27° arm angle would push the fists off a 9:16 frame,
+  // so we use ~14° and let the blades angle into the lower corners.
+  const rot = side * -14; // SVG: from +y down, negative rotate = toward +x? 
+  // y-down, rotate(+θ) is clockwise: from down, +θ goes toward -x (viewer's left).
+  // viewer's left arm (side=-1) should go down-left: rotate(+14) = side*-14 when side=-1 → +14. Yes.
+  const sh = ASHS;
+  let s = '';
+
+  // ONE path: rounded deltoid cap flowing into a bicep and tapering to the elbow. No seam, no ball.
+  const up = `M-36 0
+    C-50 18 -50 46 -38 70
+    C-44 94 -40 116 -30 132
+    C-22 142 -12 146 -4 148
+    L 16 148
+    C 28 140 34 126 30 106
+    C 28 80 28 48 20 -2
+    C 6 -12 -18 -14 -36 0 Z`;
+  s += o(up, ASH, SW);
+  let upShade = f('M 0 -14 L 36 -4 L 32 146 L 0 146 Z', sh, 'opacity=".4"');
+  if(side > 0){
+    // official red bands, CLIPPED to the arm so they never stick out
+    upShade += o('M-60 6 L50 2 L52 28 L-60 32 Z', TAT, 0);
+    upShade += o('M-60 70 L50 66 L52 90 L-60 94 Z', TAT, 0);
+  }
+  s += clip(uid('ua'), up, upShade);
+
+  // FOREARM — slightly narrower, tapered, overlaps the upper arm at the elbow (soft join, no circle)
+  const fo = `M-20 128
+    C-24 148 -24 168 -22 188
+    C-20 200 -14 210 -6 214
+    L 8 214
+    C 16 210 22 200 22 188
+    C 24 168 22 148 16 128
+    C 6 124 -8 124 -20 128 Z`;
+  s += o(fo, ASH, SW);
+  s += clip(uid('fa'), fo,
+    f('M 2 128 L 20 132 L 20 214 L 2 214 Z', sh, 'opacity=".4"')+
+    g('translate(0 136)', chainMarks())
+  );
+
+  s += g('translate(0 180)', goldBracer());
+  s += g('translate(0 226)', fist(side < 0 ? 1 : -1));
+  s += g('translate(0 240) rotate(4) scale(0.78)', bladeOfChaos());
+  return g(`translate(0 0) rotate(${-side*14})`, s);
+}
+
+function kratosFigure(){
+  // Official coordinates. Layer: legs, far/near arms, torso, belt, head.
+  let s = '';
+  s += kratosLegs();
+  s += kratosHead(); // neck first, then torso covers the neck base like official traps
+  s += g('translate(546 214)', kratosArm(-1));
+  s += g('translate(734 214)', kratosArm(1));
+  s += kratosTorso();
+  s += greekBelt();
+  return s;
+}
+
+function stillHookPro(){
+  _uid = 0;
+  let s = bgHook();
+  if(SHOW_OVERLAY){
+    s += `<image href="overlay_k001.png" x="0" y="0" width="1080" height="1920" opacity="0.30"/>`;
+  }
+  s += g(`translate(${TX} ${TY}) scale(${S})`, kratosFigure());
+  // compact tag above the crown, doesn't steal the figure's height
+  s += nameTag(540, 90, 'KRATOS', 'de God of War');
+  s += `<defs><linearGradient id="cutH" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1a1010" stop-opacity="0"/>
+    <stop offset=".55" stop-color="#1a1010" stop-opacity="0"/>
+    <stop offset="1" stop-color="#1a1010" stop-opacity=".75"/>
+  </linearGradient></defs>` + rect(0, 1700, 1080, 220, 'url(#cutH)');
+  return s;
+}
+
+function renderHookPro(){
+  _uid = 0;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${stillHookPro()}</svg>`;
+}
+if(typeof window !== 'undefined') window.renderHookPro = renderHookPro;
+if(typeof module !== 'undefined') module.exports = {renderHookPro, SHOW_OVERLAY};

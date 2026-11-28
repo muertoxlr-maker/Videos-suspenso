@@ -1,0 +1,445 @@
+// Professional hook still — visual language copied from @borninlore
+// 1_kratos.mp4 frame k_001 / 0:00–0:05. Layered SVG, animatable groups.
+// Study notes (official 1280x720 frame):
+// - Crisp cutout puppet, ~3–4px near-black outlines (#1b1210), round joins.
+// - 2-tone cel shade (base + form shadow), rare tight highlight.
+// - ~4.2 heads tall, shoulders ~2.1 heads wide, long legs, big rounded deltoids.
+// - Head almost circular (~1.12 tall/wide), compact goatee, cheeks visible.
+// - Pecs as two soft curved shadows; chain-ring marks on both forearms.
+// - Belt + gold lambda + hanging pteruges with gold studs; red under-strip.
+// - Blades: long curved orange leaves with a yellow core; loose chain loop.
+// - BG: outlined smoke ovals, lightning, column edge-light, layered fire, embers.
+
+const OUT = '#1b1210';
+const SW = 3.35;
+let _uid = 0;
+const uid = (p='c') => p + (++_uid);
+
+const o = (d, fill, sw=SW, stroke=OUT, extra='') =>
+  `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`;
+const f = (d, fill, extra='') => `<path d="${d}" fill="${fill}" ${extra}/>`;
+const ln = (d, col, sw, extra='') =>
+  `<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`;
+const g = (tr, s) => `<g transform="${tr}">${s}</g>`;
+const circ = (cx,cy,r,fill,sw=0,stroke=OUT,extra='') =>
+  `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" ${sw?`stroke="${stroke}" stroke-width="${sw}"`:''} ${extra}/>`;
+const ell = (cx,cy,rx,ry,fill,sw=0,stroke=OUT,extra='') =>
+  `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" ${sw?`stroke="${stroke}" stroke-width="${sw}"`:''} ${extra}/>`;
+const rect = (x,y,w,h,fill,sw=0,rx=0,extra='') =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${sw?`stroke="${OUT}" stroke-width="${sw}" stroke-linejoin="round"`:''} ${extra}/>`;
+function clip(id, d, inner){
+  return `<defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs><g clip-path="url(#${id})">${inner}</g>`;
+}
+
+// Palette sampled / matched from k_001
+const ASH  = '#e4dbd1';
+const ASHS = '#cbbfb3';
+const ASHH = '#f3ece5';
+const ASHD = '#b3a496';
+const TAT  = '#c44532';
+const TATD = '#9a2d22';
+const BEARD= '#231815';
+const STRAP= '#4a3028';
+const BELT = '#5c3a2c';
+const BELTD= '#3d261c';
+const GOLD = '#d4a24a';
+const GOLDH= '#ecc878';
+const GOLDD= '#9a6a1e';
+const REDS = '#8a2c2a';
+const BOOT = '#6a3f28';
+const BOOTC= '#c48a50';
+const BLADE= '#e05628';
+const BLADEH='#f4a040';
+const BLADEC='#ffe07a';
+
+function stadium(x1,y1,x2,y2,r,fill,sw=SW){
+  const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy)||1;
+  const ux=dx/L, uy=dy/L, px=-uy, py=ux;
+  const a1x=x1+px*r, a1y=y1+py*r, a2x=x1-px*r, a2y=y1-py*r;
+  const b1x=x2+px*r, b1y=y2+py*r, b2x=x2-px*r, b2y=y2-py*r;
+  const d = `M${a1x} ${a1y} L${b1x} ${b1y} A${r} ${r} 0 0 1 ${b2x} ${b2y} L${a2x} ${a2y} A${r} ${r} 0 0 1 ${a1x} ${a1y} Z`;
+  return {d, s:o(d, fill, sw)};
+}
+
+function nameTag(x, y, title, sub){
+  const w = 340, h = 86;
+  return g(`translate(${x} ${y})`,
+    rect(-w/2+6, -h/2+7, w, h, '#000', 0, 20, 'opacity=".28"')+
+    rect(-w/2, -h/2, w, h, '#fbf6ec', 5.5, 20)+
+    `<text x="0" y="${sub?-6:12}" text-anchor="middle" font-family="Nunito,sans-serif" font-size="34" font-weight="900" fill="#1c1816" letter-spacing="1.2">${title}</text>`+
+    (sub?`<text x="0" y="26" text-anchor="middle" font-family="Nunito,sans-serif" font-size="20" font-weight="800" fill="#4d3319">${sub}</text>`:'')
+  );
+}
+
+// ===================== BACKGROUND (scene 1080x1920) =====================
+function bgHook(){
+  let s = `<defs>
+    <linearGradient id="skyH" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#241e2e"/>
+      <stop offset=".38" stop-color="#3e3542"/>
+      <stop offset=".62" stop-color="#5a4a50"/>
+      <stop offset="1" stop-color="#3a2a28"/>
+    </linearGradient>
+    <linearGradient id="fireGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e87830" stop-opacity="0"/>
+      <stop offset=".7" stop-color="#e87830" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#c45018" stop-opacity=".35"/>
+    </linearGradient>
+    <filter id="ember" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="0.6"/>
+    </filter>
+  </defs>`;
+  s += rect(0,0,1080,1920,'url(#skyH)');
+
+  // distant mountains — official simple triangles with a light facet
+  s += o('M-80 980 L220 700 L480 900 L640 640 L900 880 L1180 680 L1180 1200 L-80 1200 Z', '#6a5a62', 6);
+  s += f('M220 700 L260 780 L220 860 L170 780 Z', '#d8d0cc');
+  s += o('M-80 1120 L200 920 L420 1060 L700 860 L1120 1000 L1180 1100 L1180 1400 L-80 1400 Z', '#5a4a52', 0);
+
+  // outlined smoke ovals (official graphic clouds)
+  const smokes = [
+    [120, 340, 210, 70], [340, 280, 230, 78], [560, 250, 250, 86],
+    [800, 290, 240, 80], [1020, 350, 200, 70], [200, 430, 180, 60],
+    [900, 430, 190, 64], [480, 390, 160, 54]
+  ];
+  for(const [x,y,rx,ry] of smokes){
+    s += ell(x,y,rx,ry,'#7a5048', 5, '#2a1a18', 'opacity=".82"');
+    s += ell(x-rx*0.12, y-ry*0.18, rx*0.62, ry*0.5, '#9a6a58', 0, OUT, 'opacity=".28"');
+  }
+
+  // thin lightning
+  s += ln('M560 120 L590 280 L540 340 L620 560', '#d8d0e0', 3.2, 'opacity=".55"');
+  s += ln('M560 120 L590 280 L540 340 L620 560', '#fff', 1.4, 'opacity=".4"');
+
+  // columns with a hard cel highlight edge (official)
+  const column = (x) => {
+    let c = '';
+    c += o(`M${x} 980 L${x} 1480 L${x+78} 1480 L${x+78} 980 Z`, '#d6cdc4', 5.5);
+    c += f(`M${x+6} 984 L${x+22} 984 L${x+22} 1476 L${x+6} 1476 Z`, '#f2ece6');
+    c += f(`M${x+56} 984 L${x+76} 984 L${x+76} 1476 L${x+56} 1476 Z`, '#b8aea6', 'opacity=".55"');
+    // broken top
+    c += o(`M${x-8} 968 L${x+16} 990 L${x+40} 958 L${x+64} 988 L${x+86} 968 L${x+78} 1000 L${x} 1000 Z`, '#d6cdc4', 5);
+    c += f(`M${x-2} 972 L${x+16} 988 L${x+18} 1000 L${x+6} 1000 Z`, '#f2ece6');
+    return c;
+  };
+  s += column(70);
+  s += column(930);
+
+  // burning temple: official small Greek temple on a light mountain facet, fire in front
+  s += o('M860 800 L950 650 L1070 800 Z', '#e8e0da', 5);
+  s += f('M950 650 L1020 800 L950 800 Z', '#c8c0ba', 'opacity=".35"');
+  s += g('translate(950 655) scale(0.88)',
+    o('M-80 52 L-80 128 L80 128 L80 52 Z', '#f2ebe3', 5)+
+    ln('M-52 52 V128 M-26 52 V128 M0 52 V128 M26 52 V128 M52 52 V128', '#c8bfb4', 4.5)+
+    o('M-98 52 L0 -18 L98 52 Z', '#d4a04a', 5)+
+    f('M-80 52 L0 -2 L80 52 Z', '#c48638')+
+    o('M-86 128 L-86 138 L86 138 L86 128 Z', '#f2ebe3', 4)
+  );
+
+  // ground
+  s += o('M-40 1480 L1120 1480 L1120 1920 L-40 1920 Z', '#3a2218', 0);
+  s += rect(0, 1280, 1080, 640, 'url(#fireGlow)');
+
+  // layered fire rows (official zigzag, yellow core, orange tips)
+  s += fireBank(1510, -20, 1140, 210, 1);
+  s += fireBank(1480, 30, 1080, 140, 2);
+  s += fireBank(1520, 40, 260, 150, 3);   // fire at the base of the left column
+  s += fireBank(800, 850, 220, 85, 4);    // fire in front of the temple
+  s += fireBank(1500, 860, 240, 150, 5);  // fire at the base of the right column
+
+  // embers / sparks
+  s += embers();
+  return s;
+}
+
+function fireBank(y, x0, width, h, seed){
+  let s='', x=x0, i=seed*13;
+  const tips=[];
+  while(x < x0+width){
+    const hh = h * (0.62 + ((i*17)%10)*0.04);
+    const mid = x + 22;
+    const wob = ((i%2)?-6:8);
+    tips.push([x, mid+wob, x+44, hh]);
+    x += 36 + (i%3)*4;
+    i++;
+  }
+  // orange body
+  let d = `M${tips[0][0]} ${y}`;
+  for(const [a,m,b,hh] of tips){
+    d += ` L${a} ${y} Q${m-10} ${y-hh*0.45} ${m} ${y-hh} Q${m+12} ${y-hh*0.42} ${b} ${y}`;
+  }
+  d += ` L${tips.at(-1)[2]} ${y} Z`;
+  s += o(d, '#e85a1c', 5);
+  // yellow core
+  let d2 = `M${tips[0][0]+10} ${y}`;
+  for(const [a,m,b,hh] of tips){
+    d2 += ` Q${m-4} ${y-hh*0.38} ${m} ${y-hh*0.68} Q${m+8} ${y-hh*0.36} ${b-8} ${y}`;
+  }
+  d2 += ' Z';
+  s += f(d2, '#ffd056');
+  s += f(d2, '#fff3a0', 'opacity=".35"');
+  return s;
+}
+
+function embers(){
+  let s='', r=7;
+  const rnd=()=>{ r=(r*16807)%2147483647; return (r%1000)/1000; };
+  for(let i=0;i<40;i++){
+    const x=80+rnd()*920, y=500+rnd()*1200, rad=1.4+rnd()*3.2, op=.3+rnd()*.55;
+    const col = rnd()>.5 ? '#f8e0a0' : '#f4c070';
+    s += circ(x,y,rad,col,0,OUT,`opacity="${op.toFixed(2)}" filter="url(#ember)"`);
+  }
+  // a few plus-shaped sparks like official
+  for(let i=0;i<8;i++){
+    const x=150+rnd()*780, y=700+rnd()*900;
+    s += ln(`M${x-5} ${y} L${x+5} ${y} M${x} ${y-5} L${x} ${y+5}`, '#f8e8c0', 1.6, 'opacity=".7"');
+  }
+  return s;
+}
+
+// ===================== BLADES + HANDS =====================
+function bladeOfChaos(){
+  // Official leaf: long enough to read, short enough to stay on a 9:16 frame.
+  let s = '';
+  s += o('M-14 -10 L14 -10 L16 12 L-16 12 Z', '#8a8a8a', 3.2);
+  s += o('M-10 -6 L10 -6 L10 24 L-10 24 Z', '#5c5c5c', 3);
+  s += f('M-6 -6 L-2 -6 L-2 24 L-6 24 Z', '#9a9a9a');
+  const leaf = 'M-24 20 C-38 55 -40 100 -22 145 C-12 175 0 195 0 195 C6 180 24 150 26 115 C28 75 18 40 22 20 Z';
+  s += o(leaf, BLADE, 3.4);
+  s += f('M-12 32 C-20 65 -20 105 -10 140 C-4 170 0 182 0 182 C4 170 14 140 16 105 C16 70 10 44 12 32 Z', BLADEH);
+  s += f('M-4 44 C-6 85 -4 125 0 165 C4 125 4 85 4 44 Z', BLADEC, 'opacity=".85"');
+  s += ln('M8 6 C32 24 40 70 16 56 C4 46 10 16 8 6', '#2a1c18', 2.4);
+  return s;
+}
+function fist(side=1){
+  // side: +1 thumb toward +x (character's inner side depends on placement)
+  // Official: rounded pale fist, visible thumb wrap, knuckle hints.
+  const sk=ASH, sh=ASHS;
+  let s = '';
+  s += o('M-20 0 Q-24 14 -18 32 Q-8 44 0 46 Q8 44 18 32 Q24 14 20 0 Q10 -12 0 -12 Q-10 -12 -20 0 Z', sk, 3.2);
+  s += f('M4 4 Q16 12 14 30 L0 34 L0 4 Z', sh, 'opacity=".45"');
+  // knuckles
+  s += ln('M-12 16 Q-10 24 -8 16 M-2 18 Q0 26 2 18 M8 18 Q10 26 12 18', '#8a7a70', 1.6);
+  // thumb
+  s += o(`M${side*4} 2 Q${side*28} -8 ${side*30} 12 Q${side*22} 24 ${side*6} 18 Z`, sk, 3.2);
+  s += ln(`M${side*16} 2 Q${side*20} 8 ${side*14} 14`, sh, 1.8);
+  return s;
+}
+
+function goldBracer(){
+  let s = '';
+  s += o('M-22 -6 L22 -6 L24 46 L-24 46 Z', GOLD, 3.2);
+  s += f('M-16 -2 L16 -2 L18 42 L-18 42 Z', GOLDH, 'opacity=".45"');
+  s += f('M8 -2 L22 -2 L24 46 L10 46 Z', GOLDD, 'opacity=".35"');
+  for(const y of [8,22,36]) s += circ(0, y, 6.5, 'none', 2.2, BELTD);
+  return s;
+}
+
+function chainMarks(len=90){
+  // official faint overlapping rings on the chained forearms
+  let s='';
+  for(let i=0;i<6;i++){
+    const y = 8+i*14, x = (i%2? -6: 6);
+    s += ell(x, y, 13, 10, 'none', 2.0, '#6a5a58', 'opacity=".7"');
+  }
+  return s;
+}
+
+// ===================== HEAD =====================
+function kratosHead(){
+  const hw=72, hh=82;
+  let s = '';
+  // neck — official is thick, short, tattooed on his left
+  s += o('M-34 58 L-40 128 Q0 148 40 128 L34 58 Z', ASH, SW);
+  s += f('M8 70 H40 V128 H8 Z', ASHS, 'opacity=".5"');
+  s += f('M10 88 L40 78 L40 128 L14 136 Z', TAT, 'opacity=".9"');
+
+  // ears first (behind the head stroke at the join)
+  s += o('M-70 -6 Q-96 -4 -98 18 Q-96 42 -70 46 Q-64 22 -66 10 Z', ASH, SW);
+  s += o('M70 -6 Q96 -4 98 18 Q96 42 70 46 Q64 22 66 10 Z', ASHS, SW);
+
+  const head = `M${-hw} 0
+    C${-hw} ${-hh*0.62} ${-hw*0.62} ${-hh} 0 ${-hh}
+    C${hw*0.62} ${-hh} ${hw} ${-hh*0.62} ${hw} 0
+    C${hw} ${hh*0.55} 50 ${hh*0.88} 0 ${hh}
+    C-50 ${hh*0.88} ${-hw} ${hh*0.55} ${-hw} 0 Z`;
+
+  let inner = '';
+  // right-side cel shade
+  inner += f(`M${hw*0.15} ${-hh} C${hw} ${-hh*0.5} ${hw} 20 ${hw*0.7} ${hh*0.6} L0 ${hh} L${hw+16} ${hh} L${hw+16} ${-hh} Z`, ASHS, 'opacity=".55"');
+  // scalp highlight
+  inner += ell(-10, -48, 28, 16, ASHH, 0, OUT, 'opacity=".55"');
+  // tattoo: his LEFT (viewer's right, +x) — scalp, over the eye, down the cheek
+  inner += f('M8 -80 C40 -78 66 -50 70 -16 C72 16 64 50 40 78 L26 68 C48 30 52 -8 44 -42 C34 -68 8 -80 8 -80 Z', TAT);
+  inner += f('M36 -50 C56 -28 62 4 54 32 L36 20 C48 -2 46 -28 36 -50 Z', TATD, 'opacity=".4"');
+  s += o(head, ASH, SW+0.4);
+  s += clip(uid('hd'), head, inner);
+
+  // scar on the right brow (viewer's left)
+  s += ln('M-32 -44 L-22 4', '#8a5048', 3.2);
+
+  // heavy official V-brows
+  s += o('M-58 -34 L-6 -12 L-8 -4 L-60 -24 Z', BEARD, 0);
+  s += o('M58 -34 L6 -12 L8 -4 L60 -24 Z', BEARD, 0);
+  s += o('M-8 -16 L0 -4 L8 -16 Z', BEARD, 0);
+
+  // eyes
+  const eye = (cx) => {
+    let e = f(`M${cx-16} -8 C${cx} -18 ${cx} -18 ${cx+16} -8 C${cx} 2 ${cx} 2 ${cx-16} -8 Z`, '#f4eee6');
+    e += circ(cx, -8, 6.2, '#c9a04a');
+    e += circ(cx, -8, 3.2, '#1a1008');
+    e += circ(cx+2, -10, 1.5, '#fff');
+    e += ln(`M${cx-17} -8 C${cx} -20 ${cx} -20 ${cx+17} -8`, OUT, 3.2);
+    return e;
+  };
+  s += eye(-28) + eye(28);
+
+  // nose — sits clearly above the mustache
+  s += o('M-6 4 L6 4 L5 20 Q0 26 -5 20 Z', ASHS, 2.4);
+  s += ln('M0 -4 L3 14', ASHD, 2);
+
+  // official goatee: shorter rounded trapezoid, wide at the mustache, cheeks visible
+  s += o('M-28 24 C-10 18 10 18 28 24 C34 34 30 44 24 48 C28 58 16 68 0 70 C-16 68 -28 58 -24 48 C-30 44 -34 34 -28 24 Z', BEARD, 3);
+  s += f('M-10 36 C0 32 10 36 8 54 C0 62 -8 54 -10 36 Z', '#3a2c24');
+  s += ln('M-12 42 L-8 60 M10 42 L8 60', '#4a3c34', 1.6);
+  return s;
+}
+
+// ===================== TORSO / BELT / LEGS =====================
+function kratosTorso(){
+  // Official: wide rounded-rect chest, slightly broader at the shoulders, pec shadows.
+  // y=-108 (shoulder top) to y=10 (into the belt).
+  const T2 = 'M-44 -108 C-96 -124 -138 -100 -148 -70 C-156 -40 -150 -8 -124 10 L124 10 C150 -8 156 -40 148 -70 C138 -100 96 -124 44 -108 C16 -118 -16 -118 -44 -108 Z';
+  let s = o(T2, ASH, SW+0.3);
+  s += clip(uid('ts'), T2,
+    f('M16 -118 C100 -110 155 -60 148 -16 L124 10 L16 10 Z', ASHS, 'opacity=".45"')+
+    ln('M-68 -46 C-16 -24 0 -6 0 10', ASHD, 3.6)+
+    ln('M68 -46 C16 -24 0 -6 0 10', ASHD, 3.6)+
+    ln('M-44 2 C0 16 44 2 44 2', ASHD, 2.8)+
+    ell(-46, -58, 26, 14, ASHH, 0, OUT, 'opacity=".28"')+
+    // modest official tattoo: left deltoid / upper pec only, not a chest slab
+    f('M70 -100 C110 -96 138 -78 142 -58 L120 -42 L78 -62 C70 -80 70 -96 70 -100 Z', TAT)+
+    f('M110 -84 L140 -68 L128 -50 L108 -62 Z', TATD, 'opacity=".35"')
+  );
+  s += o('M-82 -92 L-54 -106 L40 12 L8 18 Z', STRAP, 3.2);
+  s += f('M-66 -96 L-54 -106 L40 12 L26 14 Z', '#3a241c', 'opacity=".35"');
+  return s;
+}
+function greekBelt(){
+  let s = '';
+  // main belt
+  s += o('M-120 -8 L-126 32 L126 32 L120 -8 Z', BELT, 3.4);
+  s += f('M-110 -4 L-114 28 L114 28 L110 -4 Z', '#6c4634');
+  s += f('M40 -4 L120 -4 L126 32 L40 32 Z', BELTD, 'opacity=".35"');
+  // gold lambda medallion
+  s += circ(0, 12, 20, GOLD, 3.2);
+  s += circ(0, 12, 15, GOLDH, 0);
+  s += f('M0 2 L-8 22 H-3 L0 12 L3 22 H8 Z', BELTD);
+  // red under-strip
+  s += o('M-118 30 L-124 46 L124 46 L118 30 Z', REDS, 3);
+  // pteruges — 9 leather flaps with gold studs
+  const flaps = [-96,-72,-48,-24,0,24,48,72,96];
+  for(const x of flaps){
+    const w=20;
+    s += o(`M${x-w/2} 40 L${x-w/2-2} 112 Q${x} 122 ${x+w/2+2} 112 L${x+w/2} 40 Z`, BELT, 3);
+    s += f(`M${x-w/2+3} 44 L${x-w/2+1} 108 Q${x} 116 ${x+4} 108 L${x+4} 44 Z`, BELTD, 'opacity=".3"');
+    s += circ(x, 50, 4.2, GOLD, 1.8);
+  }
+  return s;
+}
+
+function kratosLegs(){
+  let s = '';
+  const leg = (side) => {
+    const x = side*52;
+    const d = `M${x-24} 36 C${x-26} 90 ${x-28} 140 ${x-26} 188 L${x+22} 188 C${x+22} 140 ${x+22} 90 ${x+22} 36 Z`;
+    let a = o(d, ASH, SW);
+    a += clip(uid('lg'), d,
+      f(`M${x+2} 36 L${x+22} 36 L${x+22} 188 L${x+2} 188 Z`, ASHS, 'opacity=".42"')
+    );
+    // official: tall brown shaft from mid-calf, tan cuff at the top, shaped foot
+    a += o(`M${x-30} 198 L${x-32} 300 C${x-28} 322 ${x+8} 330 ${x+36} 314 L${x+28} 198 Z`, BOOT, SW);
+    a += f(`M${x+4} 198 L${x+28} 198 L${x+36} 314 L${x+8} 300 Z`, '#4a2c1c', 'opacity=".4"');
+    a += o(`M${x-34} 176 L${x-32} 206 L${x+30} 206 L${x+32} 176 Z`, BOOTC, 3.2);
+    a += f(`M${x-28} 180 L${x+12} 180 L${x+12} 200 L${x-28} 200 Z`, '#e0b078', 'opacity=".4"');
+    return a;
+  };
+  s += leg(-1) + leg(1);
+  return s;
+}
+function kratosArm(side){
+  // side: -1 viewer's left (his right), +1 viewer's right (his left, tattoo bands)
+  // Arm is built along +y (down) and rotated outward.
+  const col = ASH, sh = ASHS;
+  const rot = side < 0 ? 26 : -26;
+  let s = '';
+  // official shoulder is the rounded end of the upper arm, not a giant separate ball
+  s += circ(0, 8, 34, col, SW);
+  s += f('M6 -16 Q34 8 16 30 L0 16 Z', sh, 'opacity=".4"');
+
+  const up = stadium(0, 20, 0, 120, 32, col);
+  s += up.s;
+  s += clip(uid('ua'), up.d, f('M8 16 L36 16 L36 128 L8 128 Z', sh, 'opacity=".4"'));
+
+  if(side > 0){
+    // official red tattoo bands on HIS left upper arm
+    s += o('M-38 44 L38 44 L38 70 L-38 70 Z', TAT, 3);
+    s += o('M-38 84 L38 84 L38 110 L-38 110 Z', TAT, 3);
+  }
+
+  // elbow
+  s += circ(0, 130, 30, col, SW);
+  s += f('M6 114 Q30 130 16 150 L0 140 Z', sh, 'opacity=".4"');
+
+  // forearm
+  const fo = stadium(0, 140, 0, 232, 25, col);
+  s += fo.s;
+  s += clip(uid('fa'), fo.d, f('M6 140 L25 140 L25 232 L6 232 Z', sh, 'opacity=".4"') + chainMarks());
+
+  // bracer
+  s += g('translate(0 200)', goldBracer());
+
+  // fist + blade
+  s += g('translate(0 248)', fist(side < 0 ? 1 : -1));
+  s += g('translate(0 262) rotate(0)', bladeOfChaos());
+  return g(`rotate(${rot})`, s);
+}
+
+function kratosFigure(){
+  // Official-offset space: origin at the belt, +y down.
+  // Layering (back to front): far arm, legs, torso, belt, near details, head, near arm? 
+  // Both arms are out to the sides so either order works; draw torso, then arms, then belt over the waist, then head.
+  let s = '';
+  s += g('translate(0 0)', kratosLegs());
+  // arms attach at official shoulders
+  s += g('translate(-142 -88)', kratosArm(-1));
+  s += g('translate(142 -88)', kratosArm(1));
+  s += kratosTorso();
+  s += greekBelt();
+  s += g('translate(0 -248)', kratosHead());
+  return s;
+}
+
+function stillHookPro(){
+  _uid = 0;
+  let s = bgHook();
+  // Official character is 669px tall in a 720 frame. Scale so he reads tall and heroic in 9:16
+  // without losing the blades at the sides.
+  s += g('translate(540 1230) scale(1.50)', kratosFigure());
+  s += nameTag(540, 188, 'KRATOS', 'de God of War');
+  // bottom fade, official-style
+  s += `<defs><linearGradient id="cutH" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1a1010" stop-opacity="0"/>
+    <stop offset=".5" stop-color="#1a1010" stop-opacity="0"/>
+    <stop offset="1" stop-color="#1a1010" stop-opacity=".8"/>
+  </linearGradient></defs>` + rect(0, 1600, 1080, 320, 'url(#cutH)');
+  return s;
+}
+
+function renderHookPro(){
+  _uid = 0;
+  const inner = stillHookPro();
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${inner}</svg>`;
+}
+if(typeof window !== 'undefined') window.renderHookPro = renderHookPro;
+if(typeof module !== 'undefined') module.exports = {renderHookPro};

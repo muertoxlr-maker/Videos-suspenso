@@ -1,0 +1,31 @@
+import {createRequire} from "module";
+const puppeteer=createRequire(import.meta.url)("puppeteer-core");
+import http from "http";
+import fs from "fs";
+import path from "path";
+import {fileURLToPath} from "url";
+const D = path.dirname(fileURLToPath(import.meta.url));
+const out = process.argv[2] || path.join(D, "../stills/01_hook_pro_test.png");
+fs.mkdirSync(path.dirname(out), {recursive:true});
+const types = {html:"text/html", js:"text/javascript", ttf:"font/ttf", jpg:"image/jpeg", png:"image/png", css:"text/css"};
+const srv = http.createServer((q,r)=>{
+  let p = decodeURIComponent(q.url.split("?")[0]);
+  if(p==="/") p="/view.html";
+  const fl = path.join(D, p);
+  if(!fs.existsSync(fl)){ r.writeHead(404); r.end(); return; }
+  r.writeHead(200, {"Content-Type": types[fl.split(".").pop()] || "application/octet-stream"});
+  fs.createReadStream(fl).pipe(r);
+});
+const port = 8940 + Math.floor(Math.random()*50);
+await new Promise(r=>srv.listen(port,r));
+const b = await puppeteer.launch({executablePath:process.env.CHROME||"/usr/bin/google-chrome", headless:"new", args:["--no-sandbox"]});
+const pg = await b.newPage();
+await pg.setViewport({width:1080, height:1920, deviceScaleFactor:2});
+pg.on("pageerror", e=>console.error("ERR", e.message));
+await pg.goto(`http://127.0.0.1:${port}/view.html`, {waitUntil:"networkidle0"});
+await pg.evaluate(()=>document.fonts.ready);
+const tmp = out.replace(/\.png$/, '@2x.png');
+await pg.screenshot({path:tmp, type:"png"});
+await b.close();
+srv.close();
+console.log("wrote 2x", tmp);
