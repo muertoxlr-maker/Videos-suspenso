@@ -186,7 +186,7 @@ shot(48.54, 54.42, (T, t) => {
 // 11 · Ada Wong: dice que es del FBI. Miente. Recuérdalo.
 shot(54.42, 62.20, (T, t) => {
   let s = bgHall() + ell(560, 1700, 120, 12, '#000', 0, OUT, 'opacity=".35"') + place(ada(), 560, 1700, 1000);
-  s += chip(T, 57.3, 560, 520, 'ADA WONG', 'la mujer del vestido rojo') + bubble(T, 58.9, 800, 760, '¡SOY DEL FBI!', 680, 880, 40);
+  s += chip(T, 57.3, 560, 520, 'ADA WONG', 'la mujer del vestido rojo') + bubble(T, 58.9, 800, 760, '¡SOY DEL FBI!', -110, 80, 40);
   s += stamp(T, 60.38, 250, 1500, 'MIENTE', '#d8312a', -9, 74) + stamp(T, 61.28, 740, 1830, 'RECUÉRDALO', '#d8312a', 6, 56);
   return push(s, t, 7.8, 1100);
 });
@@ -256,7 +256,7 @@ shot(106.04, 112.44, (T, t) => {
   const l = pr(T, 106.6, 0.5); if (l > 0 && T < 108) s += ln(`M 1080 300 L ${1080 - 700 * l} ${300 + 600 * l}`, '#ff3030', 10) + ln(`M 1080 300 L ${1080 - 700 * l} ${300 + 600 * l}`, '#ffd0d0', 3);
   s += stamp(T, 106.6, 540, 300, 'ADIÓS PARÁSITO', '#7a3ab8', -6, 62);
   s += card(T, 108.3, 800, 760, 4, face('saddler'), 'SADDLER', 'el líder de la secta', 320, 320) + bigX(T, 108.9, 800, 760, 100);
-  s += bubble(T, 109.7, 760, 1200, '¡LEON, AYÚDAME!', 640, 1320, 44);
+  s += bubble(T, 109.7, 760, 1200, '¡LEON, AYÚDAME!', 120, 80, 44);
   return push(s, t, 6.4, 1100);
 });
 // 21 · escapan en moto acuática; la isla explota
