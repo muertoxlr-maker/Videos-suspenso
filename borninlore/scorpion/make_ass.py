@@ -27,7 +27,7 @@ def split(c):
 for c in chunks: split(c)
 chunks=out
 # chest height per time window (default 1200)
-Y=[(87.2,95.6,1760),(95.6,99.45,1320)]
+Y=[(4.3,9.0,1640),(9.0,23.68,1790),(87.2,95.6,1760),(95.6,99.45,1320)]
 def ypos(t):
     for a,b,y in Y:
         if a<=t<b: return y
