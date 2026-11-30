@@ -3,7 +3,7 @@
 - **Formato:** vertical 1080×1920, ~2:10, segunda persona, español mexicano. Sigue la skill `borninlore-kratos`.
 - **Gancho:** Scorpion adulto (traje amarillo y negro de ninja, máscara, kunai con cuerda) frente a un templo en llamas; listón rojo «SCORPION» y título propio «MORTAL KOMBAT» (sin logo oficial). En «Serías un bebé…» corta a la cuna.
 - **Lista que se tacha (LO QUE TIENES):** MÁSCARA · KUNAI · FUEGO.
-- **«Recuérdalo»:** Quan Chi te devuelve la vida «gratis» → se paga cuando descubres que él mató a tu familia (sello «FUE ÉL»).
+- **«Recuérdalo»:** Quan Chi te devuelve la vida a cambio de que pelees para él → se paga cuando descubres que él mató a tu familia (sello «FUE ÉL»).
 - **Lista final con ✓:** VOLVISTE DEL INFIERNO · VENGASTE A TU FAMILIA · RECUPERASTE TU NOMBRE.
 - **Palabras:** ~340.
 
@@ -34,11 +34,11 @@ Pero hay un clan rival: los Lin Kuei. Y su mejor guerrero es Sub-Zero, un ninja 
 
 Un día, Sub-Zero te mata. Y mientras estás muerto, tu clan entero aparece masacrado. Tu esposa. Tu hijo. Todos.
 
-Despiertas en el Inframundo. Un hechicero, Quan Chi, te ofrece volver a la vida. Gratis. Recuérdalo.
+Despiertas en el Inframundo. Un hechicero, Quan Chi, te ofrece volver a la vida. Solo te pide una cosa: que pelees para él. Recuérdalo.
 
-Regresas como un espectro de fuego. Ya no eres Hanzo. Ahora eres Scorpion. Y tu kunai tiene una sola frase: «¡Ven aquí!».
+Regresas como un espectro de fuego. Debajo de tu máscara ya no hay cara: hay una calavera en llamas. Ya no eres Hanzo. Ahora eres Scorpion. Y tu kunai tiene una sola frase: «¡Ven aquí!».
 
-En el torneo de Mortal Kombat encuentras a Sub-Zero. Y te vengas. Por fin.
+En el torneo de Mortal Kombat, en una isla, encuentras a Sub-Zero. Le lanzas tu kunai, lo jalas hacia ti… y te vengas. Por fin.
 
 Pero algo no cuadra. Años después, Kuai Liang, el hermano menor de Sub-Zero, toma su máscara y su nombre. Tú quieres matarlo también. Él te muestra la verdad: Sub-Zero no tocó a tu familia. Fue Quan Chi. Te usó para tener al guerrero más furioso del Inframundo.
 
