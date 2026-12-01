@@ -84,7 +84,7 @@ SHOTS[10].f = (T, t) => {
   const fa = kf(T, [[tl - 0.5, -10], [tl - 0.15, -175], [tl + 0.1, -86], [tj, -86], [tj + 0.5, 30], [tv - 0.25, 30], [tv, -90]]);
   const lean = kf(T, [[tv - 0.25, 0], [tv, -6], [tv + 0.6, 0]]);
   // Sub-Zero: espera → lo jalan (se arrastra, inclinado) → recibe el golpe y sale volando hacia atrás
-  const sx = kf(T, [[tj, 880], [tj + 0.55, 560], [tv, 560], [tv + 0.5, 930]]), tilt = kf(T, [[tj, 0], [tj + 0.3, -14], [tj + 0.55, -6], [tv, -6], [tv + 0.5, 70]]);
+  const sx = kf(T, [[tj, 880], [tj + 0.55, 660], [tv, 660], [tv + 0.5, 960]]), tilt = kf(T, [[tj, 0], [tj + 0.3, -14], [tj + 0.55, -6], [tv, -6], [tv + 0.5, 70]]);
   const drag = T > tj && T < tj + 0.55;
   s += ell(sx, 1700, 130, 12, '#000', 0, OUT, 'opacity=".4"') + rotAt(sx, 1700, tilt, place(subZeroFig({ L: { u: drag ? -60 : 20, f: drag ? -80 : 30, hand: 'fist' }, R: { u: drag ? -70 : -30, f: drag ? -90 : -60, hand: 'fist' }, legs: drag ? [-14, -24] : [4, -4] }), sx, 1700, 900));
   s += ell(250, 1700, 130, 12, '#000', 0, OUT, 'opacity=".4"') + rotAt(250, 1700, lean, place(scorpionFig({ R: { u, f: fa, hand: 'fist' }, mid: () => '' }), 250, 1700, 900));
@@ -200,7 +200,7 @@ SHOTS[11].f = (T, t) => {
   const thr = pr(T, tq, 0.4);
   s += ell(sx, 1700, 130, 12, '#000', 0, OUT, 'opacity=".4"') + place(scorpionFig({ legs: sw.legs, R: { u: lerp(-14, -150, thr), f: lerp(-10, -170, thr), hand: 'fist' }, mid: () => '' }), sx, 1700 + sw.bob, 900);
   if (T >= tk) { const x = kf(T, [[tk, 1240], [tk + 1.5, 800]]), w = walk(T, T < tk + 1.5); s += ell(x, 1700, 130, 12, '#000', 0, OUT, 'opacity=".4"') + place(subZeroFig({ L: { u: 20, f: 30, hand: 'fist' }, R: { u: -30, f: -60, hand: 'fist' }, legs: w.legs }), x, 1700 + w.bob, 900); }
-  s += stamp(T, A('cuadra') - 0.1, 540, 360, 'ALGO NO CUADRA', '#7a3ab8', -6, 60) + chip2(T, A('Kuai'), 800, 600, 'KUAI LIANG', 'el hermano de Sub-Zero', 360) + stamp(T, A('su nombre'), 620, 1840, 'EL NUEVO SUB-ZERO', '#2a64a8', 5, 54);
+  s += stamp(T, A('cuadra') - 0.1, 540, 360, 'ALGO NO CUADRA', '#7a3ab8', -6, 60) + chip2(T, A('Kuai'), 800, 600, 'KUAI LIANG', 'el hermano de Sub-Zero', 360) + stamp(T, A('su nombre'), 620, 1740, 'EL NUEVO SUB-ZERO', '#2a64a8', 5, 54);
   return push(s, t, 8.5, 1100);
 };
 // 13 · la verdad: las tarjetas caen girando; la de Quan Chi tiembla

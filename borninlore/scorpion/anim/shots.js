@@ -20,7 +20,12 @@ function kidShoes(cx, legs = [0, 0], col = '#3a2a20') {
   }
   return r;
 }
-const kidH = (cx, op = {}) => kidH0(cx, op) + kidShoes(cx, op.legs);
+// brazos por defecto (el dibujo original no pone brazos si no se piden); se balancean con las piernas al caminar
+function kidArms(cx, op) {
+  const sw = op.legs ? (op.legs[0] || 0) * 1.6 : 0;
+  return Object.assign({ armL: { p: [[cx - 66, 1222], [cx - 86 - sw * 0.3, 1310], [cx - 82 - sw, 1398]] }, armR: { p: [[cx + 66, 1222], [cx + 86 - sw * 0.3, 1310], [cx + 82 - sw, 1398]] } }, op);
+}
+const kidH = (cx, op = {}) => kidH0(cx, kidArms(cx, op)) + kidShoes(cx, op.legs);
 const kidH0 = (cx, op = {}) => kid(Object.assign({ cx, tun: '#26242a', tunS: '#121014', boot: '#3a2a20' }, op)).replace(/#(e2a77e|c48660|f2c29c)/gi, (m) => ({ '#e2a77e': '#eec8a4', '#c48660': '#cfa282', '#f2c29c': '#f8dcc0' })[m.toLowerCase()]).replace(/#2b1a12/gi, '#16141a').replace(/#4a3022/gi, '#2a2830');
 function bgIce() {
   let s = sky3('#0e1a2e', '#2a4a6e', '#8ab8d8');
@@ -141,7 +146,7 @@ shot(S0('Pero algo'), S0('Él te'), (T, t) => {
   s += ell(300, 1700, 130, 12, '#000', 0, OUT, 'opacity=".4"') + place(scorpionFig(), 300, 1700, 900);
   if (T >= A('Kuai') - 0.3) s += `<g opacity="${cl(pr(T, A('Kuai') - 0.3, 0.4)).toFixed(2)}">${ell(800, 1700, 130, 12, '#000', 0, OUT, 'opacity=".4"') + place(subZeroFig({ L: { u: 20, f: 30, hand: 'fist' }, R: { u: -30, f: -60, hand: 'fist' } }), 800, 1700, 900)}</g>`;
   s += stamp(T, A('cuadra') - 0.1, 540, 360, 'ALGO NO CUADRA', '#7a3ab8', -6, 60) + chip2(T, A('Kuai'), 800, 600, 'KUAI LIANG', 'el hermano de Sub-Zero', 360);
-  s += stamp(T, A('su nombre'), 800, 1840, 'EL NUEVO SUB-ZERO', '#2a64a8', 5, 54);
+  s += stamp(T, A('su nombre'), 620, 1740, 'EL NUEVO SUB-ZERO', '#2a64a8', 5, 54);
   return push(s, t, 8.5, 1100);
 });
 // 13 · la verdad: fue Quan Chi

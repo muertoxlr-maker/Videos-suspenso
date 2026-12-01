@@ -84,7 +84,13 @@ function kidShoes(cx, legs = [0, 0], col = '#3a2a20') {
   }
   return r;
 }
+// brazos por defecto (el dibujo original no pone brazos si no se piden); se balancean con las piernas al caminar
+function kidArms(cx, op) {
+  const sw = op.legs ? (op.legs[0] || 0) * 1.6 : 0;
+  return Object.assign({ armL: { p: [[cx - 66, 1222], [cx - 86 - sw * 0.3, 1310], [cx - 82 - sw, 1398]] }, armR: { p: [[cx + 66, 1222], [cx + 86 - sw * 0.3, 1310], [cx + 82 - sw, 1398]] } }, op);
+}
 function kidLeon(cx, op = {}) {
+  op = kidArms(cx, op);
   return kidShorts0(cx, op) + kidShoes(cx, op.legs, '#3a3a40');
 }
 function kidShorts0(cx, op) {
@@ -139,7 +145,7 @@ shot(10.54, 15.34, (T, t) => {
 });
 // 4 · juegas a ser policía y defiendes al más chico
 shot(15.34, 21.46, (T, t) => {
-  let s = smallTown() + kidLeon(380, { legs: [4, -6] }) + g('translate(700 1500) scale(0.8) translate(-700 -1500)', kid({ cx: 700, tun: '#e0a040', tunS: '#b88030' }) + kidShoes(700, [0, 0], '#7a4a2c'));
+  let s = smallTown() + kidLeon(380, { legs: [4, -6] }) + g('translate(700 1500) scale(0.8) translate(-700 -1500)', kid(kidArms(700, { cx: 700, tun: '#e0a040', tunS: '#b88030' })) + kidShoes(700, [0, 0], '#7a4a2c'));
   s += sheriffStar(410, 1270, 0.55); // estrella de sheriff de juguete en el pecho
   s += chip(T, 16.6, 380, 900, 'TÚ', 'juegas a ser policía') + chip(T, 19.6, 720, 1060, 'EL MÁS CHICO', 'del salón');
   return push(s, t, 6, 1200);
