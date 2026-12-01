@@ -83,25 +83,25 @@ Dialogue: 0,0:00:22.69,0:00:22.94,Sub,,0,0,0,,{\an5\pos(540,1790)\fscx112\fscy11
 Dialogue: 0,0:00:22.94,0:00:23.55,Sub,,0,0,0,,{\an5\pos(540,1790)}{\1c&H00FFFFFF&}DEL {\1c&H0030D8FF&}PATIO.
 Dialogue: 0,0:00:23.67,0:00:24.00,Sub,,0,0,0,,{\an5\pos(540,1790)\fscx112\fscy112\t(0,90,\fscx100\fscy100)}{\1c&H0030D8FF&}CRECES {\1c&H00FFFFFF&}Y
 Dialogue: 0,0:00:24.00,0:00:24.14,Sub,,0,0,0,,{\an5\pos(540,1790)}{\1c&H00FFFFFF&}CRECES {\1c&H0030D8FF&}Y
-Dialogue: 0,0:00:24.13,0:00:24.36,Sub,,0,0,0,,{\an5\pos(540,1200)\fscx112\fscy112\t(0,90,\fscx100\fscy100)}{\1c&H0030D8FF&}TE {\1c&H00FFFFFF&}VUELVES
-Dialogue: 0,0:00:24.36,0:00:24.70,Sub,,0,0,0,,{\an5\pos(540,1200)}{\1c&H00FFFFFF&}TE {\1c&H0030D8FF&}VUELVES
-Dialogue: 0,0:00:24.69,0:00:24.98,Sub,,0,0,0,,{\an5\pos(540,1200)\fscx112\fscy112\t(0,90,\fscx100\fscy100)}{\1c&H0030D8FF&}EL {\1c&H00FFFFFF&}MEJOR
-Dialogue: 0,0:00:24.98,0:00:25.26,Sub,,0,0,0,,{\an5\pos(540,1200)}{\1c&H00FFFFFF&}EL {\1c&H0030D8FF&}MEJOR
-Dialogue: 0,0:00:25.25,0:00:25.52,Sub,,0,0,0,,{\an5\pos(540,1200)\fscx112\fscy112\t(0,90,\fscx100\fscy100)}{\1c&H0030D8FF&}DEL {\1c&H00FFFFFF&}CLAN.
-Dialogue: 0,0:00:25.52,0:00:26.03,Sub,,0,0,0,,{\an5\pos(540,1200)}{\1c&H00FFFFFF&}DEL {\1c&H0030D8FF&}CLAN.
-Dialogue: 0,0:00:26.05,0:00:26.26,Sub,,0,0,0,,{\an5\pos(540,1200)\fscx112\fscy112\t(0,90,\fscx100\fscy100)}{\1c&H0030D8FF&}TE {\1c&H00FFFFFF&}CASAS
-Dialogue: 0,0:00:26.26,0:00:26.62,Sub,,0,0,0,,{\an5\pos(540,1200)}{\1c&H00FFFFFF&}TE {\1c&H0030D8FF&}CASAS
-Dialogue: 0,0:00:26.61,0:00:26.88,Sub,,0,0,0,,{\an5\pos(540,1200)\fscx112\fscy112\t(0,90,\fscx100\fscy100)}{\1c&H0030D8FF&}CON {\1c&H00FFFFFF&}HARUMI.
-Dialogue: 0,0:00:26.88,0:00:27.60,Sub,,0,0,0,,{\an5\pos(540,1200)}{\1c&H00FFFFFF&}CON {\1c&H0030D8FF&}HARUMI.
-Dialogue: 0,0:00:27.59,0:00:27.94,Sub,,0,0,0,,{\an5\pos(540,1200)\fscx112\fscy112\t(0,90,\fscx100\fscy100)}{\1c&H0030D8FF&}TIENES {\1c&H00FFFFFF&}UN {\1c&H00FFFFFF&}HIJO,
-Dialogue: 0,0:00:27.94,0:00:28.14,Sub,,0,0,0,,{\an5\pos(540,1200)}{\1c&H00FFFFFF&}TIENES {\1c&H0030D8FF&}UN {\1c&H00FFFFFF&}HIJO,
-Dialogue: 0,0:00:28.14,0:00:28.67,Sub,,0,0,0,,{\an5\pos(540,1200)}{\1c&H00FFFFFF&}TIENES {\1c&H00FFFFFF&}UN {\1c&H0030D8FF&}HIJO,
-Dialogue: 0,0:00:28.69,0:00:29.12,Sub,,0,0,0,,{\an5\pos(540,1200)\fscx112\fscy112\t(0,90,\fscx100\fscy100)}{\1c&H0030D8FF&}SATOSHI.
-Dialogue: 0,0:00:29.11,0:00:29.60,Sub,,0,0,0,,{\an5\pos(540,1200)\fscx112\fscy112\t(0,90,\fscx100\fscy100)}{\1c&H0030D8FF&}POR {\1c&H00FFFFFF&}FIN {\1c&H00FFFFFF&}TIENES
-Dialogue: 0,0:00:29.60,0:00:29.84,Sub,,0,0,0,,{\an5\pos(540,1200)}{\1c&H00FFFFFF&}POR {\1c&H0030D8FF&}FIN {\1c&H00FFFFFF&}TIENES
-Dialogue: 0,0:00:29.84,0:00:30.16,Sub,,0,0,0,,{\an5\pos(540,1200)}{\1c&H00FFFFFF&}POR {\1c&H00FFFFFF&}FIN {\1c&H0030D8FF&}TIENES
-Dialogue: 0,0:00:30.15,0:00:30.48,Sub,,0,0,0,,{\an5\pos(540,1200)\fscx112\fscy112\t(0,90,\fscx100\fscy100)}{\1c&H0030D8FF&}UNA {\1c&H00FFFFFF&}FAMILIA.
-Dialogue: 0,0:00:30.48,0:00:31.21,Sub,,0,0,0,,{\an5\pos(540,1200)}{\1c&H00FFFFFF&}UNA {\1c&H0030D8FF&}FAMILIA.
+Dialogue: 0,0:00:24.13,0:00:24.36,Sub,,0,0,0,,{\an5\pos(540,1640)\fscx112\fscy112\t(0,90,\fscx100\fscy100)}{\1c&H0030D8FF&}TE {\1c&H00FFFFFF&}VUELVES
+Dialogue: 0,0:00:24.36,0:00:24.70,Sub,,0,0,0,,{\an5\pos(540,1640)}{\1c&H00FFFFFF&}TE {\1c&H0030D8FF&}VUELVES
+Dialogue: 0,0:00:24.69,0:00:24.98,Sub,,0,0,0,,{\an5\pos(540,1640)\fscx112\fscy112\t(0,90,\fscx100\fscy100)}{\1c&H0030D8FF&}EL {\1c&H00FFFFFF&}MEJOR
+Dialogue: 0,0:00:24.98,0:00:25.26,Sub,,0,0,0,,{\an5\pos(540,1640)}{\1c&H00FFFFFF&}EL {\1c&H0030D8FF&}MEJOR
+Dialogue: 0,0:00:25.25,0:00:25.52,Sub,,0,0,0,,{\an5\pos(540,1640)\fscx112\fscy112\t(0,90,\fscx100\fscy100)}{\1c&H0030D8FF&}DEL {\1c&H00FFFFFF&}CLAN.
+Dialogue: 0,0:00:25.52,0:00:26.03,Sub,,0,0,0,,{\an5\pos(540,1640)}{\1c&H00FFFFFF&}DEL {\1c&H0030D8FF&}CLAN.
+Dialogue: 0,0:00:26.05,0:00:26.26,Sub,,0,0,0,,{\an5\pos(540,1640)\fscx112\fscy112\t(0,90,\fscx100\fscy100)}{\1c&H0030D8FF&}TE {\1c&H00FFFFFF&}CASAS
+Dialogue: 0,0:00:26.26,0:00:26.62,Sub,,0,0,0,,{\an5\pos(540,1640)}{\1c&H00FFFFFF&}TE {\1c&H0030D8FF&}CASAS
+Dialogue: 0,0:00:26.61,0:00:26.88,Sub,,0,0,0,,{\an5\pos(540,1640)\fscx112\fscy112\t(0,90,\fscx100\fscy100)}{\1c&H0030D8FF&}CON {\1c&H00FFFFFF&}HARUMI.
+Dialogue: 0,0:00:26.88,0:00:27.60,Sub,,0,0,0,,{\an5\pos(540,1640)}{\1c&H00FFFFFF&}CON {\1c&H0030D8FF&}HARUMI.
+Dialogue: 0,0:00:27.59,0:00:27.94,Sub,,0,0,0,,{\an5\pos(540,1640)\fscx112\fscy112\t(0,90,\fscx100\fscy100)}{\1c&H0030D8FF&}TIENES {\1c&H00FFFFFF&}UN {\1c&H00FFFFFF&}HIJO,
+Dialogue: 0,0:00:27.94,0:00:28.14,Sub,,0,0,0,,{\an5\pos(540,1640)}{\1c&H00FFFFFF&}TIENES {\1c&H0030D8FF&}UN {\1c&H00FFFFFF&}HIJO,
+Dialogue: 0,0:00:28.14,0:00:28.67,Sub,,0,0,0,,{\an5\pos(540,1640)}{\1c&H00FFFFFF&}TIENES {\1c&H00FFFFFF&}UN {\1c&H0030D8FF&}HIJO,
+Dialogue: 0,0:00:28.69,0:00:29.12,Sub,,0,0,0,,{\an5\pos(540,1640)\fscx112\fscy112\t(0,90,\fscx100\fscy100)}{\1c&H0030D8FF&}SATOSHI.
+Dialogue: 0,0:00:29.11,0:00:29.60,Sub,,0,0,0,,{\an5\pos(540,1640)\fscx112\fscy112\t(0,90,\fscx100\fscy100)}{\1c&H0030D8FF&}POR {\1c&H00FFFFFF&}FIN {\1c&H00FFFFFF&}TIENES
+Dialogue: 0,0:00:29.60,0:00:29.84,Sub,,0,0,0,,{\an5\pos(540,1640)}{\1c&H00FFFFFF&}POR {\1c&H0030D8FF&}FIN {\1c&H00FFFFFF&}TIENES
+Dialogue: 0,0:00:29.84,0:00:30.16,Sub,,0,0,0,,{\an5\pos(540,1640)}{\1c&H00FFFFFF&}POR {\1c&H00FFFFFF&}FIN {\1c&H0030D8FF&}TIENES
+Dialogue: 0,0:00:30.15,0:00:30.48,Sub,,0,0,0,,{\an5\pos(540,1640)\fscx112\fscy112\t(0,90,\fscx100\fscy100)}{\1c&H0030D8FF&}UNA {\1c&H00FFFFFF&}FAMILIA.
+Dialogue: 0,0:00:30.48,0:00:31.21,Sub,,0,0,0,,{\an5\pos(540,1640)}{\1c&H00FFFFFF&}UNA {\1c&H0030D8FF&}FAMILIA.
 Dialogue: 0,0:00:31.23,0:00:31.42,Sub,,0,0,0,,{\an5\pos(540,1200)\fscx112\fscy112\t(0,90,\fscx100\fscy100)}{\1c&H0030D8FF&}PERO {\1c&H00FFFFFF&}HAY
 Dialogue: 0,0:00:31.42,0:00:31.63,Sub,,0,0,0,,{\an5\pos(540,1200)}{\1c&H00FFFFFF&}PERO {\1c&H0030D8FF&}HAY
 Dialogue: 0,0:00:31.61,0:00:31.88,Sub,,0,0,0,,{\an5\pos(540,1200)\fscx112\fscy112\t(0,90,\fscx100\fscy100)}{\1c&H0030D8FF&}UN {\1c&H00FFFFFF&}CLAN {\1c&H00FFFFFF&}RIVAL:
