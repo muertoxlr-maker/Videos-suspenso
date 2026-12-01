@@ -76,8 +76,16 @@ const LKID = { '#e2a77e': '#f0cdb0', '#c48660': '#d2a68a', '#f2c29c': '#fae2cf' 
 function kidShorts(cx) { // shorts de mezclilla encima de la túnica, para que no parezca vestido
   return o(`M ${cx - 62} 1330 L ${cx + 62} 1330 L ${cx + 66} 1452 L ${cx + 8} 1456 L ${cx} 1408 L ${cx - 8} 1456 L ${cx - 66} 1452 Z`, '#4068a6', 4) + ln(`M ${cx} 1340 L ${cx} 1404`, '#2e4e84', 2) + o(`M ${cx - 64} 1326 L ${cx + 64} 1326 L ${cx + 64} 1344 L ${cx - 64} 1344 Z`, '#2e4e84', 3);
 }
+function kidShoes(cx, legs = [0, 0], col = '#3a2a20') {
+  let r = '';
+  for (const [sx, deg] of [[-26, legs[0]], [26, legs[1]]]) {
+    const d = dirA(deg), ft = [cx + sx + d[0] * 210, 1420 + d[1] * 210], sg = Math.sign(sx), X = (v) => (ft[0] + sg * v).toFixed(1), y = ft[1];
+    r += o(`M ${X(-17)} ${y - 6} C ${X(-21)} ${y + 16} ${X(-12)} ${y + 30} ${X(6)} ${y + 30} L ${X(30)} ${y + 30} C ${X(42)} ${y + 28} ${X(40)} ${y + 12} ${X(24)} ${y + 6} L ${X(15)} ${y - 6} Z`, col, 4) + ln(`M ${X(-14)} ${y + 24} L ${X(36)} ${y + 24}`, '#1a120c', 3);
+  }
+  return r;
+}
 function kidLeon(cx, op = {}) {
-  return kidShorts0(cx, op);
+  return kidShorts0(cx, op) + kidShoes(cx, op.legs, '#3a3a40');
 }
 function kidShorts0(cx, op) {
   return kid(Object.assign({ cx, tun: '#3a6ab8', tunS: '#2a4e8a', boot: '#3a3a40' }, op)).replace(/#(e2a77e|c48660|f2c29c)/gi, (m) => LKID[m.toLowerCase()]).replace(/#2b1a12/gi, '#c09a62').replace(/#4a3022/gi, '#dcbc86') + kidShorts(cx);
@@ -131,7 +139,7 @@ shot(10.54, 15.34, (T, t) => {
 });
 // 4 · juegas a ser policía y defiendes al más chico
 shot(15.34, 21.46, (T, t) => {
-  let s = smallTown() + kidLeon(380, { legs: [4, -6] }) + g('translate(700 1500) scale(0.8) translate(-700 -1500)', kid({ cx: 700, tun: '#e0a040', tunS: '#b88030' }));
+  let s = smallTown() + kidLeon(380, { legs: [4, -6] }) + g('translate(700 1500) scale(0.8) translate(-700 -1500)', kid({ cx: 700, tun: '#e0a040', tunS: '#b88030' }) + kidShoes(700, [0, 0], '#7a4a2c'));
   s += sheriffStar(410, 1270, 0.55); // estrella de sheriff de juguete en el pecho
   s += chip(T, 16.6, 380, 900, 'TÚ', 'juegas a ser policía') + chip(T, 19.6, 720, 1060, 'EL MÁS CHICO', 'del salón');
   return push(s, t, 6, 1200);

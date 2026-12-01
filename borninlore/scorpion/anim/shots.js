@@ -11,7 +11,17 @@ const A = (ph, n = 1) => { // frase exacta (una o varias palabras), n-ésima vez
 const push = (s, t, d, cy = 1000, a = 1.0, b = 1.06) => cam(s, a + (b - a) * eio(cl(t / d)), 540, cy);
 const S0 = (w, n) => A(w, n); // inicio de toma
 const svgBody = (f) => { const m = f().match(/<svg[^>]*>([\s\S]*)<\/svg>/); return m ? m[1] : ''; };
-const kidH = (cx, op = {}) => kid(Object.assign({ cx, tun: '#26242a', tunS: '#121014', boot: '#3a2a20' }, op)).replace(/#(e2a77e|c48660|f2c29c)/gi, (m) => ({ '#e2a77e': '#eec8a4', '#c48660': '#cfa282', '#f2c29c': '#f8dcc0' })[m.toLowerCase()]).replace(/#2b1a12/gi, '#16141a').replace(/#4a3022/gi, '#2a2830');
+// zapatos completos y simétricos encima de los del dibujo original (el izquierdo salía deforme)
+function kidShoes(cx, legs = [0, 0], col = '#3a2a20') {
+  let r = '';
+  for (const [sx, deg] of [[-26, legs[0]], [26, legs[1]]]) {
+    const d = dirA(deg), ft = [cx + sx + d[0] * 210, 1420 + d[1] * 210], sg = Math.sign(sx), X = (v) => (ft[0] + sg * v).toFixed(1), y = ft[1];
+    r += o(`M ${X(-17)} ${y - 6} C ${X(-21)} ${y + 16} ${X(-12)} ${y + 30} ${X(6)} ${y + 30} L ${X(30)} ${y + 30} C ${X(42)} ${y + 28} ${X(40)} ${y + 12} ${X(24)} ${y + 6} L ${X(15)} ${y - 6} Z`, col, 4) + ln(`M ${X(-14)} ${y + 24} L ${X(36)} ${y + 24}`, '#1a120c', 3);
+  }
+  return r;
+}
+const kidH = (cx, op = {}) => kidH0(cx, op) + kidShoes(cx, op.legs);
+const kidH0 = (cx, op = {}) => kid(Object.assign({ cx, tun: '#26242a', tunS: '#121014', boot: '#3a2a20' }, op)).replace(/#(e2a77e|c48660|f2c29c)/gi, (m) => ({ '#e2a77e': '#eec8a4', '#c48660': '#cfa282', '#f2c29c': '#f8dcc0' })[m.toLowerCase()]).replace(/#2b1a12/gi, '#16141a').replace(/#4a3022/gi, '#2a2830');
 function bgIce() {
   let s = sky3('#0e1a2e', '#2a4a6e', '#8ab8d8');
   for (let i = 0; i < 9; i++) s += o(`M ${i * 130 - 30} 1400 L ${i * 130 + 30} ${900 + (i % 3) * 120} L ${i * 130 + 90} 1400 Z`, i % 2 ? '#9ad0f0' : '#bce4f8', 4);
