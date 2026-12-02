@@ -1,2 +1,9 @@
 # Original=Como suena (mismo número de palabras)
-Sub-Zero=Sub-Zero
+Sub-Zero=Sabsírou
+Kuai Liang=Kuai Liáng
+Lin Kuei=Lin Kuéi
+Bi-Han=Bijan
+Noob Saibot=Nub Sáibot
+Scorpion=Escórpion
+Mortal Kombat=Mórtal Kómbat
+cyborg=sáiborg
