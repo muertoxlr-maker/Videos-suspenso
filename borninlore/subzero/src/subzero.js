@@ -4,7 +4,57 @@
 
 // ---------- variantes del ninja ----------
 const sinCuerda = (s) => s.replace(/stroke="#8a7a5a"/g, 'stroke="none"'); // la cuerda enrollada en la cadera es de Scorpion
-const subZero = (op = {}) => sinCuerda(subZeroFig(op));
+// ---------- Sub-Zero con diseño propio (no es el de Scorpion en azul) ----------
+const SZB = '#2e6ad0', SZBS = '#1e4a9a', SZBH = '#7ab0f0', ACERO = '#b8c2cc', ACEROS = '#7a8490', ACEROH = '#e8eef4', ICE = '#bfe8ff';
+function subZeroHead(op = {}) {
+  let s = '';
+  const HOOD = 'M 640 30 C 600 30 586 62 588 100 C 590 140 596 170 606 196 L 674 196 C 684 170 690 140 692 100 C 694 62 680 30 640 30 Z';
+  s += o(HOOD, SZB, SW) + clip(uid('szh'), HOOD, f('M 650 26 C 700 50 700 140 680 200 L 720 200 L 720 26 Z', SZBS, 'opacity=".7"') + ln('M 604 70 C 612 50 626 40 640 38', SZBH, 3) + ln('M 640 32 L 640 86', SZBS, 3));
+  // franja de los ojos (piel) con la cicatriz sobre su ojo derecho (izquierda de la pantalla)
+  const OPEN = 'M 604 96 C 620 90 660 90 676 96 L 674 126 C 658 122 624 122 606 126 Z';
+  s += o(OPEN, SKN, 2) + clip(uid('szo'), OPEN, f('M 600 88 L 680 88 L 680 102 L 600 102 Z', SKNS));
+  for (const [ex, sg] of [[621, -1], [659, 1]]) {
+    s += circ(ex, 112, 13, ICE, 0, OUT, 'opacity=".45"') + o(`M ${ex - 11} 113 C ${ex - 5} 107 ${ex + 5} 107 ${ex + 11} 110 C ${ex + 5} 116 ${ex - 5} 117 ${ex - 11} 113 Z`, '#e8f8ff', 1.4);
+    s += ln(`M ${ex - 12} 105 L ${ex + 10} ${107 + sg * -1}`, '#1a1210', 3.4);
+  }
+  s += ln('M 616 92 L 626 132', '#c86a5a', 3.2); // cicatriz
+  // máscara de metal: placa angulosa con relieves y rejilla
+  const MASK = 'M 604 124 C 622 120 658 120 676 124 L 676 150 C 672 168 660 182 648 188 L 632 188 C 620 182 608 168 604 150 Z';
+  s += o(MASK, ACERO, SW) + clip(uid('szm'), MASK, f('M 648 118 L 690 118 L 690 192 L 648 192 Z', ACEROS, 'opacity=".55"') + ln('M 640 124 L 640 188', ACEROS, 3) + ln('M 614 140 L 666 140 M 618 156 L 662 156 M 626 172 L 654 172', '#4a5460', 2.4) + ln('M 610 128 L 632 132', ACEROH, 2.4));
+  s += o('M 596 86 C 620 80 660 80 684 86 L 684 96 C 660 90 620 90 596 96 Z', SZBS, 2); // banda de la frente
+  return s;
+}
+function subZeroTorso() {
+  const T = 'M 604 204 C 622 200 658 200 676 204 C 696 210 714 218 724 230 C 734 246 726 266 713 282 C 706 304 702 326 700 344 L 580 344 C 578 326 574 304 567 282 C 554 266 546 246 556 230 C 566 218 584 210 604 204 Z';
+  let s = o(T, '#1e1c22', SW) + clip(uid('szt'), T, f('M 664 200 C 716 224 720 300 702 350 L 760 350 L 760 200 Z', '#121016', 'opacity=".6"'));
+  // túnica azul cruzada con orilla plateada
+  const L = 'M 570 230 C 590 212 612 206 626 206 L 660 300 L 652 344 L 582 344 C 580 300 574 262 570 230 Z';
+  const R = 'M 710 230 C 690 212 668 206 654 206 L 620 300 L 628 344 L 698 344 C 700 300 706 262 710 230 Z';
+  s += o(L, SZB, SW) + clip(uid('szl'), L, f('M 560 200 L 600 200 L 600 350 L 560 350 Z', SZBS, 'opacity=".5"') + ln('M 626 206 L 660 300', ACERO, 7));
+  s += o(R, SZB, SW) + clip(uid('szr'), R, f('M 660 200 L 720 200 L 720 350 L 660 350 Z', SZBS, 'opacity=".6"') + ln('M 654 206 L 620 300', ACERO, 7));
+  const P = 'M 576 344 L 704 344 L 712 452 L 652 456 L 640 420 L 628 456 L 568 452 Z';
+  s += f(P, PANT) + ln('M 576 344 L 568 452 M 704 344 L 712 452', OUT, SW) + ln('M 628 456 L 640 420 L 652 456', OUT, SW * 0.8);
+  // faja azul, medallón de metal con copo de hielo y faldón azul largo con orilla plateada
+  s += o('M 572 330 C 610 340 670 340 708 330 L 710 358 C 670 368 610 368 570 358 Z', SZBS, 2.6);
+  s += o('M 616 352 L 664 352 L 668 470 L 612 470 Z', SZB, 2.6) + clip(uid('szf'), 'M 616 352 L 664 352 L 668 470 L 612 470 Z', ln('M 612 466 L 668 466', ACERO, 8) + f('M 642 350 L 670 350 L 670 474 L 642 474 Z', SZBS, 'opacity=".5"'));
+  s += circ(640, 346, 17, ACERO, 2.6) + circ(640, 346, 11, '#5a6470', 1.6) + ln('M 640 337 L 640 355 M 632 342 L 648 350 M 648 342 L 632 350', ICE, 2.4);
+  // hombreras de metal con remaches
+  for (const sg of [-1, 1]) s += o(`M ${640 + sg * 58} 210 C ${640 + sg * 92} 204 ${640 + sg * 112} 218 ${640 + sg * 114} 244 C ${640 + sg * 96} 238 ${640 + sg * 74} 236 ${640 + sg * 56} 232 Z`, ACERO, 2.6) + circ(640 + sg * 92, 222, 3, ACEROS) + circ(640 + sg * 104, 232, 3, ACEROS);
+  return s;
+}
+// piernas: pantalón negro con espinilleras de metal y amarres azules
+function subZeroLeg(side, deg = 0) {
+  const hip = side < 0 ? LK.hipL : LK.hipR, kx = hip[0] + (side < 0 ? -2 : 2);
+  const gr = o(`M ${kx - 24} 566 L ${kx + 24} 566 L ${kx + 20} 664 L ${kx - 20} 664 Z`, ACERO, 2.6) + ln(`M ${kx - 22} 590 L ${kx + 22} 590 M ${kx - 21} 640 L ${kx + 21} 640`, SZB, 6) + ln(`M ${kx - 8} 570 L ${kx - 10} 660`, ACEROH, 2.4);
+  return linkLeg(side, deg) + g(`rotate(${deg} ${hip[0]} ${hip[1]})`, gr);
+}
+const szArmFn = (A, op) => linkArm(A, Object.assign({}, op, { bare: false, sleeve: '#1e1c22', sleeveS: '#121016', glove: ACERO }));
+function subZero(op = {}) {
+  return linkFigure(Object.assign({ headFn: subZeroHead, torso: subZeroTorso, legFn: subZeroLeg, armFn: szArmFn, noGlove: false, gloveC: ['#1e1c22', '#121016'], headScale: 1.05,
+    L: { u: 14, f: 10, hand: 'fist' }, R: { u: -14, f: -10, hand: 'fist' }, legs: [5, -5] }, op)).replace(/#eec8a4/gi, '#2a282e');
+}
+// vapor helado alrededor de las manos
+function frostMist(x, y, T, k = 1) { let s = ''; for (let i = 0; i < 7; i++) { const p = (T * 0.6 + i / 7) % 1; s += circ((x + Math.sin(i * 2 + T) * 30 * k).toFixed(0), (y - p * 90 * k).toFixed(0), ((10 + 18 * p) * k).toFixed(0), '#e8f8ff', 0, OUT, `opacity="${(0.5 * (1 - p)).toFixed(2)}"`); } return s; }
 // hielo en la mano: cristal que gira y brilla
 function iceCrystal(x, y, r, T = 0) {
   return circ(x.toFixed(0), y.toFixed(0), (r * 1.7).toFixed(0), '#bce8ff', 0, OUT, 'opacity=".35"') +
@@ -20,7 +70,7 @@ function cyberHead() {
   return s;
 }
 const toMetal = (s) => s.replace(/#3a8ad8/gi, '#b8c2cc').replace(/#2a64a8/gi, '#7a8490').replace(/#8ac8f8/gi, '#e8eef4').replace(/#1e1c20/gi, '#4a525c').replace(/#121014/gi, '#343a42').replace(/#2a282e/gi, '#5a626c');
-const cyberSubZero = (op = {}) => sinCuerda(toMetal(subZeroFig(Object.assign({ headFn: cyberHead, head: {} }, op))));
+const cyberSubZero = (op = {}) => toMetal(subZero(Object.assign({ headFn: cyberHead, head: {} }, op))).replace(/#2e6ad0/gi, '#b8c2cc').replace(/#1e4a9a/gi, '#7a8490').replace(/#7ab0f0/gi, '#e8eef4');
 // Noob Saibot: todo negro con brillo frío y ojos blancos
 const toShadow = (s) => s.replace(/#f0b818/gi, '#22202a').replace(/#c48a14/gi, '#121018').replace(/#fcd860/gi, '#3a3848').replace(/#1e1c20/gi, '#141218').replace(/#2a282e/gi, '#141218');
 const noob = (op = {}) => sinCuerda(toShadow(scorpionFig0(Object.assign({ mid: () => '' }, op)).replace(/#eec8a4/gi, '#141218').replace(/#cfa282/gi, '#0c0a10').replace(/#3a2a22/gi, '#0c0a10')));
@@ -75,7 +125,7 @@ function stillHook(T = 30) {
   let s = bgLinKuei() + snow(T) + ell(540, 1680, 160, 16, '#000', 0, OUT, 'opacity=".3"');
   const R = { u: -100, f: -165, hand: 'open' };
   s += place(subZero({ L: { u: 20, f: 30, hand: 'fist' }, R }), 540, 1680, 980);
-  const hp = handPt(1, R.u, R.f, 540, 1680, 980, 40); s += iceCrystal(hp[0], hp[1] - 40, 46, T);
+  const hp = handPt(1, R.u, R.f, 540, 1680, 980, 40); s += frostMist(hp[0], hp[1] - 20, T) + iceCrystal(hp[0], hp[1] - 40, 46, T);
   s += nameBanner(T, 0, 540, 200, 'SUB-ZERO', 640) + gameTitle2(T, 0, 540, 400, 'MORTAL', 'KOMBAT').replace(/#c81e1e/g, '#2a78d0').replace(/#f06050/g, '#a8e0ff');
   return SVG(s);
 }
@@ -120,6 +170,6 @@ function stillCover() {
   s += ell(540, 1700, 170, 16, '#000', 0, OUT, 'opacity=".35"') + place(subZero({ L: { u: 20, f: 30, hand: 'fist' }, R }), 540, 1700, 1000);
   const hp = handPt(1, R.u, R.f, 540, 1700, 1000, 40); s += iceCrystal(hp[0], hp[1] - 40, 50, 1);
   s += title(540, 200, 112, '¿Y SI NACIERAS', '#fbf0dc', 16) + title(540, 320, 112, 'COMO', '#fbf0dc', 16) + title(540, 500, 190, 'SUB-ZERO?', '#5ab8f8', 18);
-  s += g('translate(540 1810) rotate(-3)', rect(-330, -50, 660, 100, '#fbf6ec', 5, 50) + `<text x="0" y="18" text-anchor="middle" font-family="Lilita,sans-serif" font-size="50" fill="#1c1816">PERDIÓ A SU <tspan fill="#2a64a8">HERMANO</tspan> 2 VECES</text>`);
+  s += g('translate(540 1810) rotate(-3)', rect(-400, -50, 800, 100, '#fbf6ec', 5, 50) + `<text x="0" y="18" text-anchor="middle" font-family="Lilita,sans-serif" font-size="46" fill="#1c1816">PERDIÓ A SU <tspan fill="#2a64a8">HERMANO</tspan> 2 VECES</text>`);
   return SVG(s);
 }
