@@ -1,10 +1,10 @@
 // ===== Link (BotW) rig · figure space 1280x720 (cx 640, crown 48, feet 708) =====
 // Loads after lib_hook.js + lib_scenes.js (copied helpers: o,f,ln,g,circ,ell,rect,clip,catmull,
 // bentLimbPoly, offsetPt, dirA, add, realHand, gripFist, limbN, figureAt, nameTag).
-const SKN='#f3d3b5', SKNS='#d9ad8b', SKNH='#fbe6d2', SKNL='#b8866a';
+const SKN='#eec8a4', SKNS='#cfa282', SKNH='#f8dcc0', SKNL='#a07656';
 const HAIRL='#ecc463', HAIRLS='#c99a3a', HAIRLH='#f8de92';
 const TUNB='#3d6fb8', TUNBS='#2c5490', TUNBH='#5a8ad0', TUNTR='#d8e6f2', TUNTRS='#9fb8d0';
-const PANT='#3a3230', PANTS='#2a2422', LBOOT='#7a5232', LBOOTS='#5a3a22', LBOOTH='#9a6a44';
+const PANT='#1e1c20', PANTS='#121014', LBOOT='#1a181c', LBOOTS='#0e0c10', LBOOTH='#2e2a30';
 const LEATH='#6a4428', LEATHS='#4a2e1a', GLOVE='#7a5236', GLOVES='#5a3a24';
 const MSB='#4a4aa8', MSBS='#33337a', MSG='#e8c040', STEEL='#dfe4ea', STEELS='#b4bcc8', STEELH='#ffffff';
 const SHB='#2f5fa8', SHBS='#234a86', SHR='#c8ccd6', SHRS='#9aa0ae', SHC='#c43a34';
