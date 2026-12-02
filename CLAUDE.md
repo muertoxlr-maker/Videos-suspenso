@@ -1,5 +1,11 @@
 # Videos de suspenso — instrucciones para Claude
 
+> **Videos «¿Y si nacieras como…?» (Leon, Scorpion y los que sigan): manda la skill `.claude/skills/borninlore-propio/SKILL.md`.**
+> Es el proceso aprobado por el usuario: dibujo y animación por código (SVG + JS, sistema de `borninlore-kratos`), los personajes
+> HACEN lo que dice la voz, voz «PARA VIDIOS 2» (eleven_v3), listón rojo + título propio del juego solo al presentar al protagonista
+> (nunca logos oficiales), unos 2 minutos, y revisión de cada toma EN GRANDE (pies, manos, brazos, qué mano usa, textos sin tapar caras).
+> Video nuevo: `bash borninlore/nuevo_video.sh <slug> "<Nombre>" "<Juego>"`; voz: `python3 herramientas/voz_borninlore.py borninlore/<slug>`.
+
 > **Serie nueva (desde nov. 2026): «Si nacieras como…»** — para esos videos manda la skill
 > `.claude/skills/borninlore-videos/SKILL.md` (gancho «Si nacieras como [nombre]…», segunda persona, 2D cartoon,
 > música continua bajo la voz, fichas → guion → fotograma de prueba → voz → animación). Las reglas de abajo que

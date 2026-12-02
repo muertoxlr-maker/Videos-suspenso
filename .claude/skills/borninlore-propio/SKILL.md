@@ -1,0 +1,175 @@
+---
+name: borninlore-propio
+description: Cómo hacemos NOSOTROS los videos «¿Y si nacieras como [personaje], de [juego]?» (aprobados por el usuario: Leon de Resident Evil y Scorpion de Mortal Kombat). Proceso completo y probado, de la ficha al MP4, con dibujo y animación 100 % por código (SVG + JS + Chrome/Puppeteer + ffmpeg), voz de ElevenLabs, movimiento real de los personajes, subtítulos, sonido y la revisión en grande. Úsala para cualquier video nuevo de esta serie; se apoya en borninlore-kratos (el sistema base) y la corrige donde el usuario pidió otra cosa.
+---
+
+# Videos «¿Y si nacieras como…?» — cómo los hacemos
+
+Esta skill junta lo que aprendimos en **Leon** (`borninlore/leon/`) y **Scorpion** (`borninlore/scorpion/`), los dos videos que el usuario aprobó. El sistema base es la skill `borninlore-kratos`: el esqueleto, las primitivas de dibujo, las listas, los sellos, los subtítulos y la mezcla. Aquí está lo que se agregó o cambió. **Si algo choca, manda esta skill.**
+
+Escríbele al usuario siempre en **español sencillo**. Trabaja desde el celular y es principiante. Mándale los videos como archivo para descargar (`display: attach`).
+
+---
+
+## 1. Lo que el usuario pidió (no negociable)
+
+- **Duración:** unos **2 minutos**, de 300 a 360 palabras. Formato vertical 1080×1920 a 30 fps, con audio a **−14 LUFS**.
+- **Primera línea:** siempre «¿Qué pasaría si nacieras como X, de Y?», con el **adulto como se ve en el juego**. Cuando la voz dice «Serías un bebé…», corta a la cuna con la lista **LO QUE TIENES**.
+- **Personajes:** solo **protagonistas de videojuegos**. Si se proponen opciones, se dan 5 o 6, cada una con su gancho, y se dice cuál tendría más vistas en México.
+- **Infancia:** si el juego no la cuenta, **se inventa una creíble**. Lleva detalles chiquitos y un «guarda ese dato» que se cobre después. El usuario lo aprobó así. No se dice en voz alta que es inventada.
+- **Presentación del protagonista:** solo en la toma 1 va un **listón rojo** con su nombre (`nameBanner`) y el **título del juego en letras propias** rojas con gotas (`gameTitle2`). **Nunca el logo oficial**, porque es marca registrada. Los demás personajes llevan chips o tarjetas normales.
+- **Movimiento:** los personajes **hacen lo que dice la voz**: caminan, lanzan, jalan, golpean, caen, hacen magia, se transforman o se dan la mano. Una toma con el personaje parado y solo zoom de cámara **está rechazada**. El usuario dijo: «parecen solo imágenes».
+- **Nada de violencia gráfica:** una muerte o una masacre se cuenta con fuego, tarjetas en gris, un sello o un corte sobre la tarjeta.
+- **Voz:** «PARA VIDIOS 2» (`8q8DJ4QwjjobVYL3zvdZ`), modelo `eleven_v3`. Se genera **una sola vez**, cuando el usuario ya aprobó el guion y las fotos.
+- **Aprobaciones, en este orden:** guion → fotos (inicio, bebé, 2 o 3 escenas y portada) → voz → video. **Pregunta antes de gastar créditos.**
+
+## 2. Arrancar un video nuevo
+
+```bash
+bash borninlore/nuevo_video.sh <slug> "<Nombre>" "<Juego>"     # ej: joel "Joel" "The Last of Us"
+```
+
+Crea `borninlore/<slug>/` con esta estructura:
+
+```
+guion.md                      plantilla del guion (la narración va después de «## Narración completa»)
+audio/fonetica.txt            nombres como suenan: Original=Fonético (MISMO número de palabras)
+src/rig.js                    cuerpo humano con pies reales (copia de link_pies_reales.js): cambia SKN/PANT/LBOOT arriba
+src/<slug>.js                 dibujo del personaje: heroHead, heroTorso, heroFig, fondos y stills (fotos para aprobar)
+src/view.html, src/foto.mjs   foto de un still:  node src/foto.mjs salida.png stillHook
+anim/anim.html, render.mjs    la página del video y el render por cuadros
+anim/shots.js                 las tomas (tiempos con A('frase'))
+anim/motion.js                el movimiento de cada toma (reemplaza SHOTS[i].f)
+mix.py · make_ass.py · ensamblar.sh · render_todo.sh
+```
+
+Carga de scripts en `anim.html`, en este orden:
+1. Los de la skill de Kratos: `hook_pro`, `scenes_pro`, `lib`, `chars`, `main`, `shots1`, y luego `SHOTS.length = 0`.
+2. `arthur_helpers`.
+3. `rig.js`.
+4. `cj/src/cj.js`: `sky3`, `palm`, `house`.
+5. `leon/src/leon.js`: `FACE_LE`, `pistolSide`, `villageHouse`, `stoneWall`, `tileRoof`.
+6. **`comun/comun.js`**.
+7. `src/<slug>.js`.
+8. `shots.js` y `motion.js`.
+
+**No cargues `scorpion.js` junto con `comun.js`**, porque repiten funciones.
+
+## 3. Pasos con sus comandos
+
+1. **Ficha y guion** en `guion.md`. Lleva gancho, lista LO QUE TIENES, «Recuérdalo» y dónde se cobra, personajes con su rol en tu vida, notas de lore revisadas y la lista final con ✓. Muéstraselo completo al usuario y espera su «sí».
+2. **Fotos para aprobar.** Funciones `still…()` en `src/<slug>.js`, que se sacan con `node src/foto.mjs`. Junta una hoja con todas, **revísala en grande** (sección 7) y mándala.
+3. **Voz:** llena `audio/fonetica.txt` y corre:
+   ```bash
+   python3 herramientas/voz_borninlore.py borninlore/<slug>             # revisa el texto fonético (gratis)
+   python3 herramientas/voz_borninlore.py borninlore/<slug> --generar   # paga la voz UNA vez
+   ```
+   El comando:
+   - aprieta las pausas;
+   - saca el tiempo de cada palabra con Whisper medium;
+   - escribe `audio/words_final.json` con las palabras **reales** del guion;
+   - imprime cada frase con su segundo y la duración, para que pongas `DUR` en `shots.js`.
+4. **Tomas** en `anim/shots.js`, una por frase o idea. Los tiempos salen **siempre** de `A('frase exacta', n)`, nunca a mano. `A` busca la frase exacta (una o varias palabras) en la voz. Usa frases de 2 o 3 palabras cuando una sola se repite, por ejemplo `A('Un día')` o `A('Tu hijo')`.
+5. **Movimiento** en `anim/motion.js` (sección 5).
+6. **Revisión**, antes del render largo:
+   ```bash
+   node anim/render.mjs still qa 9700 <t1> <t2> …
+   ```
+   Saca un cuadro por toma y otro en cada momento de acción, y revísalos en grande.
+7. **Render y armado:**
+   ```bash
+   bash render_todo.sh
+   ```
+   Hace los cuadros en 4 procesos, la mezcla, los subtítulos y el MP4. Si se corrige una sola toma, vuelve a dibujar solo ese tramo con `node anim/render.mjs <t0> <t1> frames <puerto>` y luego corre `bash ensamblar.sh`.
+8. **Revisión final:**
+   - cuadros del MP4 en grande;
+   - `python3 herramientas/revisar_parpadeo.py borninlore/<slug>/final/<slug>_2min.mp4`, que marca lo que se mueve; confirma que lo marcado es movimiento a propósito;
+   - commit y push;
+   - manda el video, la portada y el título con hashtags.
+
+## 4. Dibujo: lo que funciona
+
+- **Cuerpo:** `linkFigure` del rig (`link_pies_reales.js`), que trae esqueleto, manos y pies reales. Se le pasan `headFn`, `torso`, `armFn`, `legFn`, `L`/`R` (ángulos `u`/`f`; `dirA`: 0 = abajo, +90 = a la izquierda de la pantalla, 180 = arriba), `legs`, `headScale`, `bodySX` y `mid`, que dibuja encima del cuerpo pero debajo de las manos (para algo que se agarra).
+- **Cada personaje con su cara y su complexión.** Ejemplos:
+  - `leonHead`: fleco de lado y cara de adulto.
+  - `scorpionHead`: capucha, máscara y ojos blancos.
+  - `quanHead`, `harumiHead`.
+  - `genHeadSc`: cara genérica para tarjetas, con pelo `top`.
+  - `genHead` (en `leon/anim/shots.js`): `pony`, `bob`, `long`, `buzz`, `swept`, barba.
+
+  Para otro color del mismo personaje se reemplazan los colores en el texto SVG (`toBlue` para Sub-Zero, `zskin` para zombis). Solo vale para variantes del mismo diseño.
+- **Lado de cada cosa:** el personaje mira a la cámara, así que **su mano derecha queda a la izquierda de la pantalla** (`L`). Revisa qué mano usa (Leon es diestro), de qué lado le cae el pelo y dónde lleva el cuchillo.
+- **Objetos:** se dibujan **de perfil** para que se reconozcan, como la pistola (`pistolSide`) o el kunai. Lo que se agarra va en `mid`, para que el puño quede encima.
+- **El niño de la skill** (`kid` de `chars.js`) trae dos errores:
+  - **no tiene brazos** si no se los pides;
+  - el **zapato izquierdo sale deforme**.
+
+  Usa **siempre** `kidArms(cx, op)` y `kidShoes(cx, legs)` de `comun.js`. Su ropa es una túnica que parece vestido; ponle shorts encima (`kidShorts` en Leon) o un gi.
+- **Edificios coherentes** (`villageHouse` de Leon):
+  - la puerta y la ventana nunca se enciman;
+  - un balcón lleva una ventana o puerta detrás;
+  - las casas tienen cimiento y no flotan;
+  - nada se sale del cuadro.
+- **Globo de diálogo:** en `bubble(T, at, x, y, txt, tx, ty)`, la colita `tx`, `ty` se mide **desde el centro del globo**, no desde la pantalla. Usa algo como `(-60, 110)`. Con coordenadas de pantalla sale una línea que cruza todo el video; eso nos pasó en Leon.
+- **Nombres repetidos:** todos los archivos comparten el mismo espacio de nombres. Ponle prefijo a tus constantes (`LJK`, `SCY`, `CJTK`…); `TANK`, `STRAP` y `H` ya existían y rompían la página.
+
+## 5. Movimiento (`comun.js` + `motion.js`)
+
+| Herramienta | Para qué |
+|---|---|
+| `kf(T, [[t, valor], …])` | Interpola poses clave con suavizado: números o arreglos (ángulos, posiciones, puntos del brazo del niño) |
+| `walk(T, encendido, vel, amp)` | Ciclo de caminar: `{legs, bob}`. Mueve `cx` con `kf` y suma `bob` a `feetY` |
+| `handPt(lado, u, f, cx, feetY, h)` | Dónde queda el puño en pantalla (para la cuerda, la bola de hielo o la magia) |
+| `reach(lado, [x, y], cx, feetY, h, bend)` | Lleva la mano a un punto de la pantalla: mano en el hombro, apretón de manos |
+| `rotAt(x, y, grados, svg)` | Girar o caer alrededor de los pies |
+| `fireAnim`, `embersUp`, `petals`, `snow` | Fuego vivo, chispas que suben, pétalos y nieve |
+| `shake(T, at, amp)` + `cam(…, dx, dy)` | Temblor en cada golpe; `flash(T, at)` para destellos |
+
+Patrón de una acción, por ejemplo un lanzamiento:
+1. impulso, unos 0.4 s antes de la palabra;
+2. el golpe o lanzamiento **en** la palabra;
+3. el objeto vuela en unos 0.3 s;
+4. efecto (temblor, destello, sello) al impactar.
+
+Los ejemplos completos están en `borninlore/scorpion/anim/motion.js`:
+- el niño lanza el kunai y parte la manzana;
+- Sub-Zero forma hielo, dispara, y Hanzo se congela y cae;
+- Scorpion lanza, jala y golpea;
+- Quan Chi hace magia y el fantasma de Hanzo sube del suelo;
+- la transformación con llamas;
+- la persecución;
+- el apretón de manos.
+
+**Límite honesto:** es estilo de recortes. Los personajes caminan de frente a la cámara, no de perfil.
+
+## 6. Sonido y subtítulos
+
+- **`mix.py`** saca los tiempos de `shots.js` con las mismas frases `A('…')`:
+  - whoosh en cada corte;
+  - pop en cada `chip`, `card`, `popIn`, `bubble`, `badge` y `nameBanner`;
+  - golpe en cada `stamp`.
+
+  Los sonidos propios del video (fuego, hielo, rugido, espada…) se agregan en la sección marcada. Para un sonido nuevo, como un disparo, se genera con `POST /v1/sound-generation` de ElevenLabs con un texto corto, por ejemplo «single pistol gunshot, close, dry»; cuesta pocos créditos.
+- **Subtítulos** a la altura del pecho (y = 1200). En `make_ass.py`, `Y=[(inicio, fin, altura)]` los baja o sube donde tapan la **cara del bebé, de un niño o una tarjeta**. Revisa siempre la toma del bebé, la del niño y las de tarjetas; casi siempre van en 1640 a 1790.
+
+## 7. Revisión (lo que el usuario más reclama)
+
+Cada toma se revisa **en grande**: cuadros de 432 px o más de ancho, de 3 en 3, **nunca solo la hoja de miniaturas**. En cada una:
+
+- [ ] Cada personaje **de pies a cabeza**: pies con zapato, **brazos y manos**, cara, ropa.
+- [ ] **Qué mano usa** y de qué lado van las cosas, desde el personaje.
+- [ ] Nada se encima de forma rara: dos cuerpos, una mano dentro de otro cuerpo, una puerta con una ventana.
+- [ ] Nada se sale del cuadro. Ojo con el zoom de cámara (`push`), que corta arriba y abajo.
+- [ ] Textos, chips, sellos y subtítulos **no tapan caras** ni se cortan en los bordes.
+- [ ] Cada objeto **se entiende a la primera**: pistola de perfil, escorpión con tenazas y cola.
+- [ ] Lo que dice la voz **se ve en ese momento** y el personaje **hace la acción**.
+- [ ] Nada que venga de otra skill se da por bueno sin revisarlo.
+
+Al entregar, di con honestidad qué quedó flojo.
+
+## 8. Videos hechos con este proceso
+
+| Video | Carpeta | Datos |
+|---|---|---|
+| Leon S. Kennedy (Resident Evil) | `borninlore/leon/` | 2:13 · 23 tomas · versión anterior al movimiento completo |
+| Scorpion (Mortal Kombat) | `borninlore/scorpion/` | 1:58 · 17 tomas con movimiento en todas · **el modelo a seguir** |
