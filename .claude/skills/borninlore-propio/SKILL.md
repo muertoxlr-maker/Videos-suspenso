@@ -11,6 +11,10 @@ Escríbele al usuario siempre en **español sencillo**. Trabaja desde el celular
 
 ---
 
+> **Prueba descartada (dic. 2026):** se probó hacer las imágenes con IA (Google Flow) y animarlas como títere cortado en piezas
+> (`borninlore/scorpion_ia/`). Al usuario **no le gustó**: se queda el estilo de esta skill (todo dibujado y animado con código).
+> No vuelvas a proponer imágenes de IA salvo que el usuario lo pida.
+
 ## 1. Lo que el usuario pidió (no negociable)
 
 - **Duración:** unos **2 minutos**, de 300 a 360 palabras. Formato vertical 1080×1920 a 30 fps, con audio a **−14 LUFS**.
