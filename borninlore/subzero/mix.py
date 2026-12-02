@@ -48,8 +48,24 @@ cuts=[ev(x.replace('S0','A')) for x in re.findall(r"^shot\((S0\('[^']+'(?:, \d+)
 for c in cuts: put('whoosh',c-0.22,-22,rate=1.2)
 for t in sorted(set(ev(e) for e in re.findall(r"(?:chip2?|card|popIn|bubble|badge|nameBanner|gameTitle2)\(T, "+EXPR,SH))): put('pop',t,-19)
 for t in sorted(set(ev(e) for e in re.findall(r"stamp\(T, "+EXPR,SH))): put('stamp',t,-15)
-for w in ['máscara.','kunai.','fuego.']: put('marker',A(w)+.05,-18,dur=.4)
+for w in ['máscara.','hielo.','guerra.']: put('marker',A(w)+.05,-18,dur=.4)
 # ---- sonidos propios del video (edita aquí): put('nombre', A('frase') + ajuste, dB, dur=..., rate=...) ----
+put('sparkle',A('Sub-Zero')+.1,-17)            # forma hielo en la mano (gancho)
+put('punch_wood',A('caes')-.05,-20,rate=.8)    # el niño se cae en la nieve
+put('sparkle',A('hielo',2)-.3,-15)             # primer hielo de niño
+put('sparkle',A('Sub-Zero',2)-.2,-18)          # Bi-Han levanta el hielo
+put('fire',A('fuego')-.3,-20,dur=1.6)          # fuego de Scorpion
+put('armor',A('máscara',2)-.2,-18)             # toma la máscara
+put('sparkle',A('Ahora tú')-.2,-16)            # ahora eres Sub-Zero
+put('steps',A('máquinas')-.6,-22,dur=1.8)      # los cyborgs marchan
+put('armor',A('atrapan')-.1,-16)               # lo atrapan
+put('steam',A('convierten')-.1,-20,dur=1.4)    # la conversión en máquina
+put('sparkle',A('humano')-.2,-17)              # vuelve a ser humano
+put('riser',A('Entonces')-.2,-22,dur=1.6)      # aparece la sombra
+put('whoosh',A('Pelean')+.1,-18)               # se lanzan los poderes
+put('shatter',A('ganas')+.05,-14)              # Noob queda congelado
+put('whoosh',A('traiciona')-.2,-18)            # Frost dispara
+put('shatter',A('vences')-.1,-15)              # Frost queda congelada
 
 # VO
 vo,sr=sf.read('audio/vo_tight48.wav');vo=vo.astype(np.float64)

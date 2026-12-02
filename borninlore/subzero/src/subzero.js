@@ -17,7 +17,7 @@ function subZeroHead(op = {}) {
     s += circ(ex, 112, 13, ICE, 0, OUT, 'opacity=".45"') + o(`M ${ex - 11} 113 C ${ex - 5} 107 ${ex + 5} 107 ${ex + 11} 110 C ${ex + 5} 116 ${ex - 5} 117 ${ex - 11} 113 Z`, '#e8f8ff', 1.4);
     s += ln(`M ${ex - 12} 105 L ${ex + 10} ${107 + sg * -1}`, '#1a1210', 3.4);
   }
-  s += ln('M 616 92 L 626 132', '#c86a5a', 3.2); // cicatriz
+  if (op.scar !== false) s += ln('M 616 92 L 626 132', '#c86a5a', 3.2); // cicatriz (solo Kuai Liang; Bi-Han no la tiene)
   // máscara de metal: placa angulosa con relieves y rejilla
   const MASK = 'M 604 124 C 622 120 658 120 676 124 L 676 150 C 672 168 660 182 648 188 L 632 188 C 620 182 608 168 604 150 Z';
   s += o(MASK, ACERO, SW) + clip(uid('szm'), MASK, f('M 648 118 L 690 118 L 690 192 L 648 192 Z', ACEROS, 'opacity=".55"') + ln('M 640 124 L 640 188', ACEROS, 3) + ln('M 614 140 L 666 140 M 618 156 L 662 156 M 626 172 L 654 172', '#4a5460', 2.4) + ln('M 610 128 L 632 132', ACEROH, 2.4));
@@ -89,9 +89,13 @@ const frost = (op = {}) => toBlue(scorpionFig0(Object.assign({ headFn: frostHead
 function kuaiHead(op = {}) { return genHeadSc({ hair: 'short', hairC: '#16141a', hairS: '#0c0a0e', brow: op.brow || 'det', mouth: op.mouth }) + ln('M 652 96 L 668 132', '#c86a5a', 3.4); }
 const kuaiHuman = (op = {}) => toBlue(hanzoFig(Object.assign({ headFn: kuaiHead }, op)).replace(/#f0b818/gi, '#3a8ad8'));
 // niños del Lin Kuei (kid de la skill, SIEMPRE con brazos y zapatos completos)
-const kidLK = (cx, op = {}) => kid(kidArms(cx, Object.assign({ cx, tun: '#2a4e84', tunS: '#1e3a64', boot: '#2a2a30' }, op))).replace(/#(e2a77e|c48660|f2c29c)/gi, (m) => ({ '#e2a77e': '#eec8a4', '#c48660': '#cfa282', '#f2c29c': '#f8dcc0' })[m.toLowerCase()]).replace(/#2b1a12/gi, '#16141a').replace(/#4a3022/gi, '#2a2830') + kidPants(cx) + kidShoes(cx, op.legs, '#2a2a30');
+const kidLK = (cx, op = {}) => kid(kidArms(cx, Object.assign({ cx, tun: '#2a4e84', tunS: '#1e3a64', boot: op.bare ? '#eec8a4' : '#2a2a30' }, op))).replace(/#(e2a77e|c48660|f2c29c)/gi, (m) => ({ '#e2a77e': '#eec8a4', '#c48660': '#cfa282', '#f2c29c': '#f8dcc0' })[m.toLowerCase()]).replace(/#2b1a12/gi, '#16141a').replace(/#4a3022/gi, '#2a2830') + kidPants(cx, op.legs) + kidShoes(cx, op.legs, op.bare ? '#eec8a4' : '#2a2a30');
 // pantalón de ninja encima de la túnica, para que no parezca vestido
-const kidPants = (cx) => o(`M ${cx - 64} 1330 L ${cx + 64} 1330 L ${cx + 60} 1612 L ${cx + 8} 1612 L ${cx} 1424 L ${cx - 8} 1612 L ${cx - 60} 1612 Z`, '#1e2a40', 4) + o(`M ${cx - 66} 1324 L ${cx + 66} 1324 L ${cx + 66} 1344 L ${cx - 66} 1344 Z`, '#e8e0d0', 3);
+const kidPants = (cx, legs = [0, 0]) => { // cada pierna del pantalón gira con su pierna (si no, al caminar se asoma la pierna)
+  let r = '';
+  for (const [sx, deg] of [[-32, legs[0] || 0], [32, legs[1] || 0]]) r += g(`rotate(${deg.toFixed(2)} ${cx + sx} 1420)`, o(`M ${cx + sx - 34} 1380 L ${cx + sx + 34} 1380 L ${cx + sx + 28} 1612 L ${cx + sx - 28} 1612 Z`, '#1e2a40', 4));
+  return r + f(`M ${cx - 64} 1330 L ${cx + 64} 1330 L ${cx + 62} 1436 L ${cx - 62} 1436 Z`, '#1e2a40') + ln(`M ${cx - 64} 1330 L ${cx - 62} 1430 M ${cx + 64} 1330 L ${cx + 62} 1430`, OUT, 4) + o(`M ${cx - 66} 1324 L ${cx + 66} 1324 L ${cx + 66} 1344 L ${cx - 66} 1344 Z`, '#e8e0d0', 3);
+};
 
 // ---------- fondos ----------
 function bgIce() {
