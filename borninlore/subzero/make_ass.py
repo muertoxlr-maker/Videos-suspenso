@@ -27,7 +27,7 @@ def split(c):
 for c in chunks: split(c)
 chunks=out
 # chest height per time window (default 1200)
-Y=[(4.0,9.3,1580),(27.1,33.0,1480),(60.1,67.2,1520),(74.8,78.9,1560)]  # (inicio, fin, altura): baja o sube los subtítulos en tomas donde tapan caras o tarjetas
+Y=[(4.0,9.3,1580),(27.1,33.0,1480),(56.9,60.1,1580),(60.1,67.2,1520),(74.8,78.9,1560),(101.2,112.6,1580),(112.6,122,1640)]  # (inicio, fin, altura): baja o sube los subtítulos en tomas donde tapan caras o tarjetas
 def ypos(t):
     for a,b,y in Y:
         if a<=t<b: return y
