@@ -1,0 +1,119 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:NSB;src:url(../../borninlore/proyecto_kratos/fonts/NunitoSubBlack.ttf)}
+html,body{margin:0;background:#000}svg{display:block}
+</style></head><body>
+<!-- Prueba de estilo «novela gráfica dibujada a mano», hecha SOLO con código (sin IA de imagen):
+     contorno de tinta grueso y tembloroso (filtro de desplazamiento), textura de pintura suave, piel salmón,
+     luz de lámpara con rayos, sombra grande en la pared y una paleta por escena (azul cobalto + ámbar).
+     Personaje original: un joven diseñador mira la pizza a la que le falta la rebanada que tiene en la mano. -->
+<svg id="s" xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script>
+const K = '#17121a', SW = 8;
+const P = (d, fill, sw = SW, extra = '') => `<path d="${d}" fill="${fill}" stroke="${sw ? K : 'none'}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`;
+const F = (d, fill, extra = '') => `<path d="${d}" fill="${fill}" ${extra}/>`;
+const L = (d, col = K, sw = SW, extra = '') => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+const E = (cx, cy, rx, ry, fill, sw = SW, extra = '') => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${sw ? K : 'none'}" stroke-width="${sw}" ${extra}/>`;
+const limb = (x1, y1, x2, y2, w, col) => L(`M ${x1} ${y1} L ${x2} ${y2}`, K, w + SW * 2) + L(`M ${x1} ${y1} L ${x2} ${y2}`, col, w);
+let id = 0; const clip = (d, inner) => { const k = 'c' + (++id); return `<clipPath id="${k}"><path d="${d}"/></clipPath><g clip-path="url(#${k})">${inner}</g>`; };
+const PIEL = '#f2876f', PIELS = '#cf5f55', PIELH = '#ffc49a', MEJ = '#e5484a';
+
+let defs = `<defs>
+<filter id="tinta" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="pintura" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.011 0.02" numOctaves="3" seed="4"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope="0" intercept="0.13"/></feComponentTransfer></filter>
+<filter id="suave"><feGaussianBlur stdDeviation="14"/></filter>
+<filter id="muysuave"><feGaussianBlur stdDeviation="40"/></filter>
+<linearGradient id="pared" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16214c"/><stop offset=".6" stop-color="#24397a"/><stop offset="1" stop-color="#2e4a8e"/></linearGradient>
+<linearGradient id="noche" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e1636"/><stop offset="1" stop-color="#3a3f86"/></linearGradient>
+<linearGradient id="rayo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb35a" stop-opacity="0"/></linearGradient>
+<radialGradient id="foco" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff0c0" stop-opacity=".9"/><stop offset="1" stop-color="#ffb04a" stop-opacity="0"/></radialGradient>
+<radialGradient id="vin" cx=".55" cy=".55" r=".8"><stop offset=".55" stop-color="#05081a" stop-opacity="0"/><stop offset="1" stop-color="#05081a" stop-opacity=".6"/></radialGradient>
+<linearGradient id="mesa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a4a2c"/><stop offset="1" stop-color="#5a2c1e"/></linearGradient>
+</defs>`;
+let s = '';
+
+// ---------- pared, ventana de noche y pizarrón de corcho ----------
+s += `<rect width="1080" height="1920" fill="url(#pared)"/>`;
+s += P('M 40 170 L 330 160 L 336 780 L 46 790 Z', '#d9c9a8');
+s += F('M 66 196 L 308 188 L 312 756 L 70 764 Z', 'url(#noche)');
+s += `<circle cx="230" cy="300" r="62" fill="#f6eccb"/><circle cx="230" cy="300" r="110" fill="#f6eccb" opacity=".12"/>`;
+for (const [x, y, w] of [[66, 560, 60], [120, 500, 70], [186, 600, 56], [236, 470, 76]]) { s += F(`M ${x} 760 L ${x} ${y} L ${x + w} ${y} L ${x + w} 760 Z`, '#0f1838'); for (let yy = y + 26; yy < 740; yy += 44) for (let xx = x + 10; xx < x + w - 12; xx += 22) if ((xx * 7 + yy) % 5 > 1) s += `<rect x="${xx}" y="${yy}" width="10" height="18" fill="${(xx + yy) % 3 ? '#ffb66a' : '#ff7f8a'}"/>`; }
+s += L('M 190 190 L 192 760 M 68 470 L 310 466', '#d9c9a8', 14) + L('M 66 196 L 308 188 L 312 756 L 70 764 Z', K, 6);
+s += P('M 760 210 L 1040 220 L 1036 520 L 756 512 Z', '#b98a52') + F('M 776 228 L 1024 236 L 1020 504 L 772 498 Z', '#c99a60');
+for (const [x, y, r] of [[800, 250, -6], [900, 270, 5], [820, 380, 4], [935, 395, -4]]) s += `<g transform="translate(${x} ${y}) rotate(${r})">` + P('M 0 0 L 84 0 L 84 100 L 0 100 Z', '#f3ead4', 5) + L('M 12 24 L 70 24 M 12 44 L 62 44 M 12 64 L 70 64 M 12 82 L 48 82', '#8a7f6e', 4) + E(42, 2, 7, 7, '#d8452f', 3) + `</g>`;
+
+// ---------- sombra grande del personaje en la pared (la lámpara está a la derecha) ----------
+s += `<g opacity=".55" filter="url(#suave)">` + F('M 40 1420 C 30 1240 70 1130 150 1090 C 120 1040 100 960 110 880 C 120 740 210 660 320 670 C 430 680 480 770 470 880 C 465 960 430 1030 380 1070 C 450 1110 490 1230 480 1420 Z', '#0b1233') + `</g>`;
+
+// ---------- lámpara de escritorio ----------
+s += L('M 1010 1430 L 960 1080 L 880 860', K, 26) + L('M 1010 1430 L 960 1080 L 880 860', '#3d4a6e', 12) + E(960, 1080, 16, 16, '#3d4a6e', 6);
+s += P('M 790 820 L 940 760 L 990 870 C 940 930 860 950 820 930 Z', '#2f8f7f') + F('M 900 780 L 940 760 L 990 870 C 975 888 955 900 935 908 Z', '#24705f');
+s += E(905, 905, 60, 22, '#fff2c4', 6);
+// rayos de luz cálida hacia la mesa
+s += `<g style="mix-blend-mode:screen">` + F('M 850 905 L 965 905 L 1080 1640 L 420 1640 Z', 'url(#rayo)') + F('M 880 905 L 930 905 L 980 1640 L 760 1640 Z', 'url(#rayo)', 'opacity=".7"') + `<circle cx="905" cy="910" r="260" fill="url(#foco)" opacity=".55"/>` + `</g>`;
+
+// ---------- el diseñador (personaje original) ----------
+let h = '';
+// torso con camisa blanca (sombra fría del lado lejos de la lámpara)
+const TOR = 'M 230 1430 C 222 1270 262 1160 350 1126 L 610 1120 C 690 1150 735 1260 740 1430 Z';
+h += P(TOR, '#f1e9d6') + clip(TOR, F('M 200 1100 L 420 1100 C 380 1200 370 1320 390 1440 L 200 1440 Z', '#a9b4d6', 'opacity=".75"') + F('M 640 1120 C 700 1170 740 1260 745 1440 L 700 1440 C 700 1300 680 1200 630 1130 Z', '#fff7e2', 'opacity=".9"'));
+h += P('M 400 1126 L 470 1124 L 448 1182 Z', '#f8f2e2', 6) + P('M 540 1122 L 600 1120 L 562 1184 Z', '#f8f2e2', 6); // cuello de la camisa
+h += P('M 470 1128 L 530 1126 L 540 1290 L 503 1330 L 466 1290 Z', '#c83a3a', 6) + F('M 503 1128 L 530 1126 L 540 1290 L 503 1330 Z', '#9e2a30', 'opacity=".7"');
+// cuello y cabeza grande
+h += P('M 440 1050 L 560 1050 L 566 1132 L 436 1134 Z', PIEL) + F('M 440 1060 L 500 1060 L 496 1132 L 436 1134 Z', PIELS, 'opacity=".7"');
+const HEAD = 'M 316 896 C 304 752 384 680 476 680 C 580 680 636 762 628 878 C 622 990 572 1074 478 1084 C 384 1092 324 1024 316 896 Z';
+h += P(HEAD, PIEL) + clip(HEAD, F('M 290 660 L 440 660 C 380 760 370 940 420 1100 L 290 1100 Z', PIELS, 'opacity=".75"') + F('M 600 760 C 640 840 640 960 590 1060 L 680 1060 L 680 760 Z', PIELH, 'opacity=".85"'));
+h += L('M 610 770 C 640 830 640 950 600 1040', '#ffe0a8', 9, 'opacity=".9"') + L('M 690 1160 C 720 1220 736 1320 740 1420', '#ffe0a8', 8, 'opacity=".8"');
+h += E(408, 968, 44, 26, MEJ, 0, 'opacity=".55"') + E(596, 984, 26, 18, MEJ, 0, 'opacity=".5"');
+h += P('M 312 870 C 284 864 276 920 300 948 C 312 962 330 958 334 944 Z', PIEL, 7) + L('M 304 892 C 296 906 300 926 312 934', PIELS, 4); // oreja
+h += P('M 608 862 C 676 868 722 924 700 966 C 682 1000 632 994 610 972 Z', PIEL) + F('M 680 900 C 700 920 706 950 694 968 C 684 960 676 940 668 920 Z', PIELH, 'opacity=".9"'); // nariz grande
+// pelo negro con brillo azul
+h += P('M 306 900 C 280 760 360 650 474 652 C 588 654 650 728 634 832 C 600 780 552 762 492 766 C 482 812 440 838 386 850 C 352 858 326 878 316 930 Z', '#1b1424') + L('M 380 700 C 430 676 510 672 568 700', '#4f6fc0', 6, 'opacity=".8"') + L('M 590 742 C 612 760 624 786 628 812', '#ffd59a', 5, 'opacity=".8"');
+// lentes grandes con reflejo de la lámpara; ojos muy abiertos mirando la pizza (abajo a la derecha)
+h += E(456, 866, 34, 30, '#fffaf0', 4) + E(574, 864, 28, 26, '#fffaf0', 4);
+h += E(470, 880, 11, 12, K, 0) + E(586, 878, 10, 11, K, 0) + E(474, 875, 3.5, 3.5, '#fff', 0) + E(589, 873, 3, 3, '#fff', 0);
+h += E(456, 866, 62, 58, '#ffe6a8', SW, 'fill-opacity=".18"') + E(574, 864, 52, 50, '#ffe6a8', SW, 'fill-opacity=".18"') + L('M 518 862 C 524 852 532 852 522 862', K, 6) + L('M 394 862 L 330 884', K, 7);
+h += L('M 600 830 C 612 838 618 850 618 862', '#fff8e0', 6) + L('M 488 826 C 500 834 506 846 508 858', '#fff8e0', 6);
+h += L('M 402 786 C 428 768 474 766 498 778', K, 9) + L('M 538 780 C 560 768 594 770 612 784', K, 8); // cejas levantadas
+h += P('M 520 1004 C 520 988 548 984 552 1002 C 556 1024 540 1040 530 1036 C 520 1032 518 1018 520 1004 Z', '#5a1a24', 6) + F('M 526 1022 C 532 1014 546 1016 548 1026 C 542 1034 530 1034 526 1022 Z', '#d8505a');
+s += `<g filter="url(#tinta)">${h}</g>`;
+
+// ---------- mesa, libreta y brazo apoyado ----------
+let m = '';
+m += F('M 0 1410 L 1080 1410 L 1080 1920 L 0 1920 Z', 'url(#mesa)') + L('M 0 1410 L 1080 1410', K, 9);
+m += F('M 380 1410 L 1080 1410 L 1080 1780 L 560 1780 Z', '#ffbf6a', 'opacity=".28"'); // luz de lámpara sobre la mesa
+m += L('M 0 1560 L 330 1540 M 0 1700 L 260 1690 M 40 1840 L 380 1820', '#4a2416', 5, 'opacity=".7"');
+m += `<g transform="translate(70 1500) rotate(-7)">` + P('M 0 0 L 280 0 L 290 210 L 6 216 Z', '#efe6cc') + L('M 30 46 L 250 44 M 30 86 L 220 84 M 30 126 L 254 124 M 30 166 L 180 164', '#8f8676', 5) + `</g>`;
+m += `<g transform="translate(360 1690) rotate(-20)">` + P('M 0 0 L 200 0 L 220 12 L 200 24 L 0 24 Z', '#f2c230', 6) + P('M 200 0 L 220 12 L 200 24 Z', '#f0d9b0', 4) + `</g>`;
+m += limb(266, 1190, 214, 1440, 60, PIEL) + P('M 236 1150 C 290 1140 310 1200 300 1270 L 236 1286 C 222 1240 222 1190 236 1150 Z', '#c9d0e6') + limb(214, 1440, 380, 1580, 56, PIEL) + E(398, 1598, 42, 32, PIEL) + L('M 380 1586 C 392 1578 410 1580 420 1590', PIELS, 5); // antebrazo izquierdo apoyado en la libreta
+// ---------- caja de pizza abierta; a la pizza le falta una rebanada ----------
+m += P('M 610 1470 L 640 1220 L 1010 1230 L 1040 1478 Z', '#e8c38a') + F('M 640 1220 L 1010 1230 L 1022 1330 L 632 1320 Z', '#d1a46a', 'opacity=".6"');
+m += P('M 540 1760 L 1080 1760 L 1080 1480 L 600 1468 Z', '#e8c38a') + F('M 600 1468 L 1080 1480 L 1080 1510 L 596 1500 Z', '#c9965c');
+const cx = 830, cy = 1620, rx = 210, ry = 92, pt = (d, k = 1) => [cx + rx * k * Math.cos(d * Math.PI / 180), cy + ry * k * Math.sin(d * Math.PI / 180)];
+const [a1, a2] = [pt(202.5), pt(157.5)];
+m += `<path d="M ${cx} ${cy} L ${a1[0].toFixed(1)} ${a1[1].toFixed(1)} A ${rx} ${ry} 0 1 1 ${a2[0].toFixed(1)} ${a2[1].toFixed(1)} Z" fill="#d98a3a" stroke="${K}" stroke-width="7" stroke-linejoin="round"/>`;
+const [b1, b2] = [pt(202.5, .84), pt(157.5, .84)];
+m += `<path d="M ${cx - 4} ${cy} L ${b1[0].toFixed(1)} ${b1[1].toFixed(1)} A ${rx * .84} ${ry * .84} 0 1 1 ${b2[0].toFixed(1)} ${b2[1].toFixed(1)} Z" fill="#f4c64e"/>`;
+for (let k = 1; k < 7; k++) { const [x, y] = pt(202.5 + 45 * k, .86); m += L(`M ${cx} ${cy} L ${x.toFixed(0)} ${y.toFixed(0)}`, '#b9792e', 4, 'opacity=".8"'); }
+for (const d of [235, 270, 315, 350, 30, 70, 110, 135]) { const [x, y] = pt(d, .55); m += E(x.toFixed(0), y.toFixed(0), 22, 10, '#c8342c', 4); }
+for (const d of [270, 350, 70]) { const [x, y] = pt(d, .3); m += E(x.toFixed(0), y.toFixed(0), 20, 9, '#c8342c', 4); }
+m += F(`M ${cx} ${cy} L ${a1[0]} ${a1[1]} L ${a1[0]} ${a1[1] + 14} L ${cx} ${cy + 14} Z`, '#b06a2a') + F(`M ${cx} ${cy} L ${a2[0]} ${a2[1]} L ${a2[0]} ${a2[1] + 14} L ${cx} ${cy + 14} Z`, '#b06a2a');
+m += F('M 760 1560 C 800 1540 880 1540 940 1570', 'none') + L('M 700 1600 C 760 1560 860 1560 960 1600', '#fff1b0', 6, 'opacity=".6"'); // brillo del queso
+s += `<g filter="url(#tinta)">${m}</g>`;
+
+// ---------- brazo derecho: sostiene la rebanada en el aire, con un hilo de queso que cae a la caja ----------
+let b = '';
+b += limb(690, 1170, 880, 1396, 64, PIEL); // brazo
+b += P('M 650 1132 C 720 1132 768 1188 790 1262 L 734 1300 C 712 1248 684 1214 640 1192 Z', '#f1e9d6'); // manga corta
+b += limb(880, 1396, 716, 1226, 54, PIEL) + L('M 898 1380 L 744 1222', PIELH, 10, 'opacity=".85"'); // antebrazo con luz de la lámpara
+b += P('M 684 1196 L 722 1036 L 776 1178 Z', '#f4c64e', 7) + P('M 676 1196 C 700 1212 760 1204 784 1180 L 790 1196 C 762 1222 700 1228 670 1212 Z', '#d98a3a', 6) + E(730, 1120, 14, 9, '#c8342c', 4) + E(740, 1166, 12, 8, '#c8342c', 4); // rebanada, la punta hacia arriba
+b += E(712, 1226, 44, 36, PIEL) + L('M 682 1206 C 694 1198 712 1198 724 1206 M 678 1224 C 692 1216 714 1216 728 1224', PIELS, 5); // mano
+s += `<g filter="url(#tinta)">${b}</g>`;
+
+// ---------- neblina, textura de pintura y viñeta ----------
+s += `<rect width="1080" height="1920" fill="#7a9ad8" opacity=".05"/>`;
+s += `<rect width="1080" height="1920" filter="url(#pintura)" style="mix-blend-mode:multiply"/>`;
+s += `<rect width="1080" height="1920" fill="url(#vin)"/>`;
+// subtítulo como en ese estilo: amarillo mostaza con contorno oscuro, pocas palabras
+s += `<text x="540" y="1835" text-anchor="middle" font-family="NSB" font-size="78" fill="#f2c230" stroke="#120d14" stroke-width="14" paint-order="stroke" stroke-linejoin="round">SE QUEDÓ MIRANDO</text>`;
+document.getElementById('s').innerHTML = defs + s;
+</script></body></html>
