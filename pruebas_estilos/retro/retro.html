@@ -1,0 +1,121 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Lilita;src:url(../../borninlore/proyecto_kratos/fonts/LilitaOne.ttf)}
+@font-face{font-family:NSB;src:url(../../borninlore/proyecto_kratos/fonts/NunitoSubBlack.ttf)}
+html,body{margin:0;background:#000}svg{display:block}
+</style></head><body>
+<!-- Prueba de estilo «caricatura retro» (años 50-60): dibujo plano, contorno negro grueso, colores de época.
+     Escena original: un diseñador de videojuegos mira una pizza a la que le falta una rebanada (Japón, 1980). -->
+<svg id="s" xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script>
+const K = '#1d1a17', SW = 7;
+const C = { azul: '#2d4f8f', azulS: '#233f74', crema: '#f3e6c8', mostaza: '#e2a832', mostazaS: '#c08a22', rojo: '#cf4a2f', rojoS: '#a8391f',
+  verde: '#3e8c84', verdeS: '#2f6f6a', madera: '#a65a2a', maderaS: '#83441e', piel: '#f0c39a', pielS: '#d9a47a', camisa: '#f6efe0', camisaS: '#ddd2bb', pantalon: '#3a3f58' };
+const P = (d, fill, sw = SW, extra = '') => `<path d="${d}" fill="${fill}" stroke="${K}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`;
+const F = (d, fill, extra = '') => `<path d="${d}" fill="${fill}" ${extra}/>`;
+const L = (d, col = K, sw = SW, extra = '') => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+const R = (x, y, w, h, fill, sw = SW, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${K}" stroke-width="${sw}"/>`;
+const E = (cx, cy, rx, ry, fill, sw = SW, extra = '') => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${sw ? K : 'none'}" stroke-width="${sw}" ${extra}/>`;
+const T = (x, y, size, txt, fill, font = 'Lilita', extra = '') => `<text x="${x}" y="${y}" font-family="${font}" font-size="${size}" fill="${fill}" text-anchor="middle" ${extra}>${txt}</text>`;
+let s = '';
+
+// ---------- pared y piso ----------
+s += `<defs><linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2c96c"/><stop offset="1" stop-color="#e98a4a"/></linearGradient>
+<radialGradient id="vin" cx=".5" cy=".45" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>
+<pattern id="papel" width="1080" height="1920" patternUnits="userSpaceOnUse"><rect width="1080" height="1920" fill="#f3e6c8"/></pattern></defs>`;
+s += `<rect width="1080" height="1920" fill="${C.azul}"/>`;
+for (let x = 40; x < 1080; x += 120) s += `<rect x="${x}" y="0" width="44" height="1300" fill="${C.azulS}" opacity=".35"/>`; // papel tapiz a rayas
+s += F('M 0 1240 L 1080 1240 L 1080 1300 L 0 1300 Z', C.crema) + L('M 0 1240 L 1080 1240 M 0 1300 L 1080 1300', K, 6); // zoclo
+s += F('M 0 1300 L 1080 1300 L 1080 1920 L 0 1920 Z', C.mostaza);
+for (let i = 0; i < 6; i++) s += L(`M 0 ${1360 + i * 100 + i * i * 6} L 1080 ${1360 + i * 100 + i * i * 6}`, C.mostazaS, 5);
+
+// ---------- ventana con la ciudad ----------
+s += R(110, 230, 470, 560, C.crema, SW, 6);
+s += `<rect x="140" y="260" width="410" height="500" fill="url(#cielo)"/>`;
+s += `<circle cx="450" cy="400" r="58" fill="#fbe7a8"/>`;
+const edif = [[140, 560, 70], [205, 500, 60], [262, 600, 80], [338, 470, 58], [392, 540, 72], [460, 590, 90]];
+for (const [x, y, w] of edif) { s += F(`M ${x} 760 L ${x} ${y} L ${x + w} ${y} L ${x + w} 760 Z`, C.verdeS); for (let yy = y + 24; yy < 740; yy += 46) for (let xx = x + 12; xx < x + w - 14; xx += 24) s += `<rect x="${xx}" y="${yy}" width="12" height="20" fill="#f6d98a"/>`; }
+s += F('M 338 470 L 367 420 L 396 470 Z', C.verdeS); // techo puntiagudo
+s += L('M 345 260 L 345 760 M 140 510 L 550 510', C.crema, 16) + L('M 140 260 L 550 260 L 550 760 L 140 760 Z', K, 6);
+s += R(90, 786, 510, 34, C.crema, SW, 4); // repisa de la ventana
+
+// ---------- reloj: hora de la comida ----------
+s += E(820, 360, 92, 92, C.crema) + E(820, 360, 74, 74, '#fff8e6', 4);
+for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; s += L(`M ${820 + Math.sin(a) * 60} ${360 - Math.cos(a) * 60} L ${820 + Math.sin(a) * 68} ${360 - Math.cos(a) * 68}`, K, 5); }
+s += L('M 820 360 L 820 300', K, 8) + L('M 820 360 L 826 312', K, 5) + E(820, 360, 8, 8, K, 0);
+
+// ---------- maquinita de videojuegos (inventada) ----------
+s += P('M 790 1300 L 790 760 L 830 640 L 1040 640 L 1040 1300 Z', C.rojo);
+s += F('M 990 650 L 1036 650 L 1036 1296 L 990 1296 Z', C.rojoS);
+s += P('M 830 640 L 1040 640 L 1040 720 L 815 720 Z', C.mostaza) + T(925, 698, 50, 'ARCADE', K);
+s += P('M 812 750 L 1012 750 L 1012 930 L 812 930 Z', '#141a2a');
+for (const [x, y] of [[840, 780], [970, 800], [900, 900], [860, 870], [990, 900], [930, 770]]) s += `<rect x="${x}" y="${y}" width="6" height="6" fill="#fff"/>`;
+s += P('M 900 900 L 920 860 L 940 900 Z', '#7fd3c8', 4) + L('M 920 850 L 920 800', '#f6d98a', 5) + L('M 860 800 L 880 800 M 960 830 L 984 830', '#cf4a2f', 6);
+s += P('M 800 960 L 1030 960 L 1030 1010 L 800 1010 Z', C.crema) + L('M 870 960 L 870 930', K, 6) + E(870, 924, 14, 14, C.rojo, 5) + E(950, 985, 13, 13, C.mostaza, 5) + E(990, 985, 13, 13, C.verde, 5);
+s += L('M 860 1080 L 980 1080 M 860 1120 L 980 1120', C.rojoS, 6);
+
+// ---------- escritorio con cajonera y patas ----------
+s += P('M 520 1250 L 1000 1250 L 1000 1294 L 520 1294 Z', C.madera);
+s += P('M 840 1294 L 990 1294 L 990 1620 L 840 1620 Z', C.madera) + R(860, 1320, 110, 120, C.maderaS, 5, 4) + R(860, 1460, 110, 130, C.maderaS, 5, 4) + L('M 895 1380 L 935 1380 M 895 1525 L 935 1525', C.crema, 7);
+s += P('M 540 1294 L 566 1294 L 560 1620 L 546 1620 Z', C.maderaS);
+s += E(760, 1640, 260, 20, '#000', 0, 'opacity=".18"');
+
+// ---------- caja de pizza abierta con una pizza a la que le falta una rebanada ----------
+s += P('M 600 1180 L 612 990 L 900 990 L 910 1180 Z', '#e7c28a') + L('M 640 1020 L 870 1020', '#c9a066', 5);
+s += P('M 570 1252 L 940 1252 L 908 1176 L 602 1176 Z', '#e7c28a');
+const cx = 755, cy = 1214, rx = 140, ry = 30, pt = (deg, k = 1) => [cx + rx * k * Math.cos(deg * Math.PI / 180), cy + ry * k * Math.sin(deg * Math.PI / 180)];
+const [a1, a2] = [pt(80), pt(-15)];
+s += `<path d="M ${cx} ${cy} L ${a1[0]} ${a1[1]} A ${rx} ${ry} 0 1 1 ${a2[0]} ${a2[1]} Z" fill="#e2a24a" stroke="${K}" stroke-width="6" stroke-linejoin="round"/>`;
+const [b1, b2] = [pt(80, 0.86), pt(-15, 0.86)];
+s += `<path d="M ${cx + 6} ${cy} L ${b1[0]} ${b1[1]} A ${rx * 0.86} ${ry * 0.86} 0 1 1 ${b2[0]} ${b2[1]} Z" fill="#f5d26a"/>`;
+for (const d of [115, 150, 185, 220, 255, 290, 325]) { const [x, y] = pt(d, 0.55); s += E(x.toFixed(0), y.toFixed(0), 15, 5, C.rojo, 3); }
+s += F(`M ${cx} ${cy} L ${a1[0]} ${a1[1]} L ${a1[0]} ${a1[1] + 10} L ${cx} ${cy + 10} Z`, '#c98a3a'); // grosor del corte
+
+// ---------- silla (se ve el asiento, el respaldo y las patas) ----------
+s += P('M 150 1080 L 186 1080 L 196 1390 L 160 1390 Z', C.verde);
+s += P('M 140 1384 L 430 1384 L 430 1416 L 140 1416 Z', C.verde);
+s += L('M 170 1416 L 160 1640 M 410 1416 L 422 1640', K, 12) + L('M 170 1416 L 160 1640 M 410 1416 L 422 1640', C.verdeS, 5);
+s += E(290, 1648, 170, 14, '#000', 0, 'opacity=".18"');
+
+// ---------- Toru (personaje original, de perfil mirando a la derecha) ----------
+// piernas sentadas: muslo horizontal sobre el asiento, pantorrilla hacia abajo, zapato apuntando a la derecha
+s += P('M 220 1300 L 470 1312 L 470 1386 L 222 1384 Z', C.pantalon);
+s += P('M 422 1350 L 470 1350 L 468 1600 L 430 1600 Z', C.pantalon);
+s += P('M 424 1596 L 470 1596 C 500 1598 528 1606 530 1626 L 424 1626 Z', '#2a1e18');
+// brazo de atrás apoyado en el escritorio
+s += P('M 340 1130 C 380 1170 440 1210 520 1236 L 512 1258 C 430 1236 360 1200 320 1160 Z', C.camisaS, 6);
+s += P('M 512 1232 C 534 1228 552 1238 550 1252 L 510 1258 Z', C.piel, 5);
+// torso con camisa, corbata y un poco inclinado hacia la pizza
+s += P('M 214 1310 C 200 1220 214 1140 250 1100 L 330 1092 C 368 1130 380 1230 372 1312 Z', C.camisa);
+s += F('M 214 1310 C 204 1240 210 1170 236 1120 L 252 1310 Z', C.camisaS);
+s += P('M 300 1100 L 318 1100 L 326 1210 L 309 1232 L 292 1210 Z', C.rojo, 4);
+s += L('M 214 1300 L 372 1300', '#2a1e18', 14);
+// cuello y cabeza
+s += P('M 282 1060 L 318 1060 L 320 1104 L 280 1104 Z', C.piel);
+s += P('M 230 980 C 228 900 268 868 318 870 C 370 872 398 910 396 970 C 394 1030 366 1070 318 1074 C 266 1076 232 1040 230 980 Z', C.piel);
+s += P('M 392 950 C 430 960 446 990 432 1006 C 420 1016 400 1010 394 1000 Z', C.piel, 6); // nariz larga
+s += F('M 236 1000 C 240 1040 268 1068 300 1072 L 270 1000 Z', C.pielS, 'opacity=".6"');
+s += P('M 226 892 C 238 842 300 830 346 846 C 384 860 404 892 400 930 C 380 908 350 900 320 904 L 300 960 L 250 980 C 236 960 222 930 226 892 Z', '#1d1a17', 0); // pelo
+s += P('M 262 960 C 262 940 284 934 290 952 C 296 972 280 986 268 982 Z', C.piel, 5) + L('M 270 958 C 276 956 280 962 278 968', C.pielS, 3); // oreja
+s += E(354, 952, 34, 30, '#cfe7ee', 6, 'fill-opacity=".55"') + L('M 320 948 L 292 944', K, 6); // lentes y patita
+s += E(364, 954, 7, 8, K, 0); // ojo mirando a la pizza
+s += L('M 330 916 C 344 906 366 906 380 914', K, 6); // ceja
+s += L('M 372 1030 C 382 1036 392 1034 398 1026', K, 5); // boca pensativa
+// brazo de enfrente: sostiene la rebanada que acaba de sacar
+s += P('M 318 1112 C 352 1104 372 1130 374 1150 L 402 1226 C 404 1252 372 1262 360 1244 L 322 1162 C 312 1142 310 1122 318 1112 Z', C.camisa); // brazo (hombro → codo)
+s += P('M 362 1250 C 384 1214 412 1180 432 1152 L 452 1168 C 432 1200 406 1234 392 1258 C 384 1270 360 1264 362 1250 Z', C.camisa); // antebrazo (codo → mano)
+s += L('M 330 1150 C 344 1180 356 1210 368 1236', C.camisaS, 5);
+s += P('M 420 1150 C 424 1126 450 1118 462 1134 C 470 1150 458 1170 440 1170 Z', C.piel, 5);
+// la rebanada (triángulo con orilla)
+s += P('M 438 1140 L 520 1048 L 548 1080 Z', '#f5d26a', 5) + P('M 516 1042 C 532 1048 548 1064 554 1084 L 546 1090 C 540 1072 528 1058 512 1052 Z', '#e2a24a', 5) + E(503, 1078, 9, 6, C.rojo, 3);
+s += L('M 470 1118 C 472 1134 468 1146 464 1154', '#f5d26a', 6); // queso que se estira
+
+// ---------- foco de idea ----------
+s += `<g transform="translate(330 770)">` + E(0, 0, 70, 70, '#fff3b0', 0, 'opacity=".45"') + P('M -32 4 C -32 -40 32 -40 32 4 C 32 22 18 30 16 46 L -16 46 C -18 30 -32 22 -32 4 Z', '#ffe066', 6) + R(-18, 46, 36, 22, '#c9c2b4', 5, 4) +
+  [[-62, -30], [62, -30], [-74, 14], [74, 14], [0, -70]].map(([x, y]) => L(`M ${x * 0.72} ${y * 0.72} L ${x} ${y}`, K, 6)).join('') + `</g>`;
+
+// ---------- textos ----------
+s += `<g transform="translate(540 150) rotate(-3)">` + P('M -330 -62 L 330 -62 L 300 0 L 330 62 L -330 62 L -300 0 Z', C.mostaza) + T(0, 26, 88, 'JAPÓN · 1980', K) + `</g>`;
+s += T(540, 1795, 82, 'SE QUEDÓ <tspan fill="#ffd23f">MIRANDO</tspan>', '#fff', 'NSB', `stroke="${K}" stroke-width="16" paint-order="stroke" stroke-linejoin="round"`);
+s += `<rect width="1080" height="1920" fill="url(#vin)"/>`;
+document.getElementById('s').innerHTML = s;
+</script></body></html>
