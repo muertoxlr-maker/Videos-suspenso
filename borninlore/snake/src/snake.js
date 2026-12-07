@@ -1,159 +1,232 @@
 // ===== Solid Snake (Metal Gear) · dibujo con el sistema de la skill (figura 1280x720: cx 640, coronilla 48, pies 708) =====
 // Carga después de: rig.js (piel bronceada, traje y botas negras), cj.js, leon.js y comun.js.
-// Detalle por capas (skill borninlore-propio §6b): cara con párpados, cejas, nariz con volumen, barba en dos capas;
-// traje de infiltración con base + costuras + acolchado + arnés + cinturón de bolsas grandes + rodilleras + botas.
-// Diseño propio con los rasgos del personaje (bandana azul marino con puntas largas, traje gris azulado, radio en la oreja).
+// v2 (comparado con la foto del juego, skill borninlore-propio §6c): traje gris carbón azulado, cuello alto, pecho acolchado,
+// abdomen en cuadros, arnés con hebilla, cinturón con 4 bolsas, correas en la entrepierna y los muslos, funda en el muslo derecho,
+// rodilleras grises grandes, franjas claras en los brazos, guantes negros completos, bandana con puntas largas al viento.
+// Cara con sombra dura de un lado (cel), cejas pesadas, ojos entrecerrados y boca seria. Proporciones más realistas (headScale .92).
 
-const SUIT = '#56677a', SUITS = '#3c4a5a', SUITH = '#8296ac', SUITD = '#2c3744';
-const STRP = '#1e2024', STRPH = '#3a3e46', METAL = '#c4cad2';
-const BD = '#2a3550', BDS = '#1a2238', BDH = '#4c5a7c';
-const HR = { joven: ['#4a3426', '#2e2018', '#6e5040'], adulto: ['#4a3426', '#2e2018', '#6e5040'], viejo: ['#c8c4bc', '#9a968e', '#ecE8e0'] };
-const FACE_SN = 'M 640 58 C 612 58 598 76 598 102 C 598 126 601 146 608 160 C 616 172 628 179 640 180 C 652 179 664 172 672 160 C 679 146 682 126 682 102 C 682 76 668 58 640 58 Z';
+const SUIT_A = ['#3e4a5a', '#2a3340', '#6a7e96', '#1c232c', '#56667c', '#3e4a5c']; // base, sombra, luz, costura, pantalón, sombra pantalón
+const STRP = '#17191d', STRPH = '#34383f', METAL = '#c4cad2', STRIPE = '#8ea4bc', GL = '#202328', GLS = '#121417';
+const KP = '#8e98a4', KPS = '#66707c', KPH = '#c2cad2';
+const BD = '#28324a', BDS = '#181f30', BDH = '#4a5878';
+const HR = { joven: ['#3e2c20', '#241812', '#664836'], adulto: ['#3e2c20', '#241812', '#664836'], viejo: ['#c8c4bc', '#9a968e', '#ece8e0'] };
+const FACE_SN = 'M 640 58 C 612 58 598 76 598 102 C 598 128 600 148 606 162 C 613 173 626 180 640 181 C 654 180 667 173 674 162 C 680 148 682 128 682 102 C 682 76 668 58 640 58 Z';
 const hsh = (i, s = 1) => { const v = Math.sin(i * 91.7 + s * 47.3) * 43758.5453; return v - Math.floor(v); };
+const mir = (d) => d.replace(/(-?\d+\.?\d*) (-?\d+\.?\d*)/g, (m, x, y) => `${(1280 - +x).toFixed(1)} ${y}`); // espejo en x alrededor de 640
+const band = (p, ang, w, h, col, sw = 1.6) => g(`translate(${p[0].toFixed(1)} ${p[1].toFixed(1)}) rotate(${ang.toFixed(1)})`, rect(-w / 2, -h / 2, w, h, col, sw, 2));
 
-// ---------- cabeza: capa de atrás (pelo de la nuca + puntas de la bandana, que se mecen con op.sway) ----------
+// ---------- puntas de la bandana: op.wind 0 = cuelgan, 1 = horizontales al viento; op.sway las mece ----------
+function bandTails(kx, ky, op = {}, back = false) {
+  const wnd = op.wind == null ? 0.85 : op.wind, sw = op.sway || 0, T = op.T || 0;
+  const wv = (k) => (Math.sin(T * 5 + k) * 6 * wnd).toFixed(1);
+  const t1 = `M ${kx} ${ky - 6} C ${kx + 60} ${ky - 10 + +wv(0)} ${kx + 130} ${ky - 2 + +wv(1)} ${kx + 210} ${ky - 10 + +wv(2)} L ${kx + 214} ${ky + 2 + +wv(2)} C ${kx + 132} ${ky + 10 + +wv(1)} ${kx + 62} ${ky + 6 + +wv(0)} ${kx} ${ky + 6} Z`;
+  const t2 = `M ${kx} ${ky + 2} C ${kx + 56} ${ky + 10 + +wv(3)} ${kx + 112} ${ky + 30 + +wv(4)} ${kx + 180} ${ky + 34 + +wv(5)} L ${kx + 178} ${ky + 46 + +wv(5)} C ${kx + 108} ${ky + 44 + +wv(4)} ${kx + 52} ${ky + 24 + +wv(3)} ${kx} ${ky + 12} Z`;
+  const rot = back ? 0 : (1 - wnd) * 72 + sw * 6;
+  return g(`rotate(${rot.toFixed(1)} ${kx} ${ky})`, o(t2, BDS, 2.4) + o(t1, BD, 2.4) + ln(`M ${kx + 20} ${ky - 2} C ${kx + 80} ${ky - 4} ${kx + 140} ${ky + 2} ${kx + 200} ${ky - 4}`, BDH, 1.6, 'opacity=".7"'));
+}
 function snakeBack(op = {}) {
   const [hc, hs] = HR[op.age || 'adulto'];
   let s = o('M 596 108 C 586 70 606 40 642 38 C 678 40 696 70 686 110 C 690 128 688 146 680 160 L 600 160 C 592 146 590 128 596 108 Z', hs, SW);
-  if (op.bandana === false) return s;
-  const sw = op.sway || 0;
-  // dos puntas largas que salen del nudo (atrás, del lado derecho de la pantalla) y caen hacia el hombro
-  s += g(`rotate(${(sw * 8).toFixed(2)} 684 92)`, o('M 680 86 C 706 96 724 124 732 168 C 734 182 730 196 724 206 L 712 200 C 716 168 708 132 684 104 Z', BDS, 2.4) + ln('M 692 104 C 708 126 716 156 716 190', '#121828', 1.6));
-  s += g(`rotate(${(sw * 12).toFixed(2)} 684 96)`, o('M 682 94 C 712 108 738 144 750 196 C 754 214 752 230 746 242 L 734 236 C 738 200 724 152 686 112 Z', BD, 2.4) + ln('M 694 112 C 716 140 730 176 736 220', BDH, 1.6, 'opacity=".7"'));
+  if (op.bandana !== false) s += bandTails(686, 94, op);
   return s;
 }
 
+// ---------- cabeza de frente: cara angulosa con sombra dura, cejas pesadas, ojos entrecerrados ----------
 function snakeHead(op = {}) {
-  const age = op.age || 'adulto', [hc, hs, hh] = HR[age], ey = 112 + (op.gy || 0), gx = op.gx || 0;
+  const age = op.age || 'adulto', [hc, hs, hh] = HR[age], ey = 113 + (op.gy || 0), gx = op.gx || 0;
   let s = '';
-  // orejas (la radio va en la oreja derecha de Snake = izquierda de la pantalla)
   for (const sg of [-1, 1]) {
     const x0 = 640 + sg * 41;
     s += o(`M ${x0} 106 C ${x0 + sg * 10} 101 ${x0 + sg * 14} 112 ${x0 + sg * 13} 123 C ${x0 + sg * 12} 134 ${x0 + sg * 5} 139 ${x0} 135 Z`, sg < 0 ? SKN : SKNS, 2.4) +
       ln(`M ${x0 + sg * 3} 112 C ${x0 + sg * 9} 115 ${x0 + sg * 9} 125 ${x0 + sg * 3} 130`, SKNL, 1.3);
   }
   if (op.radio !== false) s += o('M 596 114 L 604 112 L 606 128 L 598 130 Z', '#2a2c30', 1.6) + circ(600, 118, 1.6, '#7ad070');
-  // cara: base + planos de sombra (lado derecho de la pantalla, pómulos, bajo la quijada) + brillo
-  let fi = f('M 652 56 C 690 72 692 128 670 184 L 720 184 L 720 56 Z', SKNS, 'opacity=".42"');
-  fi += f('M 604 128 C 610 144 618 154 628 160 C 620 150 612 140 608 126 Z', SKNS, 'opacity=".6"');
-  fi += f('M 676 128 C 670 144 662 154 652 160 C 660 150 668 140 672 126 Z', SKNS, 'opacity=".65"');
-  fi += f('M 612 164 C 622 176 632 181 640 181 C 648 181 658 176 668 164 C 656 172 648 174 640 174 C 632 174 624 172 612 164 Z', SKNL, 'opacity=".4"');
-  fi += ell(618, 84, 14, 8, SKNH, 0, OUT, 'opacity=".45"') + ell(616, 134, 7, 4, SKNH, 0, OUT, 'opacity=".35"');
-  // barba en dos capas: sombra base y luego trazos finos (el joven no tiene; el viejo la tiene blanca)
+  // sombra dura (cel): mitad derecha de la pantalla, bajo los pómulos, bajo la nariz y bajo la quijada
+  let fi = f('M 650 58 C 662 84 664 112 658 136 C 654 152 648 168 640 182 L 700 182 L 700 58 Z', SKNS);
+  fi += f('M 600 98 L 680 98 L 680 108 C 660 104 620 104 600 108 Z', SKNL, 'opacity=".45"'); // sombra de la bandana sobre la frente
+  fi += f('M 606 128 L 624 136 L 612 158 Z', SKNS) + f('M 674 128 L 656 136 L 668 158 Z', SKNL, 'opacity=".5"');
+  fi += f('M 612 166 C 622 177 632 182 640 182 C 650 182 660 176 668 166 C 656 172 648 174 640 174 C 632 174 622 172 612 166 Z', SKNL, 'opacity=".55"');
+  fi += ell(620, 88, 13, 6, SKNH, 0, OUT, 'opacity=".5"') + f('M 612 124 L 620 118 L 626 128 Z', SKNH, 'opacity=".45"');
+  // barba en dos capas: sombra base y trazos finos
   const bc = age === 'viejo' ? '#e8e4dc' : '#2e2018';
   if (age !== 'joven') {
-    const B = 'M 604 136 C 606 158 622 179 640 180 C 658 179 674 158 676 136 C 670 150 662 160 652 164 C 646 158 634 158 628 164 C 618 160 610 150 604 136 Z';
-    fi += f(B, bc, `opacity="${age === 'viejo' ? 0.55 : 0.28}"`) + f('M 626 146 C 632 142 648 142 654 146 L 652 150 C 646 148 634 148 628 150 Z', bc, 'opacity=".3"');
-    for (let i = 0; i < 46; i++) { const a = hsh(i, 2), b = hsh(i, 5), x = 606 + a * 68, y = 140 + b * 38; if (Math.abs(x - 640) > 34 - (y - 140) * 0.5 + 8) continue; if (y < 152 && Math.abs(x - 640) < 16) continue; fi += ln(`M ${x.toFixed(1)} ${y.toFixed(1)} l ${(hsh(i, 7) * 2 - 1).toFixed(1)} 2.6`, bc, 1, 'opacity=".55"'); }
+    fi += f('M 604 138 C 606 160 622 181 640 182 C 658 181 674 160 676 138 C 670 152 662 162 652 166 C 646 160 634 160 628 166 C 618 162 610 152 604 138 Z', bc, `opacity="${age === 'viejo' ? 0.55 : 0.22}"`);
+    for (let i = 0; i < 40; i++) { const x = 606 + hsh(i, 2) * 68, y = 142 + hsh(i, 5) * 36; if (Math.abs(x - 640) > 30 - (y - 142) * 0.45 + 8) continue; if (y < 156 && Math.abs(x - 640) < 16) continue; fi += ln(`M ${x.toFixed(1)} ${y.toFixed(1)} l ${(hsh(i, 7) * 2 - 1).toFixed(1)} 2.4`, bc, 1, 'opacity=".5"'); }
   }
-  if (age === 'viejo') fi += ln('M 614 74 C 628 70 652 70 666 74 M 618 82 C 630 79 650 79 662 82', SKNL, 1.3, 'opacity=".6"') + ln('M 604 116 l -6 -3 M 604 121 l -6 1 M 676 116 l 6 -3 M 676 121 l 6 1', SKNL, 1.3) + ln('M 626 136 C 620 146 620 154 624 160 M 654 136 C 660 146 660 154 656 160', SKNL, 1.5, 'opacity=".7"');
+  if (age === 'viejo') fi += ln('M 614 74 C 628 70 652 70 666 74 M 618 82 C 630 79 650 79 662 82', SKNL, 1.3, 'opacity=".6"') + ln('M 604 117 l -6 -3 M 604 122 l -6 1 M 676 117 l 6 -3 M 676 122 l 6 1', SKNL, 1.3);
   s += o(FACE_SN, SKN, SW) + clip(uid('snf'), FACE_SN, fi);
-  // cejas gruesas, el lado de adentro más bajo (mirada decidida)
-  const bA = op.brow === 'soft' ? -3 : op.brow === 'angry' ? 5 : 3, BC = age === 'viejo' ? '#d8d4cc' : '#2a1c14';
-  s += o(`M 605 ${ey - 13} C 613 ${ey - 18} 624 ${ey - 17} 634 ${ey - 11 + bA} L 632 ${ey - 6 + bA} C 624 ${ey - 11} 614 ${ey - 12} 606 ${ey - 8} Z`, BC, 1);
-  s += o(`M 675 ${ey - 13} C 667 ${ey - 18} 656 ${ey - 17} 646 ${ey - 11 + bA} L 648 ${ey - 6 + bA} C 656 ${ey - 11} 666 ${ey - 12} 674 ${ey - 8} Z`, BC, 1);
-  // ojos con párpado de arriba pesado, pliegue del párpado, iris gris azulado; parpadeo con op.blink (0 abierto, 1 cerrado)
+  // arrugas de expresión: entrecejo, surcos nariz-boca, hoyuelo de la barbilla
+  s += ln('M 636 104 L 637 110 M 644 104 L 643 110', SKNL, 1.3) + ln('M 626 140 C 622 148 622 154 625 160 M 654 140 C 658 148 658 154 655 160', SKNL, 1.6, 'opacity=".8"') + ln('M 640 172 L 640 177', SKNL, 1.4);
+  // cejas gruesas y bajas, inclinadas hacia el centro (mirada dura)
+  const bA = op.brow === 'soft' ? -3 : op.brow === 'angry' ? 6 : 4, BC = age === 'viejo' ? '#d8d4cc' : '#241810';
+  s += o(`M 603 ${ey - 12} C 612 ${ey - 17} 624 ${ey - 16} 635 ${ey - 9 + bA} L 633 ${ey - 3 + bA} C 624 ${ey - 9} 613 ${ey - 10} 604 ${ey - 6} Z`, BC, 1);
+  s += o(`M 677 ${ey - 12} C 668 ${ey - 17} 656 ${ey - 16} 645 ${ey - 9 + bA} L 647 ${ey - 3 + bA} C 656 ${ey - 9} 667 ${ey - 10} 676 ${ey - 6} Z`, BC, 1);
+  // ojos entrecerrados: párpado de arriba grueso, iris gris azulado, parpadeo con op.blink
   const bl = cl(op.blink || 0);
-  const eye = (ex) => {
-    const E = `M ${ex - 10} ${ey + 0.5} C ${ex - 5} ${ey - 4.6} ${ex + 5} ${ey - 4.8} ${ex + 10} ${ey - 0.5} C ${ex + 5} ${ey + 3.8} ${ex - 5} ${ey + 3.8} ${ex - 10} ${ey + 0.5} Z`;
-    let e = o(E, '#f6f2ea', 1);
-    e += clip(uid('sne'), E, circ(ex + gx, ey + 0.4, 3.8, '#5a7890') + circ(ex + gx, ey + 0.4, 1.8, '#0e141c') + circ(ex + gx + 1.2, ey - 0.8, 0.9, '#fff') +
-      f(`M ${ex - 12} ${ey - 8} L ${ex + 12} ${ey - 8} L ${ex + 12} ${ey - 2.4 + bl * 7} L ${ex - 12} ${ey - 2.4 + bl * 7} Z`, SKNS));
-    e += ln(`M ${ex - 11} ${ey + 0.8 + bl * 1.5} C ${ex - 5} ${ey - 5.6 + bl * 7} ${ex + 5} ${ey - 5.8 + bl * 7} ${ex + 11} ${ey - 0.8 + bl * 1.5}`, OUT, 2.8);
-    e += ln(`M ${ex - 8} ${ey - 8} C ${ex - 3} ${ey - 10.5} ${ex + 4} ${ey - 10.5} ${ex + 9} ${ey - 7.5}`, SKNL, 1.2, 'opacity=".7"');
-    e += ln(`M ${ex - 7} ${ey + 6} C ${ex - 2} ${ey + 7.6} ${ex + 3} ${ey + 7.6} ${ex + 7} ${ey + 5.6}`, SKNL, 1, 'opacity=".6"');
+  const eye = (ex, sg) => {
+    const E = `M ${ex - 10} ${ey + 0.5} C ${ex - 5} ${ey - 3.4} ${ex + 5} ${ey - 3.6} ${ex + 10} ${ey - 0.5} C ${ex + 5} ${ey + 3} ${ex - 5} ${ey + 3} ${ex - 10} ${ey + 0.5} Z`;
+    let e = o(E, '#efe8dc', 1);
+    e += clip(uid('sne'), E, circ(ex + gx, ey + 0.3, 3.4, '#4e6a80') + circ(ex + gx, ey + 0.3, 1.7, '#0c1218') + circ(ex + gx + 1.1, ey - 0.7, 0.8, '#fff') +
+      f(`M ${ex - 12} ${ey - 8} L ${ex + 12} ${ey - 8} L ${ex + 12} ${ey - 1.6 + bl * 6} L ${ex - 12} ${ey - 1.6 + bl * 6} Z`, sg > 0 ? SKNS : SKN));
+    e += ln(`M ${ex - 11.5} ${ey + 0.8 + bl * 1.2} C ${ex - 5} ${ey - 4.4 + bl * 6} ${ex + 5} ${ey - 4.6 + bl * 6} ${ex + 11.5} ${ey - 0.8 + bl * 1.2}`, OUT, 3.4);
+    e += ln(`M ${ex - 7} ${ey + 5} C ${ex - 2} ${ey + 6.4} ${ex + 3} ${ey + 6.4} ${ex + 7} ${ey + 4.6}`, SKNL, 1.1, 'opacity=".7"');
     return e;
   };
-  s += eye(621) + eye(659);
-  // nariz recta con volumen: puente, punta, aletas y sombra debajo
-  s += ln('M 646 112 C 648 124 651 133 650 139', SKNS, 2) + f('M 633 142 C 637 146 645 146 649 142 C 645 144 637 144 633 142 Z', SKNL, 'opacity=".6"') +
-    ln('M 632 138 C 630 142 633 145 637 144 M 649 138 C 652 142 649 145 645 144', SKNL, 1.6) + ell(641, 136, 4, 2.4, SKNH, 0, OUT, 'opacity=".5"');
-  // boca firme con labio de abajo sombreado; bigote blanco del viejo encima
+  s += eye(621, -1) + eye(659, 1);
+  // nariz recta: lado de luz con línea, lado de sombra con plano duro, aletas
+  s += f('M 643 110 L 652 138 L 641 141 Z', SKNS) + ln('M 641 110 C 642 122 644 132 645 139', SKNL, 1.5) +
+    ln('M 631 138 C 629 142 632 145 637 144 M 650 138 C 653 142 650 145 645 144', SKNL, 1.7) + f('M 633 145 C 637 148 645 148 649 145 Z', SKNL, 'opacity=".7"');
+  // boca seria, un poco hacia abajo en las comisuras, labio de abajo con sombra
   const mo = op.mouth || 'flat';
-  if (mo === 'open') s += o('M 630 155 C 634 164 646 164 650 155 C 644 157 636 157 630 155 Z', '#6a2a22', 1.6);
-  else if (mo === 'smile') s += ln('M 629 155 C 636 159 645 159 652 153', SKNL, 2.2);
-  else s += ln('M 629 155 C 636 156.5 645 156.5 652 154.5', '#7a4a3a', 2.2) + ln('M 633 161 C 638 162.6 643 162.6 648 161', SKNS, 1.4, 'opacity=".8"');
-  if (age === 'viejo') s += o('M 622 152 C 628 144 636 144 640 148 C 644 144 652 144 658 152 C 660 158 656 160 652 156 C 646 152 634 152 628 156 C 624 160 620 158 622 152 Z', '#ece8e0', 1.6) + ln('M 628 150 l 2 4 M 634 148 l 1 5 M 646 148 l -1 5 M 652 150 l -2 4', '#b8b4ac', 1);
-  // pelo de arriba en mechones (sale por encima y por debajo de la bandana)
+  if (mo === 'open') s += o('M 629 156 C 633 165 647 165 651 156 C 645 158 635 158 629 156 Z', '#5a221c', 1.6);
+  else if (mo === 'smile') s += ln('M 628 156 C 636 160 645 160 652 154', '#7a4a3a', 2.2);
+  else s += ln('M 627 158 C 632 155 648 155 653 158', '#6a3a2e', 2.4) + f('M 632 160 C 637 163 643 163 648 160 C 643 161 637 161 632 160 Z', SKNL, 'opacity=".8"');
+  if (age === 'viejo') s += o('M 622 153 C 628 145 636 145 640 149 C 644 145 652 145 658 153 C 660 159 656 161 652 157 C 646 153 634 153 628 157 C 624 161 620 159 622 153 Z', '#ece8e0', 1.6) + ln('M 628 151 l 2 4 M 634 149 l 1 5 M 646 149 l -1 5 M 652 151 l -2 4', '#b8b4ac', 1);
+  // pelo: mechones gruesos arriba, mechones sueltos que caen sobre la bandana
   const top = op.bandana === false
     ? 'M 598 106 C 588 70 604 42 640 40 C 676 42 694 70 682 106 C 678 96 672 90 662 88 C 652 92 646 93 640 91 C 632 93 624 92 618 88 C 608 90 602 96 598 106 Z'
-    : 'M 598 100 C 588 68 604 40 640 38 C 676 40 694 68 682 100 L 676 86 C 660 78 620 78 604 86 Z';
-  s += o(top, hc, SW) + clip(uid('snh'), top, f('M 664 36 C 696 52 700 92 690 104 L 720 104 L 720 36 Z', hs, 'opacity=".6"') +
-    (op.bandana === false ? ln('M 612 86 C 614 70 624 56 640 50 M 626 90 C 628 74 636 62 652 56 M 650 90 C 652 76 662 66 676 70', hh, 2) : '') + ln('M 612 70 C 618 56 628 48 640 46 M 626 72 C 632 60 642 54 654 52 M 646 72 C 654 62 664 58 674 60', hh, 2.2) + ln('M 606 80 C 610 70 614 64 620 60 M 664 76 C 670 70 676 70 680 74', hs, 1.8));
-  if (op.bandana !== false) for (const [x, l] of [[616, 48], [634, 42], [652, 43], [668, 50]]) s += o(`M ${x - 8} ${l + 8} C ${x - 6} ${l} ${x - 2} ${l - 3} ${x + 3} ${l - 2} C ${x + 1} ${l + 2} ${x + 3} ${l + 6} ${x + 6} ${l + 8} Z`, hc, 1.6);
-  // fleco corto que asoma bajo la bandana (no tapa las cejas)
-  if (op.bandana !== false) s += o('M 602 94 C 604 102 608 107 613 107 C 613 101 616 98 621 96 C 624 103 630 107 637 105 C 637 100 641 97 646 96 C 651 103 657 106 663 104 C 663 100 667 97 672 96 C 674 101 676 104 679 104 L 679 94 Z', hc, 1.8) + ln('M 616 99 C 616 102 617 104 618 105 M 650 99 C 652 102 655 104 658 104', hh, 1.3);
-  // patillas
-  for (const sg of [-1, 1]) s += o(`M ${640 + sg * 40} 98 L ${640 + sg * 41} 120 L ${640 + sg * 37} 120 L ${640 + sg * 36} 100 Z`, hc, 1.6);
+    : 'M 598 100 C 586 70 598 42 628 36 C 640 30 660 32 672 40 C 690 52 694 76 682 100 L 676 86 C 660 78 620 78 604 86 Z';
+  s += o(top, hc, SW) + clip(uid('snh'), top, f('M 662 30 C 698 50 700 92 690 106 L 720 106 L 720 30 Z', hs, 'opacity=".75"') +
+    (op.bandana === false ? ln('M 612 86 C 614 70 624 56 640 50 M 626 90 C 628 74 636 62 652 56 M 650 90 C 652 76 662 66 676 70', hh, 2) :
+      ln('M 606 78 C 610 60 620 48 636 42 M 620 78 C 626 62 638 52 652 48 M 642 78 C 650 64 662 56 676 58', hh, 2.4) + ln('M 612 82 C 616 70 624 60 632 56 M 656 80 C 664 70 672 66 680 70', hs, 2)));
   if (op.bandana !== false) {
-    // bandana: banda con dos tonos, pliegues de tela y el nudo atrás a un lado
-    const BAND = 'M 597 84 C 618 74 662 74 683 84 L 684 100 C 662 90 618 90 596 100 Z';
-    s += o(BAND, BD, SW) + clip(uid('snb'), BAND, f('M 650 70 L 690 70 L 690 104 L 650 104 Z', BDS, 'opacity=".7"') + ln('M 602 88 C 620 81 640 80 660 81', BDH, 2) + ln('M 618 86 L 616 96 M 640 84 L 640 94 M 664 86 L 666 96', BDS, 1.4));
-    s += o('M 680 84 C 690 82 696 88 694 96 C 692 102 684 104 680 100 Z', BDS, 2.2);
+    s += o('M 620 40 C 626 28 640 24 652 28 C 644 30 638 34 634 42 Z', hc, 1.8) + o('M 652 36 C 664 28 678 32 684 42 C 674 40 666 40 660 44 Z', hc, 1.8);
+    const BAND = 'M 596 82 C 618 72 662 72 684 82 L 685 104 C 662 94 618 94 595 104 Z';
+    s += o(BAND, BD, SW) + clip(uid('snb'), BAND, f('M 648 66 L 690 66 L 690 108 L 648 108 Z', BDS, 'opacity=".8"') + ln('M 600 87 C 620 79 640 78 660 79', BDH, 2.2) + ln('M 616 86 L 614 98 M 632 82 L 632 95 M 664 84 L 666 97', BDS, 1.4));
+    s += o('M 680 82 C 692 80 698 88 696 96 C 694 104 684 106 680 102 Z', BDS, 2.2);
+    // mechones sueltos que caen por delante de la bandana (no tapan los ojos)
+  }
+  for (const sg of [-1, 1]) s += o(`M ${640 + sg * 40} 100 L ${640 + sg * 41} 122 L ${640 + sg * 37} 122 L ${640 + sg * 36} 102 Z`, hc, 1.6);
+  return s;
+}
+// ---------- cabeza de espalda: pelo, orejas, bandana con nudo al centro y puntas colgando por la espalda ----------
+function snakeHeadBack(op = {}) {
+  const [hc, hs, hh] = HR[op.age || 'adulto'];
+  let s = '';
+  for (const sg of [-1, 1]) { const x0 = 640 + sg * 41; s += o(`M ${x0} 106 C ${x0 + sg * 10} 101 ${x0 + sg * 14} 112 ${x0 + sg * 13} 123 C ${x0 + sg * 12} 134 ${x0 + sg * 5} 139 ${x0} 135 Z`, sg < 0 ? SKNS : SKN, 2.4); }
+  const H = 'M 598 104 C 586 66 606 36 640 36 C 674 36 694 66 682 104 C 684 124 680 144 670 158 L 658 150 L 648 160 L 640 152 L 632 160 L 622 150 L 610 158 C 600 144 596 124 598 104 Z';
+  s += o(H, hc, SW) + clip(uid('shb'), H, f('M 652 30 C 700 60 700 150 676 190 L 720 190 L 720 30 Z', hs, 'opacity=".7"') +
+    ln('M 620 60 C 616 100 618 140 626 176 M 640 50 C 638 100 640 140 642 180 M 660 60 C 664 100 662 140 656 176', hs, 2) + ln('M 628 56 C 624 90 626 120 630 150', hh, 2));
+  if (op.bandana !== false) {
+    const BAND = 'M 596 84 C 618 94 662 94 684 84 L 685 104 C 662 114 618 114 595 104 Z';
+    s += o(BAND, BD, SW) + clip(uid('sbb'), BAND, f('M 648 70 L 690 70 L 690 120 L 648 120 Z', BDS, 'opacity=".8"'));
+    const sw = (op.sway || 0) * 6;
+    s += g(`rotate(${sw.toFixed(1)} 640 104)`, o('M 632 104 C 628 150 626 200 630 250 L 644 250 C 640 200 640 150 642 104 Z', BDS, 2.2) + o('M 640 104 C 646 160 650 210 648 270 L 662 268 C 664 210 658 150 650 104 Z', BD, 2.2) + ln('M 646 120 C 650 170 654 220 654 260', BDH, 1.4));
+    s += o('M 626 94 C 632 86 648 86 654 94 C 656 104 650 112 640 112 C 630 112 624 104 626 94 Z', BDS, 2.4);
   }
   return s;
 }
 
-// ---------- torso: traje de infiltración por capas ----------
+// ---------- torso de frente ----------
 function snakeTorso(op = {}) {
-  const C = op.suit || [SUIT, SUITS, SUITH, SUITD];
+  const C = op.suit || SUIT_A;
   const T = 'M 604 204 C 622 200 658 200 676 204 C 696 210 714 218 724 230 C 734 246 726 266 713 282 C 706 304 702 326 700 344 L 580 344 C 578 326 574 304 567 282 C 554 266 546 246 556 230 C 566 218 584 210 604 204 Z';
   const gid = uid('sng');
-  // 1) base con sombreado tipo cel (luz a la izquierda de la pantalla) y brillo con degradado suave
-  let inner = `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
-  inner += f('M 660 200 C 712 222 718 300 700 350 L 760 350 L 760 200 Z', C[1], 'opacity=".75"') + rect(550, 200, 120, 150, `url(#${gid})`);
-  // 2) costuras, paneles, cierre al centro y acanalado del abdomen
-  inner += ln('M 584 232 C 600 262 606 300 604 344 M 696 232 C 680 262 674 300 676 344', C[3], 2.2) + ln('M 640 214 L 640 344', C[3], 3);
-  for (let y = 222; y < 340; y += 7) inner += ln(`M 637 ${y} L 643 ${y}`, C[2], 1.2, 'opacity=".7"');
-  for (let y = 300; y < 340; y += 8) inner += ln(`M 606 ${y} L 632 ${y} M 648 ${y} L 674 ${y}`, C[3], 1.4, 'opacity=".55"');
+  let inner = `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`;
+  inner += f('M 664 200 C 712 222 716 300 700 350 L 760 350 L 760 200 Z', C[1]) + rect(550, 200, 120, 150, `url(#${gid})`);
+  // pecho acolchado: dos placas con costura y brillo
+  const PEC = 'M 606 222 C 620 218 632 220 636 226 L 636 270 C 624 276 606 274 594 264 C 592 246 596 232 606 222 Z';
+  inner += o(PEC, C[0], 2) + o(mir(PEC), C[1], 2) + ln('M 600 236 C 612 230 624 230 632 234', C[2], 1.6) + ln(mir('M 600 236 C 612 230 624 230 632 234'), C[0], 1.6);
+  // abdomen en cuadros acolchados
+  for (const y of [280, 304]) for (const [x, c] of [[604, C[0]], [644, C[1]]]) inner += rect(x, y, 32, 20, c, 1.8, 6) + ln(`M ${x + 4} ${y + 5} L ${x + 28} ${y + 5}`, c === C[0] ? C[2] : C[0], 1.2, 'opacity=".7"');
+  inner += ln('M 640 210 L 640 344', C[3], 3) + [...Array(18)].map((_, i) => ln(`M 637.5 ${214 + i * 7} L 642.5 ${214 + i * 7}`, C[2], 1.1, 'opacity=".6"')).join('');
   let s = o(T, C[0], SW) + clip(uid('snt'), T, inner);
-  // 3) acolchado: hombreras redondas
-  for (const sg of [-1, 1]) s += o(`M ${640 + sg * 56} 214 C ${640 + sg * 84} 206 ${640 + sg * 104} 216 ${640 + sg * 108} 242 C ${640 + sg * 92} 238 ${640 + sg * 72} 236 ${640 + sg * 58} 234 Z`, sg < 0 ? C[0] : C[1], 2.4) + ln(`M ${640 + sg * 66} 220 C ${640 + sg * 84} 216 ${640 + sg * 96} 222 ${640 + sg * 100} 234`, sg < 0 ? C[2] : C[3], 1.4);
-  // 4) arnés: dos tirantes negros con hebillas y una correa al pecho
-  for (const sg of [-1, 1]) s += o(`M ${640 + sg * 30} 208 L ${640 + sg * 44} 208 L ${640 + sg * 40} 340 L ${640 + sg * 26} 340 Z`, STRP, 2) + ln(`M ${640 + sg * 34} 212 L ${640 + sg * 31} 336`, STRPH, 1.2);
-  s += o('M 604 266 L 676 266 L 676 278 L 604 278 Z', STRP, 2) + o('M 632 262 L 648 262 L 648 282 L 632 282 Z', METAL, 1.8) + ln('M 636 268 L 644 268 M 636 276 L 644 276', '#7a828c', 1.2);
-  for (const sg of [-1, 1]) s += o(`M ${640 + sg * 31} 236 L ${640 + sg * 43} 236 L ${640 + sg * 43} 246 L ${640 + sg * 31} 246 Z`, METAL, 1.4);
-  // pantalón de la cadera (une con las piernas)
+  // hombreras acolchadas grandes con franja clara
+  const SP = 'M 590 212 C 566 212 550 232 552 262 C 564 252 582 248 600 250 L 608 222 Z';
+  s += o(SP, C[0], 2.4) + ln('M 562 238 C 572 230 584 228 596 230', STRIPE, 3, 'opacity=".8"') + o(mir(SP), C[1], 2.4) + ln(mir('M 562 238 C 572 230 584 228 596 230'), C[2], 3, 'opacity=".6"');
+  // arnés: tirantes, correa del pecho con hebilla grande
+  for (const sg of [-1, 1]) s += o((sg < 0 ? 'M 606 210 L 620 210 L 614 340 L 600 340 Z' : 'M 660 210 L 674 210 L 680 340 L 666 340 Z'), STRP, 2) + ln(sg < 0 ? 'M 613 214 L 607 336' : 'M 667 214 L 673 336', STRPH, 1.2);
+  s += o('M 594 252 L 686 252 L 686 266 L 594 266 Z', STRP, 2) + o('M 626 246 L 654 246 L 654 272 L 626 272 Z', METAL, 2) + rect(632, 251, 16, 16, STRP, 0, 2) + ln('M 637 253 L 637 265 M 643 253 L 643 265', METAL, 2.2);
+  for (const x of [605, 667]) s += rect(x, 226, 10, 9, METAL, 1.4, 1);
+  // pantalón (cadera)
   const P = 'M 576 360 L 704 360 L 712 452 L 652 456 L 640 420 L 628 456 L 568 452 Z';
-  s += f(P, C[0]) + ln('M 576 360 L 568 452 M 704 360 L 712 452', OUT, SW) + ln('M 628 456 L 640 420 L 652 456', OUT, SW * 0.8) + clip(uid('snp'), P, f('M 662 356 L 720 356 L 720 460 L 668 460 Z', C[1], 'opacity=".65"'));
-  // 5) cinturón ancho con pocas bolsas grandes
-  s += o('M 572 336 C 610 344 670 344 708 336 L 710 364 C 670 372 610 372 570 364 Z', STRP, 2.4) + ln('M 576 342 C 612 349 668 349 704 342', STRPH, 1.4) + o('M 630 342 L 650 342 L 650 366 L 630 366 Z', METAL, 1.8);
-  for (const x of [582, 670]) s += o(`M ${x} 352 L ${x + 30} 352 L ${x + 30} 394 C ${x + 30} 398 ${x} 398 ${x} 394 Z`, '#3a4048', 2.2) + o(`M ${x - 2} 350 L ${x + 32} 350 L ${x + 32} 366 C ${x + 22} 370 ${x + 8} 370 ${x - 2} 366 Z`, '#2a2e34', 2) + circ(x + 15, 362, 2.4, METAL);
-  // 3b) cuello alto acolchado (encima de todo el torso)
-  s += o('M 608 192 C 622 200 658 200 672 192 L 678 214 C 662 224 618 224 602 214 Z', C[0], 2.6) + ln('M 612 202 C 626 210 654 210 668 202', C[3], 1.4) + ln('M 616 196 L 614 214 M 628 200 L 627 220 M 640 201 L 640 221 M 652 200 L 653 220 M 664 196 L 666 214', C[1], 1.2, 'opacity=".8"');
+  s += f(P, C[4]) + ln('M 576 360 L 568 452 M 704 360 L 712 452', OUT, SW) + ln('M 628 456 L 640 420 L 652 456', OUT, SW * 0.8) + clip(uid('snp'), P, f('M 662 356 L 720 356 L 720 460 L 668 460 Z', C[5]));
+  // correas de la entrepierna
+  s += ln('M 602 366 C 608 398 620 428 630 452', STRP, 8) + ln(mir('M 602 366 C 608 398 620 428 630 452'), STRP, 8);
+  // cinturón ancho con hebilla grande y 4 bolsas
+  s += o('M 570 334 C 610 342 670 342 710 334 L 712 366 C 670 374 610 374 568 366 Z', STRP, 2.4) + ln('M 574 341 C 612 348 668 348 706 341', STRPH, 1.4);
+  for (const x of [576, 602, 656, 682]) s += o(`M ${x} 346 L ${x + 22} 346 L ${x + 22} 388 C ${x + 22} 392 ${x} 392 ${x} 388 Z`, '#2a2e35', 2) + o(`M ${x - 2} 344 L ${x + 24} 344 L ${x + 24} 360 C ${x + 16} 364 ${x + 6} 364 ${x - 2} 360 Z`, '#1e2126', 2) + rect(x + 8, 354, 6, 6, METAL, 0, 1);
+  s += o('M 626 338 L 654 338 L 654 370 L 626 370 Z', METAL, 2) + rect(632, 344, 16, 20, STRP, 0, 2) + ln('M 637 346 L 637 362 M 643 346 L 643 362', METAL, 2.2);
+  // cuello alto en dos solapas (la barbilla queda por delante)
+  s += o('M 602 184 C 620 178 660 178 678 184 L 676 204 L 604 204 Z', C[3], 2.4);
+  const COL = 'M 594 182 C 604 178 620 184 632 198 L 638 230 C 620 224 602 216 590 204 Z';
+  s += o(COL, C[0], 2.6) + ln('M 600 190 C 610 190 620 196 628 206', C[2], 1.6) + o(mir(COL), C[1], 2.6);
   return s;
 }
-// piernas: traje con correa y funda en el muslo derecho de Snake (izquierda de la pantalla), rodilleras con remaches y botas
-function snakeLeg(side, deg = 0, op = {}) {
-  const C = op.suit || [SUIT, SUITS, SUITH, SUITD];
-  const hip = side < 0 ? LK.hipL : LK.hipR, kx = hip[0] + (side < 0 ? -2 : 2);
-  let gr = o(`M ${kx - 26} 466 L ${kx + 26} 466 L ${kx + 25} 478 L ${kx - 25} 478 Z`, STRP, 1.8);
-  if (side < 0 && op.holster !== false) gr += o(`M ${kx - 20} 470 L ${kx + 8} 470 L ${kx + 6} 528 C ${kx} 534 ${kx - 16} 534 ${kx - 20} 528 Z`, '#2e3238', 2.2) + o(`M ${kx - 16} 456 L ${kx + 2} 456 L ${kx + 2} 472 L ${kx - 16} 472 Z`, '#3a2a22', 1.8) + ln(`M ${kx - 18} 500 L ${kx + 6} 500`, STRPH, 1.4);
-  gr += o(`M ${kx - 24} 536 C ${kx - 26} 556 ${kx - 22} 574 ${kx - 16} 580 L ${kx + 16} 580 C ${kx + 22} 574 ${kx + 26} 556 ${kx + 24} 536 C ${kx + 10} 530 ${kx - 10} 530 ${kx - 24} 536 Z`, '#3a4048', 2.4) +
-    ln(`M ${kx - 16} 542 C ${kx - 6} 538 ${kx + 6} 538 ${kx + 14} 542`, '#5a626c', 1.4) + circ(kx - 15, 548, 2.2, METAL) + circ(kx + 15, 548, 2.2, METAL) + circ(kx - 13, 570, 2.2, METAL) + circ(kx + 13, 570, 2.2, METAL);
-  gr += ln(`M ${kx - 20} 600 L ${kx + 20} 604`, STRP, 5) + o(`M ${kx - 5} 598 L ${kx + 5} 598 L ${kx + 5} 608 L ${kx - 5} 608 Z`, METAL, 1.2);
-  return linkLeg(side, deg, { pant: C[0], pantS: C[1] }) + g(`rotate(${deg} ${hip[0]} ${hip[1]})`, gr);
+// ---------- torso de espalda ----------
+function snakeTorsoBack(op = {}) {
+  const C = op.suit || SUIT_A;
+  const T = 'M 604 204 C 622 200 658 200 676 204 C 696 210 714 218 724 230 C 734 246 726 266 713 282 C 706 304 702 326 700 344 L 580 344 C 578 326 574 304 567 282 C 554 266 546 246 556 230 C 566 218 584 210 604 204 Z';
+  let inner = f('M 664 200 C 712 222 716 300 700 350 L 760 350 L 760 200 Z', C[1]) + ln('M 640 206 L 640 344', C[3], 2.4) + ln('M 590 236 C 610 250 620 290 618 340 M 690 236 C 670 250 660 290 662 340', C[3], 2);
+  for (const y of [278, 300, 322]) inner += ln(`M 600 ${y} L 680 ${y}`, C[3], 1.4, 'opacity=".6"');
+  let s = o(T, C[0], SW) + clip(uid('sbt'), T, inner);
+  const SP = 'M 590 212 C 566 212 550 232 552 262 C 564 252 582 248 600 250 L 608 222 Z';
+  s += o(SP, C[0], 2.4) + o(mir(SP), C[1], 2.4);
+  s += o('M 606 206 L 620 206 L 614 340 L 600 340 Z', STRP, 2) + o('M 660 206 L 674 206 L 680 340 L 666 340 Z', STRP, 2) + o('M 594 254 L 686 254 L 686 268 L 594 268 Z', STRP, 2);
+  const P = 'M 576 360 L 704 360 L 712 452 L 652 456 L 640 420 L 628 456 L 568 452 Z';
+  s += f(P, C[4]) + ln('M 576 360 L 568 452 M 704 360 L 712 452', OUT, SW) + ln('M 640 372 L 640 420', C[5], 2.4) + clip(uid('sbp'), P, f('M 662 356 L 720 356 L 720 460 L 668 460 Z', C[5]));
+  s += o('M 570 334 C 610 342 670 342 710 334 L 712 366 C 670 374 610 374 568 366 Z', STRP, 2.4);
+  for (const x of [576, 602, 628, 656, 682]) s += o(`M ${x} 346 L ${x + 22} 346 L ${x + 22} 388 C ${x + 22} 392 ${x} 392 ${x} 388 Z`, '#2a2e35', 2) + o(`M ${x - 2} 344 L ${x + 24} 344 L ${x + 24} 360 C ${x + 16} 364 ${x + 6} 364 ${x - 2} 360 Z`, '#1e2126', 2);
+  s += o('M 602 184 C 620 176 660 176 678 184 L 682 214 C 660 222 620 222 598 214 Z', C[0], 2.6) + ln('M 606 196 C 624 202 656 202 674 196', C[3], 1.6);
+  return s;
 }
-// brazos: manga del traje, codera acolchada y guante negro
+// ---------- piernas: correas, funda en el muslo derecho de Snake, bolsa en el otro, rodilleras grandes ----------
+function snakeLeg(side, deg = 0, op = {}) {
+  const C = op.suit || SUIT_A, back = !!op.back;
+  const hip = side < 0 ? LK.hipL : LK.hipR, kx = hip[0] + (side < 0 ? -2 : 2), out = side < 0 ? -1 : 1;
+  const holsterSide = back ? 1 : -1; // muslo derecho de Snake: izquierda de la pantalla de frente, derecha de espaldas
+  let gr = '';
+  for (const y of [468, 522]) gr += o(`M ${kx - 26} ${y} L ${kx + 26} ${y} L ${kx + 25} ${y + 11} L ${kx - 25} ${y + 11} Z`, STRP, 1.8);
+  if (side === holsterSide && op.holster !== false) gr += o(`M ${kx + out * 4} 462 L ${kx + out * 34} 462 L ${kx + out * 32} 548 C ${kx + out * 26} 556 ${kx + out * 10} 556 ${kx + out * 6} 548 Z`, '#24272c', 2.2) +
+    o(`M ${kx + out * 8} 444 L ${kx + out * 28} 444 L ${kx + out * 28} 464 L ${kx + out * 8} 464 Z`, '#1a1c20', 1.8) + ln(`M ${kx + out * 8} 500 L ${kx + out * 32} 500`, STRPH, 1.6) + rect(kx + out * 19 - 3, 478, 6, 6, METAL, 0, 1);
+  else gr += o(`M ${kx + out * 8} 480 L ${kx + out * 30} 480 L ${kx + out * 30} 512 C ${kx + out * 30} 516 ${kx + out * 8} 516 ${kx + out * 8} 512 Z`, '#2a2e35', 2) + rect(kx + out * 19 - 3, 490, 6, 6, METAL, 0, 1);
+  if (!back) {
+    const K = `M ${kx - 28} 530 C ${kx - 31} 554 ${kx - 27} 580 ${kx - 18} 592 L ${kx + 18} 592 C ${kx + 27} 580 ${kx + 31} 554 ${kx + 28} 530 C ${kx + 12} 520 ${kx - 12} 520 ${kx - 28} 530 Z`;
+    gr += o(K, KP, 2.6) + clip(uid('kp'), K, f(`M ${kx + 4} 516 L ${kx + 40} 516 L ${kx + 40} 600 L ${kx + 8} 600 Z`, KPS) + ln(`M ${kx - 18} 540 C ${kx - 8} 534 ${kx + 4} 534 ${kx + 12} 538`, KPH, 2.4) + ln(`M ${kx - 26} 562 L ${kx + 26} 562`, KPS, 1.6)) +
+      [[-17, 546], [17, 546], [-15, 578], [15, 578]].map(([a, b]) => circ(kx + a, b, 2.4, '#3a3e44')).join('');
+  } else gr += o(`M ${kx - 25} 548 L ${kx + 25} 548 L ${kx + 25} 560 L ${kx - 25} 560 Z`, STRP, 1.8);
+  for (const y of [612, 642]) gr += ln(`M ${kx - 21} ${y} L ${kx + 21} ${y + 3}`, STRP, 6) + rect(kx - 4, y - 3, 8, 8, METAL, 1, 1);
+  return linkLeg(side, deg, { pant: C[4], pantS: C[5] }) + g(`rotate(${deg} ${hip[0]} ${hip[1]})`, gr);
+}
+// ---------- brazos: manga, franja clara, correas negras, codera y guante negro largo ----------
 function snakeArm(A, op = {}) {
-  const C = op.suit || [SUIT, SUITS, SUITH, SUITD];
-  let s = linkArm(A, Object.assign({}, op, { bare: false, sleeve: C[0], sleeveS: C[1], glove: '#1e2024' }));
-  if (op.part !== 'upper') s += ell(A.el[0].toFixed(1), A.el[1].toFixed(1), 15, 13, '#3a4048', 2.2) + circ((A.el[0] - 4).toFixed(1), (A.el[1] - 4).toFixed(1), 3, '#5a626c');
+  const C = op.suit || SUIT_A;
+  let s = linkArm(A, Object.assign({}, op, { bare: false, sleeve: C[0], sleeveS: C[1], glove: GL }));
+  if (op.part !== 'fore') s += band(offsetPt(A.sh, A.uAng, 34, 0), A.uAng, 38, 7, STRIPE, 1.4) + band(offsetPt(A.sh, A.uAng, 76, 0), A.uAng, 37, 9, STRP, 1.6);
+  if (op.part !== 'upper') s += ell(A.el[0].toFixed(1), A.el[1].toFixed(1), 15, 13, '#2a3038', 2.2) + circ((A.el[0] - 4).toFixed(1), (A.el[1] - 4).toFixed(1), 3, '#4a525c') +
+    band(offsetPt(A.el, A.fAng, 32, 0), A.fAng, 36, 6, STRIPE, 1.4) + band(offsetPt(A.el, A.fAng, 52, 0), A.fAng, 35, 8, STRP, 1.6);
   return s;
 }
 // SOCOM de perfil en la mano derecha de Snake (izquierda de la pantalla), cañón al piso
 const snakeGun = (AL) => { const c = add(AL.wr, dirA(AL.fAng), 26); return g(`translate(${c[0].toFixed(1)} ${c[1].toFixed(1)}) rotate(${(AL.fAng + 105).toFixed(1)}) scale(1 -1)`, pistolSide(1.0)); };
+// puños con guante negro completo (el puño de la skill trae dedos de piel)
+const gloveFist = (A) => lFist(A, GL, GLS, true, [GL, GLS]);
+function fistsToGloves(op) {
+  const fix = (h) => h && h.hand === 'fist' ? Object.assign({}, h, { hand: 'none', _gf: true }) : h;
+  const L = fix(op.L), R = fix(op.R), ex = op.extra;
+  return Object.assign({}, op, { L, R, extra: (AL, AR) => (L && L._gf ? gloveFist(AL) : '') + (R && R._gf ? gloveFist(AR) : '') + (ex ? ex(AL, AR) : '') });
+}
 function snake(op = {}) {
   const h = Object.assign({ age: 'adulto' }, op.head || {}), suit = op.suit;
-  return linkFigure(Object.assign({
+  const base = Object.assign({
     headFn: (hh) => snakeHead(hh), backHair: () => snakeBack(h), torso: () => snakeTorso({ suit }),
     legFn: (sd, d) => snakeLeg(sd, d, { suit, holster: op.holster }), armFn: (A, o2) => snakeArm(A, Object.assign({}, o2, { suit })),
-    noGlove: false, gloveC: ['#1e2024', '#121316'], headScale: 1.05,
-    L: { u: 16, f: 30, hand: 'fist' }, R: { u: -14, f: -10, hand: 'fist' }, legs: [5, -5],
+    noGlove: false, gloveC: [GL, GLS], headScale: 0.92,
+    L: { u: 16, f: 30, hand: 'fist' }, R: { u: -12, f: -6, hand: 'fist' }, legs: [6, -6],
     mid: op.gun === false ? null : snakeGun,
-  }, op, { head: h }));
+  }, op, { head: h });
+  return linkFigure(fistsToGloves(base));
 }
-const OLD_SUIT = ['#4e524c', '#363a36', '#727870', '#262a26'];
+function snakeBackView(op = {}) {
+  const h = Object.assign({ age: 'adulto' }, op.head || {}), suit = op.suit;
+  return linkFigure(fistsToGloves(Object.assign({
+    headFn: () => snakeHeadBack(h), torso: () => snakeTorsoBack({ suit }),
+    legFn: (sd, d) => snakeLeg(sd, d, { suit, back: true }), armFn: (A, o2) => snakeArm(A, Object.assign({}, o2, { suit })),
+    noGlove: false, gloveC: [GL, GLS], headScale: 0.92,
+    L: { u: 12, f: 6, hand: 'fist' }, R: { u: -12, f: -6, hand: 'fist' }, legs: [6, -6],
+  }, op, { head: h })));
+}
+const OLD_SUIT = ['#3e423e', '#2a2e2a', '#686e66', '#1c201c', '#4a4e48', '#343832'];
 const oldSnake = (op = {}) => snake(Object.assign({ suit: OLD_SUIT }, op, { head: Object.assign({ age: 'viejo', brow: 'soft', bandana: false }, op.head || {}) }));
 
 // ---------- fondos ----------
@@ -258,12 +331,6 @@ function bgCemetery(T = 0) {
 
 // ---------- fotos para aprobar ----------
 const SVGW = (s) => `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${s}</svg>`;
-function stillHook(T = 2) {
-  _uid = 0;
-  let s = bgBase(T) + ell(560, 1660, 170, 18, '#000', 0, OUT, 'opacity=".4"') + place(snake({ head: { sway: 0.4 } }), 560, 1660, 1000);
-  s += nameBanner(T, -1, 540, 220, 'SOLID SNAKE', 640) + gameTitle2(T, -1, 540, 420, 'METAL', 'GEAR', [[-140, -8, 26], [-20, -8, 38], [110, -8, 22], [-60, 104, 30], [50, 104, 22]]);
-  return SVGW(s);
-}
 function stillBaby(T = 9) {
   _uid = 0;
   let s = bgLab(T);
@@ -279,12 +346,50 @@ function stillOld(T = 3) {
   s += chip2(T, 1, 540, 300, 'OLD SNAKE', '42 años', 360);
   return SVGW(s);
 }
+// ---------- Shadow Moses de noche: luna, montañas nevadas, hangar con nieve, torre con reflectores, malla, helipuerto nevado ----------
+function bgMoses(T = 0) {
+  let s = sky3('#081020', '#14243c', '#2a3c58');
+  for (let i = 0; i < 40; i++) s += circ((hsh(i, 3) * 1080).toFixed(0), (hsh(i, 4) * 900).toFixed(0), (1 + hsh(i, 6) * 1.6).toFixed(1), '#dfe8ff', 0, OUT, `opacity="${(0.3 + hsh(i, 8) * 0.5).toFixed(2)}"`);
+  s += circ(860, 220, 70, '#e8eef4', 0) + circ(860, 220, 110, '#e8eef4', 0, OUT, 'opacity=".08"') + circ(840, 206, 12, '#c8d0da', 0, OUT, 'opacity=".6"') + circ(882, 236, 8, '#c8d0da', 0, OUT, 'opacity=".6"');
+  // montañas (capa lejana)
+  const M = [[-40, 1180, 200, 860, 420], [300, 1180, 520, 820, 760], [640, 1180, 860, 880, 1120]];
+  for (const [x0, y0, xp, yp, x1] of M) s += o(`M ${x0} ${y0} L ${xp} ${yp} L ${x1} ${y0} Z`, '#3a4e6a', 3) + o(`M ${xp - 46} ${yp + 64} L ${xp} ${yp} L ${xp + 46} ${yp + 64} L ${xp + 20} ${yp + 50} L ${xp} ${yp + 70} L ${xp - 22} ${yp + 50} Z`, '#e8f0f8', 2.4);
+  // hangar con techo curvo nevado y portón (capa media)
+  s += o('M 500 1250 L 500 1060 C 620 980 940 980 1080 1040 L 1080 1250 Z', '#34465e', 4) + o('M 500 1066 C 620 986 940 986 1080 1046 L 1080 1064 C 940 1006 620 1006 500 1084 Z', '#eef4fa', 3) +
+    o('M 640 1250 L 640 1120 L 900 1120 L 900 1250 Z', '#26344a', 4) + [...Array(6)].map((_, i) => ln(`M 640 ${1140 + i * 20} L 900 ${1140 + i * 20}`, '#1a2638', 3)).join('');
+  // torre de vigilancia con dos reflectores que barren y luz roja
+  const tx = 200;
+  s += ln(`M ${tx - 50} 1270 L ${tx - 24} 760 M ${tx + 50} 1270 L ${tx + 24} 760 M ${tx - 44} 1140 L ${tx + 44} 1000 M ${tx + 44} 1140 L ${tx - 44} 1000 M ${tx - 36} 1000 L ${tx + 36} 1000 M ${tx - 30} 880 L ${tx + 30} 880`, '#2a3646', 9);
+  s += o(`M ${tx - 64} 720 L ${tx + 64} 720 L ${tx + 64} 770 L ${tx - 64} 770 Z`, '#2e3a4a', 4) + circ(tx, 700, 10, '#ff3a2a', 3) + circ(tx, 700, 24, '#ff3a2a', 0, OUT, 'opacity=".25"');
+  for (const [k, ph] of [[1, 0], [-1, 2]]) { const gid = uid('rf'), ang = 90 + k * 30 + 14 * Math.sin(T * 0.6 + ph);
+    s += `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff6d8" stop-opacity=".45"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></linearGradient></defs>`;
+    s += g(`translate(${tx + k * 40} 745) rotate(${ang.toFixed(2)})`, f('M 0 -10 L 620 -110 L 620 110 L 0 10 Z', `url(#${gid})`)) + circ(tx + k * 40, 745, 13, '#fff6d8', 3); }
+  // malla con postes
+  const fy = 1160, fh = 110;
+  let mesh = ''; for (let x = -200; x < 1200; x += 26) mesh += `M ${x} ${fy} l ${fh} ${fh} M ${x + fh} ${fy} l ${-fh} ${fh} `;
+  s += clip(uid('ms'), `M 0 ${fy} L 1080 ${fy} L 1080 ${fy + fh} L 0 ${fy + fh} Z`, ln(mesh, '#6a7a90', 1.4, 'opacity=".5"'));
+  for (let x = 20; x < 1080; x += 160) s += o(`M ${x - 5} ${fy - 10} L ${x + 5} ${fy - 10} L ${x + 5} ${fy + fh} L ${x - 5} ${fy + fh} Z`, '#3a4658', 2.4);
+  s += ln(`M 0 ${fy} L 1080 ${fy}`, '#4a5668', 3);
+  // helipuerto nevado con la H amarilla en perspectiva (capa de enfrente)
+  s += rect(0, 1270, 1080, 650, '#dde6ee') + ln('M 0 1272 L 1080 1272', OUT, 4) + f('M 0 1272 L 1080 1272 L 1080 1330 L 0 1330 Z', '#b8c6d4', 'opacity=".6"');
+  s += ell(700, 1620, 330, 90, 'none', 4, '#e2c050') + g('translate(700 1620) scale(1 .3)', f('M -120 -110 L -70 -110 L -70 -25 L 70 -25 L 70 -110 L 120 -110 L 120 110 L 70 110 L 70 25 L -70 25 L -70 110 L -120 110 Z', '#e2c050', 'opacity=".9"'));
+  for (let i = 0; i < 14; i++) s += ell((hsh(i, 11) * 1080).toFixed(0), (1300 + hsh(i, 12) * 600).toFixed(0), 40 + hsh(i, 13) * 50, 6, '#ffffff', 0, OUT, 'opacity=".8"');
+  return s + snow(T, 46);
+}
+function stillHook(T = 2) {
+  _uid = 0;
+  let s = bgMoses(T) + ell(540, 1690, 170, 18, '#000', 0, OUT, 'opacity=".25"') + place(snake({ head: { T, wind: 0.9 }, L: { u: 24, f: 160, hand: 'fist' }, mid: (AL) => { const c = add(AL.wr, dirA(AL.fAng), 26); return g(`translate(${c[0].toFixed(1)} ${c[1].toFixed(1)}) rotate(${(AL.fAng + 60).toFixed(1)}) scale(1 -1)`, pistolSide(1.0)); } }), 540, 1690, 1120);
+  s += nameBanner(T, -1, 540, 200, 'SOLID SNAKE', 640) + gameTitle2(T, -1, 540, 400, 'METAL', 'GEAR', [[-140, -8, 26], [-20, -8, 38], [110, -8, 22], [-60, 104, 30], [50, 104, 22]]);
+  return SVGW(s);
+}
+function stillFront(T = 2) { _uid = 0; return SVGW(bgMoses(T) + ell(540, 1800, 170, 18, '#000', 0, OUT, 'opacity=".25"') + place(snake({ head: { T, wind: 0.9 }, L: { u: 10, f: 6, hand: 'fist' } }), 540, 1800, 1500)); }
+function stillBackV(T = 2) { _uid = 0; return SVGW(bgMoses(T) + ell(540, 1800, 170, 18, '#000', 0, OUT, 'opacity=".25"') + place(snakeBackView({ head: { T } }), 540, 1800, 1500)); }
+function stillFace(T = 2) { _uid = 0; return SVGW(bgMoses(T) + place(snake({ head: { T, wind: 0.9 } }), 540, 5900, 6000)); }
 function stillCover(T = 2) {
   _uid = 0;
-  let s = bgBase(T) + ell(540, 1800, 200, 20, '#000', 0, OUT, 'opacity=".4"');
-  // pose de acción: pistola arriba, lista, en su mano derecha; la otra mano abierta hacia adelante
-  s += place(snake({ head: { sway: 0.8, brow: 'angry' }, L: { u: 40, f: 170, hand: 'fist' }, R: { u: -24, f: 30, hand: 'fist' }, legs: [12, -12],
-    mid: (AL) => { const c = add(AL.wr, dirA(AL.fAng), 26); return g(`translate(${c[0].toFixed(1)} ${c[1].toFixed(1)}) rotate(${(AL.fAng + 60).toFixed(1)}) scale(1 -1)`, pistolSide(1.0)); } }), 540, 1800, 1180);
-  s += title(540, 250, 104, '¿Y SI NACIERAS', '#fbf6ec', 16) + title(540, 370, 120, 'COMO SNAKE?', '#f2c230', 18);
+  let s = bgMoses(T) + ell(540, 1860, 200, 20, '#000', 0, OUT, 'opacity=".3"');
+  s += place(snake({ head: { T, wind: 1, brow: 'angry' }, L: { u: 24, f: 160, hand: 'fist' }, R: { u: -20, f: 24, hand: 'fist' }, legs: [10, -10],
+    mid: (AL) => { const c = add(AL.wr, dirA(AL.fAng), 26); return g(`translate(${c[0].toFixed(1)} ${c[1].toFixed(1)}) rotate(${(AL.fAng + 60).toFixed(1)}) scale(1 -1)`, pistolSide(1.0)); } }), 540, 1860, 1420);
+  s += title(540, 230, 96, '¿Y SI NACIERAS', '#fbf6ec', 16) + title(540, 340, 96, 'COMO', '#fbf6ec', 16) + title(540, 470, 118, 'SOLID SNAKE?', '#f2c230', 18);
   return SVGW(s);
 }

@@ -237,6 +237,29 @@ En toda la ropa: silueta limpia en hombros y cadera, nada flotando, y las armas 
 - un cuadro cada 3 s del MP4;
 - revisar que **los pies no se deslicen** al caminar.
 
+## 6c. Comparar con el personaje real (pedido del usuario, dic. 2026)
+
+Así lo hacía la otra IA que le gustó al usuario, y así se hace desde Solid Snake.
+
+1. **Foto de referencia.** Antes de dibujar, consigue una imagen oficial del personaje:
+   - pídesela al usuario, o búscala;
+   - guárdala en `referencias_privadas/` (ignorada por git);
+   - **nunca la subas a GitHub.**
+2. **Dibuja copiando la ropa pieza por pieza:** colores, cuello, placas, correas, bolsas, fundas, rodilleras, botas y guantes. Usa nuestros trazos y nuestra forma de dibujar, nunca la imagen.
+3. **Proporciones más realistas:**
+   - `headScale` de 0.9 a 0.95 (no 1.05);
+   - hombros anchos en los héroes;
+   - cara angulosa con **sombra dura de un lado** (cel), cejas pesadas, ojos entrecerrados y boca seria si el personaje es serio.
+4. **Fotos del personaje:**
+   - **de frente**, en grande (`stillFront`);
+   - **de espalda** (`stillBackV`), con cabeza, torso y piernas de espalda; la funda cambia de lado;
+   - **acercamiento de la cara** (`stillFace`).
+5. **Hoja «JUEGO vs NUESTRA»:** la foto de referencia junto a las tres anteriores.
+   - Va en el scratchpad y no se sube.
+   - Revísala tú y mándasela al usuario con las fotos de las escenas.
+
+Ejemplo completo: `borninlore/snake/src/snake.js`, con `snakeHead`, `snakeHeadBack`, `snakeTorso`, `snakeTorsoBack`, `snakeLeg` (`back`), `snakeArm` (franjas y correas) y `fistsToGloves` (puños con guante completo).
+
 ## 7. Revisión (lo que el usuario más reclama)
 
 Cada toma se revisa **en grande**: cuadros de 432 px o más de ancho, de 3 en 3, **nunca solo la hoja de miniaturas**. En cada una:
