@@ -253,6 +253,39 @@ function snakeBackView(op = {}) {
 const OLD_SUIT = ['#3e423e', '#2a2e2a', '#686e66', '#1c201c', '#4a4e48', '#343832'];
 const oldSnake = (op = {}) => snake(Object.assign({ suit: OLD_SUIT }, op, { head: Object.assign({ age: 'viejo', brow: 'soft', bandana: false }, op.head || {}) }));
 
+
+// ---------- presentación con personalidad (pedido del usuario: nada de listón rojo genérico) ----------
+// Snake: placa militar (dog tag) colgando de su cadena con el nombre estampado, y el título del juego en letras
+// de esténcil militar color caqui con puentes, como pintado sobre una caja de equipo. Nada de logos oficiales.
+function dogTag(T, at, x, y, name, sub) {
+  const k = popS(T, at, 0.35); if (k <= 0.001) return '';
+  const sw = Math.sin(T * 1.6) * 2.5; // se mece un poco en su cadena
+  const gid = uid('dt'), W = 660, H = 200;
+  let c = '';
+  for (let i = 0; i <= 26; i++) { const u = i / 26, cx = -W * 0.36 + u * W * 0.72, cy = -H / 2 - 10 - Math.sin(u * Math.PI) * 120; c += circ(cx.toFixed(1), cy.toFixed(1), 7, '#9aa2ac', 2, '#3a3e44'); }
+  let t = `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef2f6"/><stop offset=".45" stop-color="#b8c0ca"/><stop offset="1" stop-color="#7e8894"/></linearGradient></defs>`;
+  const D = `M ${-W / 2 + 40} ${-H / 2} L ${W / 2 - 40} ${-H / 2} C ${W / 2 - 8} ${-H / 2} ${W / 2} ${-H / 2 + 16} ${W / 2} ${-H / 2 + 48} L ${W / 2} ${H / 2 - 48} C ${W / 2} ${H / 2 - 16} ${W / 2 - 8} ${H / 2} ${W / 2 - 40} ${H / 2} L ${-W / 2 + 40} ${H / 2} C ${-W / 2 + 8} ${H / 2} ${-W / 2} ${H / 2 - 16} ${-W / 2} ${H / 2 - 48} L ${-W / 2} 18 L ${-W / 2 + 16} 0 L ${-W / 2} -18 L ${-W / 2} ${-H / 2 + 48} C ${-W / 2} ${-H / 2 + 16} ${-W / 2 + 8} ${-H / 2} ${-W / 2 + 40} ${-H / 2} Z`;
+  t += o(D, `url(#${gid})`, 7, '#2a2e34') + ln(`M ${-W / 2 + 46} ${-H / 2 + 14} L ${W / 2 - 46} ${-H / 2 + 14}`, '#ffffff', 4, 'opacity=".7"');
+  t += circ(-W * 0.36, -H / 2 + 30, 13, '#5a626c', 4, '#2a2e34') + circ(W * 0.36, -H / 2 + 30, 13, '#5a626c', 4, '#2a2e34');
+  // letras estampadas: sombra hundida + relieve claro
+  const st = (txt, yy, size, ls) => `<text x="2" y="${yy + 3}" text-anchor="middle" font-family="Lilita,sans-serif" font-size="${size}" fill="#2a2e34" letter-spacing="${ls}" opacity=".85">${txt}</text>` +
+    `<text x="0" y="${yy}" text-anchor="middle" font-family="Lilita,sans-serif" font-size="${size}" fill="#4a525c" stroke="#e8edf2" stroke-width="1.6" letter-spacing="${ls}">${txt}</text>`;
+  t += st(name, 30, 84, 4) + st(sub, 78, 26, 8);
+  return `<g transform="translate(${x} ${y}) rotate(${(-2 + sw).toFixed(2)}) scale(${k.toFixed(3)})" opacity="${cl(k * 1.4).toFixed(2)}">${c}${t}</g>`;
+}
+function stencilTitle(T, at, x, y, txt, size = 150) {
+  const k = popS(T, at, 0.3); if (k <= 0.001) return '';
+  const mid = uid('stm'), w = txt.length * size * 0.62;
+  let m = `<mask id="${mid}"><rect x="${-w}" y="${-size}" width="${2 * w}" height="${2 * size}" fill="#fff"/>`;
+  m += `<rect x="${-w}" y="${(-size * 0.06).toFixed(1)}" width="${2 * w}" height="${(size * 0.06).toFixed(1)}" fill="#000"/>`; // puente del esténcil
+  m += '</mask>';
+  const tx = (fill, stroke, sw) => `<text x="0" y="${size * 0.36}" text-anchor="middle" font-family="Lilita,sans-serif" font-size="${size}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round" paint-order="stroke" letter-spacing="10">${txt}</text>`;
+  const plate = o(`M ${-w / 2 - 50} ${-size * 0.62} L ${w / 2 + 50} ${-size * 0.62} L ${w / 2 + 50} ${size * 0.62} L ${-w / 2 - 50} ${size * 0.62} Z`, '#3e4a30', 6, '#141a10') +
+    ln(`M ${-w / 2 - 36} ${-size * 0.5} L ${w / 2 + 36} ${-size * 0.5} M ${-w / 2 - 36} ${size * 0.5} L ${w / 2 + 36} ${size * 0.5}`, '#c8b88a', 4, 'stroke-dasharray="22 12" opacity=".7"') +
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => circ((a * (w / 2 + 34)).toFixed(1), (b * size * 0.46).toFixed(1), 7, '#8a9078', 2, '#141a10')).join('');
+  return `<g transform="translate(${x} ${y}) rotate(-2) scale(${k.toFixed(3)})" opacity="${cl(k * 1.4).toFixed(2)}">${plate}<defs>${m}</defs><g mask="url(#${mid})">${tx('#d8c896', '#141a10', 12)}</g></g>`;
+}
+
 // ---------- fondos ----------
 // base militar de noche: cielo, hangares, torre con reflector que barre, malla ciclónica, cajas, piso mojado, neblina
 function bgBase(T = 0) {
@@ -403,7 +436,7 @@ function bgMoses(T = 0) {
 function stillHook(T = 2) {
   _uid = 0;
   let s = bgMoses(T) + ell(540, 1690, 170, 18, '#000', 0, OUT, 'opacity=".25"') + place(snake({ head: { T, wind: 0.9, gx: -2 }, L: { u: 72, f: 80, hand: 'fist' }, mid: (AL) => snakeGun(AL, 0) }), 650, 1690, 1060);
-  s += nameBanner(T, -1, 540, 200, 'SOLID SNAKE', 640) + gameTitle2(T, -1, 540, 400, 'METAL', 'GEAR', [[-140, -8, 26], [-20, -8, 38], [110, -8, 22], [-60, 104, 30], [50, 104, 22]]);
+  s += dogTag(T, -1, 540, 330, 'SOLID SNAKE', 'NOMBRE CLAVE · FOXHOUND') + stencilTitle(T, -1, 540, 560, 'METAL GEAR', 104);
   return SVGW(s);
 }
 function stillFront(T = 2) { _uid = 0; return SVGW(bgMoses(T) + ell(540, 1800, 170, 18, '#000', 0, OUT, 'opacity=".25"') + place(snake({ head: { T, wind: 0.9 }, gun: false, L: { u: 10, f: 6, hand: 'fist' } }), 540, 1800, 1500)); }

@@ -21,7 +21,13 @@ Escríbele al usuario siempre en **español sencillo**. Trabaja desde el celular
 - **Primera línea:** siempre «¿Qué pasaría si nacieras como X, de Y?», con el **adulto como se ve en el juego**. Cuando la voz dice «Serías un bebé…», corta a la cuna con la lista **LO QUE TIENES**.
 - **Personajes:** solo **protagonistas de videojuegos**. Si se proponen opciones, se dan 5 o 6, cada una con su gancho, y se dice cuál tendría más vistas en México.
 - **Infancia:** si el juego no la cuenta, **se inventa una creíble**. Lleva detalles chiquitos y un «guarda ese dato» que se cobre después. El usuario lo aprobó así. No se dice en voz alta que es inventada.
-- **Presentación del protagonista:** solo en la toma 1 va un **listón rojo** con su nombre (`nameBanner`) y el **título del juego en letras propias** rojas con gotas (`gameTitle2`). **Nunca el logo oficial**, porque es marca registrada. Los demás personajes llevan chips o tarjetas normales.
+- **Presentación del protagonista** (cambio pedido por el usuario en dic. 2026: «deja de ocupar ese listón rojo, dale más personalidad que corresponda al personaje»):
+  - En la toma 1 van el nombre y el título del juego en un **diseño propio que va con el personaje y su mundo**. **Ya no se usa el listón rojo** (`nameBanner`) ni las letras rojas con gotas (`gameTitle2`) en videos nuevos.
+  - Ejemplo de Snake: una **placa militar (dog tag)** colgando de su cadena con el nombre estampado y «NOMBRE CLAVE · FOXHOUND», y «METAL GEAR» en **letras de esténcil caqui sobre una placa verde olivo** con remaches. Son `dogTag` y `stencilTitle` en `borninlore/snake/src/snake.js`.
+  - Otras ideas: un pergamino o runas para un guerrero nórdico, una placa de policía para un policía, un cartel de «SE BUSCA» para un forajido, una pantalla de computadora para un hacker…
+  - **Nunca el logo oficial**, porque es marca registrada.
+  - Los demás personajes llevan chips o tarjetas normales.
+  - En `mix.py`, la función nueva va en la lista de los pops.
 - **Movimiento:** los personajes **hacen lo que dice la voz**: caminan, lanzan, jalan, golpean, caen, hacen magia, se transforman o se dan la mano. Una toma con el personaje parado y solo zoom de cámara **está rechazada**. El usuario dijo: «parecen solo imágenes».
 - **Nada de violencia gráfica:** una muerte o una masacre se cuenta con fuego, tarjetas en gris, un sello o un corte sobre la tarjeta.
 - **Voz:** «PARA VIDIOS 2» (`8q8DJ4QwjjobVYL3zvdZ`), modelo `eleven_v3`. Se genera **una sola vez**, cuando el usuario ya aprobó el guion y las fotos.
