@@ -17,7 +17,7 @@ Escríbele al usuario siempre en **español sencillo**. Trabaja desde el celular
 
 ## 1. Lo que el usuario pidió (no negociable)
 
-- **Duración:** unos **2 minutos**, de 300 a 360 palabras. Formato vertical 1080×1920 a 30 fps, con audio a **−14 LUFS**.
+- **Duración:** unos **2 minutos** (de 2:00 a 2:20), de 300 a 370 palabras. Ver la estructura del guion en la sección 1b. Formato vertical 1080×1920 a 30 fps, con audio a **−14 LUFS**.
 - **Primera línea:** siempre «¿Qué pasaría si nacieras como X, de Y?», con el **adulto como se ve en el juego**. Cuando la voz dice «Serías un bebé…», corta a la cuna con la lista **LO QUE TIENES**.
 - **Personajes:** solo **protagonistas de videojuegos**. Si se proponen opciones, se dan 5 o 6, cada una con su gancho, y se dice cuál tendría más vistas en México.
 - **Infancia:** si el juego no la cuenta, **se inventa una creíble**. Lleva detalles chiquitos y un «guarda ese dato» que se cobre después. El usuario lo aprobó así. No se dice en voz alta que es inventada.
@@ -26,6 +26,32 @@ Escríbele al usuario siempre en **español sencillo**. Trabaja desde el celular
 - **Nada de violencia gráfica:** una muerte o una masacre se cuenta con fuego, tarjetas en gris, un sello o un corte sobre la tarjeta.
 - **Voz:** «PARA VIDIOS 2» (`8q8DJ4QwjjobVYL3zvdZ`), modelo `eleven_v3`. Se genera **una sola vez**, cuando el usuario ya aprobó el guion y las fotos.
 - **Aprobaciones, en este orden:** guion → fotos (inicio, bebé, 2 o 3 escenas y portada) → voz → video. **Pregunta antes de gastar créditos.**
+
+## 1b. Estructura del guion (pedida por el usuario, dic. 2026)
+
+El usuario trajo el guion de Solid Snake (`borninlore/snake/guion.md`) y pidió **usar esta estructura en los videos que sigan**, porque así le salen mejor.
+
+**Orden de los párrafos.** Cada párrafo es una toma o un grupo de tomas:
+
+1. **Gancho, solo:** «¿Qué pasaría si nacieras como X, de Y?»
+2. **Bebé y lista:** «Serías un bebé en [lugar]. Sin [objeto famoso 1]. Sin [objeto famoso 2]. Ni siquiera [objeto famoso 3].»
+   - La lista LO QUE TIENES son **las cosas por las que los fans lo reconocen** (su arma, su prenda, su truco), que de bebé todavía no tiene.
+3. **Origen y «Recuérdalo»:** de dónde viene (padres o creadores). El «Recuérdalo» va **en los primeros 30 s** y se cobra con las mismas palabras más adelante, por ejemplo «el de la incubadora».
+4. **Nombre y entrenamiento:** su nombre real, quién lo entrena y cómo recibe su nombre famoso.
+5. **Un párrafo por juego o época, en orden.** Cada uno lleva:
+   - el **lugar con su nombre** (Outer Heaven, Shadow Moses…);
+   - a quién conoce y **qué es para él** (amigo, sobrina del coronel, el que lo tortura…);
+   - **un detalle concreto que los fans reconocen**, por ejemplo «con un encendedor y un aerosol».
+6. **Caída o precio:** envejece, lo traicionan o pierde algo. Luego viene la última misión.
+7. **Cierre con su mentor, padre o rival:** cómo termina esa relación.
+8. **«Nada mal para un bebé [lo del inicio].»** Después van **3 logros**, que son la lista final con ✓.
+
+**Reglas de estilo:**
+- Frases cortas, en segunda persona («tú»).
+- **Muchos nombres propios y datos exactos** de los juegos. Es mejor un dato real que una frase bonita.
+- La infancia va en una o dos frases. Si el juego no la cuenta, se inventa algo breve y creíble.
+- Las muertes se cuentan, pero no se muestran (sección 1).
+- **Largo:** de 330 a 370 palabras (de 2:10 a 2:20). El usuario aceptó que dure un poco más que antes con esta estructura.
 
 ## 2. Arrancar un video nuevo
 
