@@ -1,0 +1,10 @@
+# Original=Como suena (mismo número de palabras)
+Solid Snake=Sólid Snéik
+Snake=Snéik
+Big Boss=Big Bos
+FOXHOUND=Fóxjaund
+Outer Heaven=Áuter Jéven
+Metal Gear=Métal Guír
+Grey Fox=Grei Fox
+Liquid=Lícuid
+Otacon=Ótacon
