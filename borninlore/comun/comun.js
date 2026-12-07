@@ -69,13 +69,13 @@ function nameBanner(T, at, x, y, name, w = 560) {
   b += `<text x="0" y="${n * 0.72}" text-anchor="middle" font-family="Lilita,sans-serif" font-size="${n * 2}" fill="#fbf6ec" stroke="#3a0c0a" stroke-width="12" stroke-linejoin="round" paint-order="stroke" letter-spacing="6">${name}</text>`;
   return `<g transform="translate(${x} ${y}) rotate(-3) scale(${k.toFixed(3)})" opacity="${cl(k * 1.4).toFixed(2)}">${b}</g>`;
 }
-function gameTitle2(T, at, x, y, w1, w2) {
+function gameTitle2(T, at, x, y, w1, w2, drops) { // drops opcional: [[dx, dy, largo], …] para palabras cortas
   const k = popS(T, at, 0.3); if (k <= 0.001) return '';
   const q = pr(T, at + 0.2, 1.2); // las gotas escurren poco a poco
   const word = (txt, yy, size) => `<text x="0" y="${yy}" text-anchor="middle" font-family="Lilita,sans-serif" font-size="${size}" fill="#c81e1e" stroke="#120808" stroke-width="16" stroke-linejoin="round" paint-order="stroke" letter-spacing="4">${txt}</text>` +
     `<text x="0" y="${yy}" text-anchor="middle" font-family="Lilita,sans-serif" font-size="${size}" fill="none" stroke="#f06050" stroke-width="2" letter-spacing="4" opacity=".6">${txt}</text>`;
   let d = '';
-  for (const [dx, dy, L] of [[-176, -8, 26], [-38, -8, 38], [104, -8, 22], [214, -8, 32], [-58, 104, 30], [46, 104, 22]])
+  for (const [dx, dy, L] of (drops || [[-176, -8, 26], [-38, -8, 38], [104, -8, 22], [214, -8, 32], [-58, 104, 30], [46, 104, 22]]))
     d += o(`M ${dx - 7} ${dy} L ${dx + 7} ${dy} L ${dx + 6} ${dy + L * q} C ${dx + 9} ${dy + L * q + 12} ${dx - 9} ${dy + L * q + 12} ${dx - 6} ${dy + L * q} Z`, '#c81e1e', 3, '#120808');
   return `<g transform="translate(${x} ${y}) scale(${k.toFixed(3)})" opacity="${cl(k * 1.4).toFixed(2)}">${d}${word(w1, 0, 120)}${word(w2, 112, 120)}</g>`;
 }
