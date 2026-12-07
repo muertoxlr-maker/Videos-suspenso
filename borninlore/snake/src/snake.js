@@ -202,9 +202,25 @@ function snakeArm(A, op = {}) {
 // pistola en el puño: el cañón sigue la línea del antebrazo (más un giro opcional), la corredera centrada sobre el puño,
 // la empuñadura dentro del puño y asomando hacia el cuerpo; el puño (guante) se dibuja encima
 const snakeGun = (A, tilt = 0, k = 1.0) => {
-  const c = add(A.wr, dirA(A.fAng), 24), th = A.fAng + 90 + tilt, r = (th + 90) * Math.PI / 180;
-  const inward = A.side < 0 ? 1 : -1, flip = Math.cos(r) * inward >= 0 ? 1 : -1;
-  return g(`translate(${c[0].toFixed(1)} ${c[1].toFixed(1)}) rotate(${th.toFixed(1)}) scale(1 ${flip})`, g('translate(22 5)', pistolSide(k)));
+  // mano de perfil que ENVUELVE la empuñadura (guante negro): dedos alrededor del frente de la empuñadura,
+  // índice estirado sobre el armazón (fuera del gatillo), pulgar alto al costado; la muñeca sale por detrás
+  // de la empuñadura y el cañón sigue la línea del antebrazo, como al sostenerla de verdad.
+  const th = A.fAng + 90 + tilt, rad = th * Math.PI / 180;
+  const gy = [-Math.sin(rad), Math.cos(rad)]; // hacia dónde queda la empuñadura con flip = 1
+  const inward = A.side < 0 ? 1 : -1;
+  const flip = Math.abs(gy[1]) > 0.35 ? (gy[1] > 0 ? 1 : -1) : (gy[0] * inward >= 0 ? 1 : -1); // empuñadura hacia el piso; si queda de lado, hacia el cuerpo
+  const W = [-15, 14]; // muñeca en el sistema del arma (detrás de la empuñadura, a media altura)
+  const wx = (W[0] - 2) * k, wy = (W[1] - 18) * k * flip;
+  const tx = A.wr[0] - (wx * Math.cos(rad) - wy * Math.sin(rad)), ty = A.wr[1] - (wx * Math.sin(rad) + wy * Math.cos(rad));
+  const H = GL, HS = GLS, HL = '#3a3e46';
+  let h = '';
+  h += o('M -24 6 C -24 -2 -16 -8 -6 -8 L 10 -6 C 16 -4 18 2 17 10 L 16 32 C 14 42 0 46 -10 42 C -20 38 -26 22 -24 6 Z', H, 2.4); // dorso y palma alrededor de la empuñadura
+  h += ln('M -16 0 C -10 -4 0 -5 8 -3', HL, 1.6) + f('M -2 -4 L 14 -4 L 15 34 L 2 38 Z', HS, 'opacity=".6"');
+  for (const [y, w] of [[25, 12], [31, 12], [37, 10]]) h += o(`M 10 ${y - 2.6} L ${10 + w} ${y - 2.4} C ${14 + w} ${y - 2} ${14 + w} ${y + 3} ${10 + w} ${y + 3.2} L 10 ${y + 3} Z`, H, 1.8) + ln(`M ${8 + w} ${y - 1} L ${8 + w} ${y + 2}`, HL, 1.2); // tres dedos doblados bajo el guardamonte
+  h += o('M 10 1 L 40 1.5 C 44 2 44 7 40 7.5 L 10 8 Z', H, 1.8) + ln('M 24 2.5 L 24 6.5 M 33 2.5 L 33 6.5', HL, 1.2); // índice estirado sobre el armazón
+  h += o('M -6 -8 C 4 -12 18 -11 26 -9 C 30 -8 30 -3 26 -2 C 16 -2 4 -2 -4 -1 Z', H, 1.8) + ln('M 6 -7 C 14 -8 20 -8 24 -6', HL, 1.3); // pulgar alto al costado
+  h += o('M -30 4 L -18 0 L -14 30 L -28 34 Z', '#2a2e34', 2) + ln('M -27 10 L -17 8 M -26 26 L -16 24', HL, 1.2); // puño del guante en la muñeca
+  return g(`translate(${tx.toFixed(1)} ${ty.toFixed(1)}) rotate(${th.toFixed(1)}) scale(1 ${flip})`, pistolSide(k) + g(`scale(${k}) translate(-2 -18)`, h));
 };
 // puños con guante negro completo (el puño de la skill trae dedos de piel)
 const gloveFist = (A) => lFist(A, GL, GLS, true, [GL, GLS]);
@@ -222,6 +238,7 @@ function snake(op = {}) {
     L: { u: 16, f: 30, hand: 'fist' }, R: { u: -12, f: -6, hand: 'fist' }, legs: [6, -6],
     mid: op.gun === false ? null : (AL) => snakeGun(AL),
   }, op, { head: h });
+  if (base.mid && base.L) base.L = Object.assign({}, base.L, { hand: 'none' }); // la mano que agarra la pistola la dibuja snakeGun
   return linkFigure(fistsToGloves(base));
 }
 function snakeBackView(op = {}) {
@@ -385,18 +402,18 @@ function bgMoses(T = 0) {
 }
 function stillHook(T = 2) {
   _uid = 0;
-  let s = bgMoses(T) + ell(540, 1690, 170, 18, '#000', 0, OUT, 'opacity=".25"') + place(snake({ head: { T, wind: 0.9 }, L: { u: 22, f: 174, hand: 'fist' }, mid: (AL) => snakeGun(AL, -6) }), 540, 1690, 1120);
+  let s = bgMoses(T) + ell(540, 1690, 170, 18, '#000', 0, OUT, 'opacity=".25"') + place(snake({ head: { T, wind: 0.9, gx: -2 }, L: { u: 72, f: 80, hand: 'fist' }, mid: (AL) => snakeGun(AL, 0) }), 650, 1690, 1060);
   s += nameBanner(T, -1, 540, 200, 'SOLID SNAKE', 640) + gameTitle2(T, -1, 540, 400, 'METAL', 'GEAR', [[-140, -8, 26], [-20, -8, 38], [110, -8, 22], [-60, 104, 30], [50, 104, 22]]);
   return SVGW(s);
 }
-function stillFront(T = 2) { _uid = 0; return SVGW(bgMoses(T) + ell(540, 1800, 170, 18, '#000', 0, OUT, 'opacity=".25"') + place(snake({ head: { T, wind: 0.9 }, L: { u: 10, f: 6, hand: 'fist' } }), 540, 1800, 1500)); }
+function stillFront(T = 2) { _uid = 0; return SVGW(bgMoses(T) + ell(540, 1800, 170, 18, '#000', 0, OUT, 'opacity=".25"') + place(snake({ head: { T, wind: 0.9 }, gun: false, L: { u: 10, f: 6, hand: 'fist' } }), 540, 1800, 1500)); }
 function stillBackV(T = 2) { _uid = 0; return SVGW(bgMoses(T) + ell(540, 1800, 170, 18, '#000', 0, OUT, 'opacity=".25"') + place(snakeBackView({ head: { T } }), 540, 1800, 1500)); }
 function stillFace(T = 2) { _uid = 0; return SVGW(bgMoses(T) + place(snake({ head: { T, wind: 0.9 } }), 540, 5900, 6000)); }
 function stillCover(T = 2) {
   _uid = 0;
   let s = bgMoses(T) + ell(540, 1860, 200, 20, '#000', 0, OUT, 'opacity=".3"');
-  s += place(snake({ head: { T, wind: 1, brow: 'angry' }, L: { u: 22, f: 174, hand: 'fist' }, R: { u: -20, f: 24, hand: 'fist' }, legs: [10, -10],
-    mid: (AL) => snakeGun(AL, -6) }), 540, 1860, 1420);
+  s += place(snake({ head: { T, wind: 1, brow: 'angry' }, L: { u: 72, f: 80, hand: 'fist' }, R: { u: -20, f: 24, hand: 'fist' }, legs: [10, -10],
+    mid: (AL) => snakeGun(AL, 0) }), 660, 1860, 1300);
   s += title(540, 230, 96, '¿Y SI NACIERAS', '#fbf6ec', 16) + title(540, 340, 96, 'COMO', '#fbf6ec', 16) + title(540, 470, 118, 'SOLID SNAKE?', '#f2c230', 18);
   return SVGW(s);
 }

@@ -129,11 +129,12 @@ Carga de scripts en `anim.html`, en este orden:
 
   Para otro color del mismo personaje se reemplazan los colores en el texto SVG (`toBlue` para Sub-Zero, `zskin` para zombis). Solo vale para variantes del mismo diseño.
 - **Lado de cada cosa:** el personaje mira a la cámara, así que **su mano derecha queda a la izquierda de la pantalla** (`L`). Revisa qué mano usa (Leon es diestro), de qué lado le cae el pelo y dónde lleva el cuchillo.
-- **Armas en la mano** (pedido del usuario: «la sostiene muy antinatural»): el cañón **sigue la línea del antebrazo**, la corredera va centrada sobre el puño, la empuñadura queda **dentro del puño** y el puño se dibuja encima. Hay dos poses que se ven bien:
-  - arriba junto al hombro, con el antebrazo vertical;
-  - abajo junto a la pierna, apuntando al piso.
-
-  Nunca de lado, saliendo del puño en diagonal. Ver `snakeGun` en `borninlore/snake/src/snake.js`.
+- **Armas en la mano.** El usuario lo pidió dos veces: «la sostiene muy antinatural».
+  - **No uses el puño de frente** (`lFist`) con el arma pegada: se ve mal.
+  - Dibuja **la mano de perfil envolviendo la empuñadura**: el pulgar alto al costado, el índice estirado sobre el armazón y tres dedos doblados bajo el guardamonte. La muñeca sale por detrás de la empuñadura.
+  - **Pose que funciona:** apuntando de lado, con el brazo extendido y el cañón siguiendo la línea del antebrazo. La empuñadura va hacia el piso.
+  - Si el personaje está parado sin disparar, el arma va **en su funda**.
+  - Ver `snakeGun` en `borninlore/snake/src/snake.js`. La mano que agarra se quita del rig (`hand: 'none'`).
 - **Objetos:** se dibujan **de perfil** para que se reconozcan, como la pistola (`pistolSide`) o el kunai. Lo que se agarra va en `mid`, para que el puño quede encima.
 - **El niño de la skill** (`kid` de `chars.js`) trae dos errores:
   - **no tiene brazos** si no se los pides;
