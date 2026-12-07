@@ -26,7 +26,7 @@ AU = C / "audio"; AU.mkdir(exist_ok=True)
 VOZ, MODELO = "8q8DJ4QwjjobVYL3zvdZ", "eleven_v3"
 
 guion = (C / "guion.md").read_text()
-texto = guion.split("## Narración completa", 1)[1].strip() + "\n"
+texto = guion.split("## Narración completa", 1)[1].split("\n## ", 1)[0].strip() + "\n"
 (AU / "script_text.txt").write_text(texto)
 pares = []
 fon = AU / "fonetica.txt"
