@@ -156,6 +156,61 @@ Los ejemplos completos están en `borninlore/scorpion/anim/motion.js`:
   Los sonidos propios del video (fuego, hielo, rugido, espada…) se agregan en la sección marcada. Para un sonido nuevo, como un disparo, se genera con `POST /v1/sound-generation` de ElevenLabs con un texto corto, por ejemplo «single pistol gunshot, close, dry»; cuesta pocos créditos.
 - **Subtítulos** a la altura del pecho (y = 1200). En `make_ass.py`, `Y=[(inicio, fin, altura)]` los baja o sube donde tapan la **cara del bebé, de un niño o una tarjeta**. Revisa siempre la toma del bebé, la del niño y las de tarjetas; casi siempre van en 1640 a 1790.
 
+## 6b. Más detalle en personajes y movimiento (skill «personaje detallado», dic. 2026)
+
+El usuario mandó la skill «Personaje detallado con código» para subir el nivel de detalle. La copia está en
+`personaje_detallado_referencia.md`. **Se usa su forma de detallar, no sus reglas de formato.** Siguen mandando:
+- protagonistas de videojuegos (ella pide personajes originales);
+- unos 2 minutos;
+- el gancho y la lista de la sección 1;
+- el sonido de la sección 6.
+
+**Ficha del personaje (va en `guion.md` antes de dibujar):**
+- paleta de 3 o 4 colores;
+- 3 rasgos que se reconozcan solo por la silueta;
+- cómo cambia en cada etapa: bebé, niño, joven, adulto y viejo.
+
+**Cara:**
+- mandíbula con forma clara;
+- ojos con párpado;
+- cejas con dirección;
+- nariz y boca con volumen;
+- sombra en mejillas, bajo la mandíbula y en el cuello;
+- pelo por mechones;
+- barba en dos capas: sombra base y luego trazos finos.
+
+**Ropa y equipo por capas,** cada capa en su propio `<g>`:
+1. Base con tres tonos: luz, medio y sombra.
+2. Costuras, paneles y cierres.
+3. Acolchados y hombreras.
+4. Correas con hebillas.
+5. Cinturón con **pocas bolsas grandes**, porque muchas chiquitas se ven cargadas.
+6. Rodilleras, guantes y botas con suela, talón y puntera.
+7. Brillo con degradado suave.
+
+En toda la ropa: silueta limpia en hombros y cadera, nada flotando, y las armas con agarre natural.
+
+**Más tomas y más cortas:**
+- de **30 a 45 tomas de 2 a 4 s** en lugar de 17 a 19;
+- cada toma con una acción concreta del personaje;
+- **menos del 25 % de los cuadros quietos**.
+
+**Movimiento con más vida:**
+- **Caminar:** el pie de apoyo **no se desliza**. Se queda fijo mientras el cuerpo avanza. El brazo se mueve al revés que la pierna, con un pequeño rebote del torso.
+- **Siempre vivo:** el pecho respira, el personaje **parpadea**, voltea la cabeza o mueve los ojos.
+- **Retraso en lo que cuelga:** pelo, tela, correas y bolsas siguen al cuerpo con un pequeño retraso (usa `kf` con unos 0.1 s de atraso).
+- **Acciones grandes:** primero el impulso, luego la acción y al final el asentamiento, con un ligero aplastar y estirar.
+- **Fondo:** 3 capas que se mueven a distinta velocidad (lejos, medio y cerca) y algo vivo, como humo, luces, pájaros o partículas.
+  - **Las luces solo cambian despacio, sin parpadear.** Así lo pide `CLAUDE.md`.
+
+**En pantalla:**
+- una etiqueta chiquita de edad en la esquina, por ejemplo «6 AÑOS»;
+- los sellos caen de escala 1.4 a 1 con un giro leve.
+
+**Revisión extra:**
+- un cuadro cada 3 s del MP4;
+- revisar que **los pies no se deslicen** al caminar.
+
 ## 7. Revisión (lo que el usuario más reclama)
 
 Cada toma se revisa **en grande**: cuadros de 432 px o más de ancho, de 3 en 3, **nunca solo la hoja de miniaturas**. En cada una:
