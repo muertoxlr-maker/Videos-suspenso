@@ -146,7 +146,7 @@ shot(S0('A Big Boss'), S0('Te retiras'), (T, t) => {
 // 14 · te retiras a Alaska con perros de trineo
 shot(S0('Te retiras'), S0('Pero el'), (T, t) => {
   let s = bgAlaska(T) + snow(T, 30);
-  s += SH(400, 1720) + place(breathe(sn(T, { gun: false, L: IDLE_L, R: { u: -40, f: -20, hand: 'open' }, head: { mouth: 'smile', wind: 0.3 } }), T), 400, 1720, 900);
+  s += SH(400, 1720) + place(breathe(sn(T, { gun: false, L: IDLE_L, R: IDLE_R, head: { mouth: 'smile', wind: 0.3 } }), T), 400, 1720, 900);
   for (let i = 0; i < 3; i++) { const x = ((T * 260 + i * 300) % 1500) - 200; s += g(`translate(${x.toFixed(0)} ${1800 + i * 30}) scale(1.3)`, sledDog(T + i, 1, i === 1 ? ['#7a5a3a', '#f0ece4'] : ['#5a5a62', '#f0ece4'])); }
   s += badge(T, A('Alaska') - 0.2, 'ALASKA') + stamp(T, A('retiras') - 0.1, 540, 420, 'RETIRADO', '#2a64a8', -6, 84);
   return push(s, t, 3, 1100);
@@ -155,9 +155,10 @@ shot(S0('Te retiras'), S0('Pero el'), (T, t) => {
 shot(S0('Pero el'), S0('terroristas'), (T, t) => {
   const ring = eio(pr(T, SHOTS[14].a + 0.2, 0.4));
   let s = bgAlaska(T) + tint('#0a1a2a', 0.35) + snow(T, 30);
-  const R = reach(1, [lerp(500, f2s([690, 124], 400, 1720, 1000)[0], ring), lerp(1260, f2s([690, 124], 400, 1720, 1000)[1] + 30, ring)], 400, 1720, 1000, -1, 'open');
+  const ear = f2s([684, 126], 400, 1720, 1000); // puño enguantado pegado al oído, con el codo hacia afuera (como en el códec)
+  const R = ring > 0 ? reach(1, [lerp(560, ear[0] + 64, ring), lerp(1240, ear[1] + 45, ring)], 400, 1720, 1000, 1, 'fist') : IDLE_R;
   s += SH(400, 1720) + place(sn(T, { gun: false, R: ring > 0 ? R : IDLE_R, L: IDLE_L, head: { gx: 3 } }), 400, 1720, 1000);
-  s += codec(T, A('coronel') - 0.3, 790, 760, campbellHead({ mouth: (T * 8 % 2) < 1 ? 'open' : 'flat' }), 'CORONEL CAMPBELL', 420, 460);
+  s += codec(T, A('coronel') - 0.3, 840, 520, campbellHead({ mouth: (T * 8 % 2) < 1 ? 'open' : 'flat' }), 'CORONEL CAMPBELL', 380, 420);
   s += stamp(T, A('retiro') - 0.2, 540, 1840, 'DE VUELTA', '#d8312a', -5, 74);
   return push(s, t, 2.8, 1100);
 });
@@ -226,7 +227,7 @@ shot(S0('derrotas sobre'), S0('un virus'), (T, t) => {
 });
 // 23 · un virus que te inyectaron sin decirte (te miras la mano)
 shot(S0('un virus'), S0('Con Otacon'), (T, t) => {
-  const up = eio(pr(T, SHOTS[22].a + 0.1, 0.5)), L = { u: lerp(12, 40, up), f: lerp(6, 150, up), hand: 'open' };
+  const up = eio(pr(T, SHOTS[22].a + 0.1, 0.5)), L = { u: lerp(12, 40, up), f: lerp(6, 150, up), hand: 'fist' };
   let s = bgLab(T) + tint('#0a1420', 0.55) + SH(540, 1700) + place(breathe(sn(T, { gun: false, L, head: { gx: -3 * up, gy: 2 * up, brow: 'soft' } }), T), 540, 1700, 1000);
   s += card(T, A('inyectaron') - 0.3, 790, 470, 6, g('scale(1.1)', syringe()), 'FOXDIE', 'te lo inyectaron', 320, 240) + stamp(T, A('decirte') - 0.2, 360, 300, 'SIN DECIRTE', '#d8312a', -6, 80);
   return push(s, t, 2.4, 1100);
