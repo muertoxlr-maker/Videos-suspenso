@@ -284,6 +284,12 @@ Cada toma se revisa **en grande**: cuadros de 432 px o más de ancho, de 3 en 3,
 - [ ] Cada objeto **se entiende a la primera**: pistola de perfil, escorpión con tenazas y cola.
 - [ ] Lo que dice la voz **se ve en ese momento** y el personaje **hace la acción**.
 - [ ] Nada que venga de otra skill se da por bueno sin revisarlo.
+- [ ] **Nada atraviesa nada** (reclamo del usuario en Snake: «el niño no cabe en la incubadora»). Lo que va DENTRO de algo
+  (bebé en incubadora, persona en coche) se dibuja en las coordenadas SIN escalar del contenedor: si el contenedor ya
+  escala su `inner`, no escales otra vez lo de adentro. Revisa también: dos personajes de frente necesitan más
+  distancia que el largo de sus brazos (golpes, saludos y gestos no se meten en el otro cuerpo ni parecen tomarse de
+  la mano); la pistola no toca el blanco; quien cae no se mete en otro personaje (mejor que se desvanezca).
+- [ ] Revisa **dos momentos de cada toma** (35 % y 90 %), porque los brazos y los que caminan cambian de lugar.
 
 Al entregar, di con honestidad qué quedó flojo.
 

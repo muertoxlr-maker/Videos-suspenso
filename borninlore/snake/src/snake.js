@@ -391,7 +391,7 @@ const SVGW = (s) => `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height
 function stillBaby(T = 9) {
   _uid = 0;
   let s = bgLab(T);
-  s += incubator(290, 1280, 1.18, labBaby(300, 1290, 1.2, { open: true, tag: 'N.º 1' })) + incubator(810, 1280, 1.18, labBaby(820, 1290, 1.2, { tag: 'N.º 2', blanket: '#f0e8e0', blanketS: '#c8b8ac' }));
+  s += incubator(290, 1280, 1.18, labBaby(310, 1282, 0.9, { open: true, tag: 'N.º 1' })) + incubator(810, 1280, 1.18, labBaby(830, 1282, 0.9, { tag: 'N.º 2', blanket: '#f0e8e0', blanketS: '#c8b8ac' }));
   s += chip2(T, 1, 290, 1760, 'TÚ', 'a los 0 años', 220) + chip2(T, 1, 810, 1760, '¿?', 'en la incubadora de al lado', 380);
   s += g('translate(0 0)', checklist(T, 540, 300, 'LO QUE TIENES', [{ t: 'BANDANA', at: 1, strike: 1.2 }, { t: 'PISTOLA', at: 1, strike: 1.2 }, { t: 'CAJA DE CARTÓN', at: 1, strike: 1.2 }]));
   s += badge(T, 1, 'LABORATORIO SECRETO · 1972');

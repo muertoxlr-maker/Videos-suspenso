@@ -25,7 +25,7 @@ shot(0, S0('Serías'), (T, t) => {
 // 2 · bebé en el laboratorio secreto; LO QUE TIENES se tacha (bandana, pistola, caja de cartón)
 shot(S0('Serías'), S0('No tienes'), (T, t) => {
   const bob = Math.sin(T * 3) * 4;
-  let s = bgLab(T) + incubator(540, 1300, 1.5, g(`translate(0 ${bob.toFixed(1)})`, labBaby(552, 1310, 1.5, { open: true, tag: 'N.º 1' })));
+  let s = bgLab(T) + incubator(540, 1300, 1.5, g(`translate(0 ${(bob / 1.5).toFixed(1)})`, labBaby(560, 1302, 0.9, { open: true, tag: 'N.º 1' })));
   s += badge(T, A('laboratorio') - 0.2, 'LABORATORIO SECRETO') + chip2(T, A('bebé') - 0.1, 540, 1780, 'TÚ', 'a los 0 años', 220);
   s += checklist(T, 540, 300, 'LO QUE TIENES', [{ t: 'BANDANA', at: A('Sin') - 0.6, strike: A('bandana') + 0.1 }, { t: 'PISTOLA', at: A('Sin') - 0.5, strike: A('pistola') + 0.1 }, { t: 'CAJA DE CARTÓN', at: A('Sin') - 0.4, strike: A('cartón') + 0.1 }]);
   return push(s, t, 6, 1200, 1.0, 1.05);
@@ -33,18 +33,18 @@ shot(S0('Serías'), S0('No tienes'), (T, t) => {
 // 3 · sin mamá ni papá: eres un clon de Big Boss (su foto en el monitor y una cadena de ADN hacia ti)
 shot(S0('No tienes'), S0('Y en la'), (T, t) => {
   const tc = A('clon') - 0.2;
-  let s = bgLab(T) + incubator(300, 1420, 1.0, labBaby(308, 1428, 1.0, { open: true, tag: 'N.º 1' }));
+  let s = bgLab(T) + incubator(300, 1420, 1.0, labBaby(320, 1422, 0.9, { open: true, tag: 'N.º 1' }));
   s += stamp(T, A('mamá') - 0.1, 300, 900, 'SIN PAPÁS', '#d8312a', -6, 70);
   s += card(T, tc, 760, 820, 4, headCard(bigBossHead, { patch: false, old: false }), 'BIG BOSS', 'el mejor soldado del siglo', 340, 360);
   const dna = pr(T, tc + 0.4, 0.8);
-  if (dna > 0) { let p = ''; for (let i = 0; i <= 20 * dna; i++) { const k = i / 20, x = lerp(700, 360, k), y = lerp(1040, 1260, k), w = Math.sin(k * 12 + T * 3) * 26; p += ln(`M ${(x - w).toFixed(0)} ${(y - 10).toFixed(0)} L ${(x + w).toFixed(0)} ${(y + 10).toFixed(0)}`, i % 2 ? '#e8604a' : '#4a9ae8', 5); } s += p; }
+  if (dna > 0) { let p = ''; for (let i = 0; i <= 20 * dna; i++) { const k = i / 20, x = lerp(680, 380, k), y = lerp(1060, 1270, k), w = Math.sin(k * 12 + T * 3) * 26; p += ln(`M ${(x - w).toFixed(0)} ${(y - 10).toFixed(0)} L ${(x + w).toFixed(0)} ${(y + 10).toFixed(0)}`, i % 2 ? '#e8604a' : '#4a9ae8', 5); } s += p; }
   s += stamp(T, A('clon') + 0.2, 540, 380, 'CLON', '#2a64a8', -6, 110);
   return push(s, t, 6, 1050);
 });
 // 4 · la incubadora de al lado: otro bebé idéntico, tu gemelo. «Recuérdalo»
 shot(S0('Y en la'), S0('Te llaman'), (T, t) => {
   const t0 = SHOTS[3].a, pan = eio(pr(T, A('otro') - 0.6, 1.2));
-  let s = bgLab(T) + incubator(290, 1280, 1.18, labBaby(300, 1290, 1.2, { open: true, tag: 'N.º 1' })) + incubator(810, 1280, 1.18, labBaby(820, 1290, 1.2, { tag: 'N.º 2', open: T > A('idéntico'), blanket: '#f0e8e0', blanketS: '#c8b8ac' }));
+  let s = bgLab(T) + incubator(290, 1280, 1.18, labBaby(310, 1282, 0.9, { open: true, tag: 'N.º 1' })) + incubator(810, 1280, 1.18, labBaby(830, 1282, 0.9, { tag: 'N.º 2', open: T > A('idéntico'), blanket: '#f0e8e0', blanketS: '#c8b8ac' }));
   s += chip2(T, t0 + 0.2, 290, 1760, 'TÚ', 'a los 0 años', 220) + chip2(T, A('idéntico') - 0.1, 810, 1760, '¿?', 'idéntico a ti', 300);
   s += popIn(T, A('gemelo') - 0.2, 540, 820, title(0, 0, 76, 'TU HERMANO GEMELO', '#fbf0dc', 12)) + stamp(T, A('Recuérdalo'), 540, 420, 'RECUÉRDALO', '#d8312a', -7, 84);
   return cam(s, 1.0 + 0.06 * eio(cl(t / 5)), lerp(420, 660, pan), 1150);
@@ -68,14 +68,14 @@ shot(S0('y entras'), S0('Él mismo'), (T, t) => {
 // 7 · Big Boss te entrena: señala el blanco y tú disparas; recibes tu nombre clave
 shot(S0('Él mismo'), S0('En tu primera'), (T, t) => {
   const ts = A('Solid', 2) - 0.2;
-  let s = bgBase(T) + o('M 960 1100 L 1000 1100 L 1000 1640 L 960 1640 Z', '#4a3a28', 4) + circ(980, 1060, 110, '#f4eee4', 5) + circ(980, 1060, 74, '#d8312a', 0) + circ(980, 1060, 40, '#f4eee4', 0) + circ(980, 1060, 14, '#d8312a', 0);
+  let s = bgBase(T) + o('M 1028 1100 L 1052 1100 L 1052 1640 L 1028 1640 Z', '#4a3a28', 4) + circ(1040, 1060, 50, '#f4eee4', 5) + circ(1040, 1060, 34, '#d8312a', 0) + circ(1040, 1060, 19, '#f4eee4', 0) + circ(1040, 1060, 7, '#d8312a', 0);
   const pt = eio(pr(T, SHOTS[6].a + 0.2, 0.5));
-  s += SH(170, 1700) + place(breathe(bigBoss({ L: IDLE_L, R: { u: lerp(-12, -60, pt), f: lerp(-6, -50, pt), hand: 'open' } }), T), 170, 1700, 900);
+  s += SH(60, 1700) + place(breathe(bigBoss({ R: IDLE_R, L: { u: lerp(12, 22, pt), f: lerp(6, 165, pt), hand: 'open' } }), T), 60, 1700, 860);
   // Snake apunta a la derecha (figura volteada); retroceso en cada disparo
   const shots = [0.9, 1.7, 2.5].map((d) => SHOTS[6].a + d), rec = Math.max(...shots.map((a) => (T >= a ? 1 - pr(T, a, 0.18) : 0)));
   const L = { u: 72 + rec * 6, f: 80 + rec * 10, hand: 'fist' };
-  s += SH(620, 1700) + place(sn(T, { L, mid: (AL) => snakeGun(AL, 0) }), 620, 1700, 940, true);
-  for (const a of shots) { const k = pr(T, a, 0.12); if (k > 0 && k < 1) { const hp = flipX(handPt(-1, 72, 80, 620, 1700, 940, 110), 620); s += circ(hp[0].toFixed(0), hp[1].toFixed(0), 30 * (1 - k), '#ffe07a', 0) + circ(hp[0].toFixed(0), hp[1].toFixed(0), 14, '#fff', 0, OUT, `opacity="${(1 - k).toFixed(2)}"`); } if (T > a + 0.1) s += circ(970 + (a * 37 % 30) - 15, 1060 + (a * 53 % 30) - 15, 7, '#1a1a1a', 0); }
+  s += SH(440, 1700) + place(sn(T, { L, mid: (AL) => snakeGun(AL, 0) }), 440, 1700, 860, true);
+  for (const a of shots) { const k = pr(T, a, 0.12); if (k > 0 && k < 1) { const hp0 = flipX(handPt(-1, 72, 80, 440, 1700, 860, 140), 440), hp = [hp0[0], hp0[1] - 82]; s += circ(hp[0].toFixed(0), hp[1].toFixed(0), 30 * (1 - k), '#ffe07a', 0) + circ(hp[0].toFixed(0), hp[1].toFixed(0), 14, '#fff', 0, OUT, `opacity="${(1 - k).toFixed(2)}"`); } if (T > a + 0.1) s += circ(1040 + (a * 37 % 20) - 10, 1060 + (a * 53 % 30) - 15, 7, '#1a1a1a', 0); }
   s += dogTag(T, ts, 540, 380, 'SOLID SNAKE', 'TU NOMBRE CLAVE') + flash(T, ts + 0.1, 0.25);
   return push(s, t, 5.6, 1150);
 });
@@ -101,9 +101,9 @@ shot(S0('Descubres'), S0('Y el líder'), (T, t) => {
 shot(S0('Y el líder'), S0('Cuatro'), (T, t) => {
   const td = A('derrotas') - 0.1, fall = eio(pr(T, td + 0.2, 0.7));
   let s = bgJungle(T) + tint('#3a0a0a', 0.35);
-  s += SH(780, 1700) + rotAt(780, 1700, 70 * fall, place(breathe(bigBoss({ L: IDLE_L, R: { u: lerp(-30, -60, fall), f: lerp(-60, -40, fall), hand: 'open' } }), T), 780, 1700, 960));
-  s += SH(260, 1700) + place(sn(T, { L: AIM, mid: (AL) => snakeGun(AL, 0), head: { brow: 'angry' } }), 260, 1700, 960, true);
-  s += chip2(T, A('Boss', 3) - 0.2, 780, 600, 'BIG BOSS', 'el líder de la fortaleza', 380) + stamp(T, A('comandante') - 0.1, 540, 400, 'TU COMANDANTE', '#d8312a', -6, 70);
+  s += SH(880, 1700) + rotAt(880, 1700, 70 * fall, place(breathe(bigBoss({ L: IDLE_L, R: { u: lerp(-30, -60, fall), f: lerp(-60, -40, fall), hand: 'open' } }), T), 880, 1700, 960));
+  s += SH(200, 1700) + place(sn(T, { L: AIM, mid: (AL) => snakeGun(AL, 0), head: { brow: 'angry' } }), 200, 1700, 960, true);
+  s += chip2(T, A('Boss', 3) - 0.2, 820, 600, 'BIG BOSS', 'el líder de la fortaleza', 380) + stamp(T, A('comandante') - 0.1, 540, 400, 'TU COMANDANTE', '#d8312a', -6, 70);
   s += flash(T, td + 0.2, 0.3) + stamp(T, td + 0.3, 540, 1820, 'LO DERROTAS', '#2a8a4a', -5, 80);
   const [dx, dy] = shake(T, td + 0.6, 12);
   return cam(s, 1.0 + 0.05 * eio(cl(t / 4.4)), 540, 1100, dx, dy);
@@ -122,8 +122,8 @@ shot(S0('Peleas'), S0('A Big Boss'), (T, t) => {
   let s = bgZanzibar(T) + tint('#000', 0.2);
   const R = { u: lerp(-30, -88, hitS), f: lerp(-150, -92, hitS), hand: 'fist' }, L = { u: 20, f: 160, hand: 'fist' };
   const FL = { u: lerp(30, 88, hitF), f: lerp(150, 92, hitF), hand: 'fist' }, FR = { u: -20, f: -160, hand: 'fist' };
-  s += SH(300, 1700) + rotAt(300, 1700, 3 + 4 * hitS - 5 * hitF, place(sn(T, { gun: false, holster: true, legs: [14, -10], L, R, head: { brow: 'angry', gx: 3 } }), 300, 1700, 960));
-  s += SH(780, 1700) + rotAt(780, 1700, -3 - 4 * hitF + 5 * hitS, place(foxHuman({ legs: [12, -14], L: FL, R: FR, head: { brow: 'angry', gx: -3 } }), 780, 1700, 960));
+  s += SH(210, 1700) + rotAt(210, 1700, 3 + 4 * hitS - 5 * hitF, place(sn(T, { gun: false, holster: true, legs: [14, -10], L, R, head: { brow: 'angry', gx: 3 } }), 210, 1700, 960));
+  s += SH(870, 1700) + rotAt(870, 1700, -3 - 4 * hitF + 5 * hitS, place(foxHuman({ legs: [12, -14], L: FL, R: FR, head: { brow: 'angry', gx: -3 } }), 870, 1700, 960));
   s += stamp(T, A('puño') - 0.1, 540, 400, 'A PUÑO LIMPIO', '#d8312a', -6, 70) + chip2(T, A('amigo') - 0.2, 720, 600, 'GRAY FOX', 'tu amigo, ahora de su lado', 380);
   const [dx, dy] = shake(T, t0 + (Math.floor(ph) + 0.5) / 2.2, 6, 0.15);
   return cam(s, 1.04, 540, 1150, dx, dy);
@@ -132,13 +132,13 @@ shot(S0('Peleas'), S0('A Big Boss'), (T, t) => {
 shot(S0('A Big Boss'), S0('Te retiras'), (T, t) => {
   const tl = A('encendedor') - 0.3, ta = A('aerosol') - 0.2, fire = pr(T, ta + 0.2, 0.3), fall = eio(pr(T, ta + 0.9, 0.7));
   let s = bgZanzibar(T) + tint('#1a0a00', 0.3);
-  s += SH(820, 1700) + rotAt(820, 1700, 60 * fall, place(bigBoss({ L: { u: lerp(10, 60, fire), f: lerp(6, 120, fire), hand: 'open' }, R: { u: lerp(-10, -60, fire), f: lerp(-6, -120, fire), hand: 'open' } }), 820, 1700, 960));
-  const R = { u: -84, f: -90, hand: 'fist' }, hp = handPt(1, R.u, R.f, 260, 1700, 960, 20);
-  const up = eio(pr(T, tl, 0.4)), L = up > 0 ? reach(-1, [lerp(170, hp[0] + 10, up), lerp(1260, hp[1] + 40, up)], 260, 1700, 960, 1, 'fist') : IDLE_L;
-  s += SH(260, 1700) + place(sn(T, { gun: false, holster: true, L, R: eio(pr(T, ta - 0.3, 0.4)) > 0 ? R : IDLE_R, head: { brow: 'angry' } }), 260, 1700, 960);
+  s += SH(880, 1700) + rotAt(880, 1700, 60 * fall, place(bigBoss({ L: { u: lerp(10, 60, fire), f: lerp(6, 120, fire), hand: 'open' }, R: { u: lerp(-10, -60, fire), f: lerp(-6, -120, fire), hand: 'open' } }), 880, 1700, 960));
+  const R = { u: -84, f: -90, hand: 'fist' }, hp = handPt(1, R.u, R.f, 200, 1700, 960, 20);
+  const up = eio(pr(T, tl, 0.4)), L = up > 0 ? reach(-1, [lerp(110, hp[0] + 10, up), lerp(1260, hp[1] + 40, up)], 200, 1700, 960, 1, 'fist') : IDLE_L;
+  s += SH(260, 1700) + place(sn(T, { gun: false, holster: true, L, R: eio(pr(T, ta - 0.3, 0.4)) > 0 ? R : IDLE_R, head: { brow: 'angry' } }), 200, 1700, 960);
   if (T > ta - 0.3) s += g(`translate(${hp[0].toFixed(0)} ${(hp[1] - 4).toFixed(0)}) rotate(90)`, sprayLocal());
   if (up > 0.9) { s += g(`translate(${(hp[0] + 16).toFixed(0)} ${(hp[1] + 60).toFixed(0)})`, lighterLocal()); }
-  if (fire > 0 && fall < 1) s += flameCone(hp[0] + 90, hp[1] - 4, 420 * fire, T);
+  if (fire > 0 && fall < 1) s += flameCone(hp[0] + 90, hp[1] - 4, 360 * fire, T);
   s += card(T, tl, 230, 470, -5, g('scale(2)', lighterLocal()), 'ENCENDEDOR', '', 240, 260) + card(T, ta, 850, 470, 5, g('scale(1.6)', sprayLocal()), 'AEROSOL', '', 240, 260);
   s += flash(T, ta + 0.9, 0.3, '#ffe0a0') + stamp(T, ta + 1.1, 540, 1820, 'LO VENCES', '#2a8a4a', -5, 80);
   return cam(s, 1.02, 540, 1100, ...shake(T, ta + 0.9, 10));
@@ -189,8 +189,8 @@ shot(S0('Revolver'), S0('Y Gray Fox'), (T, t) => {
   const on = pr(T, A('tortura') - 0.1, 0.3);
   let s = rect(0, 0, 1080, 1920, '#1a1a22') + f('M 0 1500 L 1080 1500 L 1080 1920 L 0 1920 Z', '#2a2a30') + tint('#ff2020', 0.12 * on);
   s += tortureFrame(330, 1700, T, on) + place(sn(T, { gun: false, L: { u: 150, f: 170, hand: 'fist' }, R: { u: -150, f: -170, hand: 'fist' }, head: { brow: 'angry', mouth: on > 0 ? 'open' : 'flat' } }), 330 + (on ? Math.sin(T * 50) * 3 : 0), 1700, 900);
-  const R = { u: -40, f: -120, hand: 'fist' }, hp = handPt(1, R.u, R.f, 800, 1700, 940, 10);
-  s += SH(800, 1700) + place(breathe(ocelot({ R }), T), 800, 1700, 940) + g(`translate(${hp[0].toFixed(0)} ${hp[1].toFixed(0)}) rotate(${(T * 900 % 360).toFixed(0)})`, revolverLocal());
+  const R = { u: -22, f: -160, hand: 'fist' }, hp = handPt(1, R.u, R.f, 760, 1700, 940, 10);
+  s += SH(760, 1700) + place(breathe(ocelot({ R }), T), 760, 1700, 940) + g(`translate(${hp[0].toFixed(0)} ${hp[1].toFixed(0)}) rotate(${(T * 900 % 360).toFixed(0)})`, revolverLocal());
   s += chip2(T, A('Revolver') - 0.1, 800, 600, 'REVOLVER OCELOT', 'el pistolero', 360) + stamp(T, A('tortura'), 540, 380, 'TORTURA', '#d8312a', -6, 90);
   return push(s, t, 1.8, 1100);
 });
@@ -211,7 +211,7 @@ shot(S0('Su líder'), S0('derrotas sobre'), (T, t) => {
   const t0 = SHOTS[20].a, { x, w } = walkX(T, t0, t0 + 1.4, 1250, 700);
   let s = bgMoses(T) + snow(T, 40) + tint('#2a0a0a', 0.2) + SH(x, 1700) + place(breathe(liquid({ legs: w.legs, head: { mouth: 'smirk' } }), T), x, 1700 + w.bob, 980);
   s += chip2(T, A('Liquid') - 0.2, 700, 560, 'LIQUID SNAKE', 'su líder', 320);
-  s += card(T, A('incubadora', 2) - 0.4, 260, 900, -5, g('translate(-10 40) scale(0.5) translate(-810 -1280)', incubator(810, 1280, 1.18, labBaby(820, 1290, 1.2, { tag: 'N.º 2', open: true }))), 'N.º 2', 'el de la incubadora', 300, 300);
+  s += card(T, A('incubadora', 2) - 0.4, 260, 900, -5, g('translate(-10 40) scale(0.5) translate(-810 -1280)', incubator(810, 1280, 1.18, labBaby(830, 1282, 0.9, { tag: 'N.º 2', open: true }))), 'N.º 2', 'el de la incubadora', 300, 300);
   s += stamp(T, A('gemelo', 2) - 0.1, 540, 360, 'TU GEMELO', '#d8312a', -6, 90);
   return push(s, t, 4.5, 1100);
 });
@@ -219,8 +219,8 @@ shot(S0('Su líder'), S0('derrotas sobre'), (T, t) => {
 shot(S0('derrotas sobre'), S0('un virus'), (T, t) => {
   const t0 = SHOTS[21].a, tc = A('cae') - 0.2, fall = eio(pr(T, tc, 0.9)), ph = (T - t0) * 2.4, hit = T < tc ? Math.max(0, Math.sin(ph * Math.PI)) : 0;
   let s = bgMoses(T) + tint('#000', 0.25) + g('translate(540 1560) scale(0.9)', metalGear(T, 0, { wreck: true })) + rect(0, 1500, 1080, 420, '#1c2430');
-  s += SH(320, 1700) + place(sn(T, { gun: false, holster: true, legs: [14, -10], R: { u: lerp(-14, -84, hit), f: lerp(-60, -92, hit), hand: 'fist' }, L: { u: 40, f: 110, hand: 'fist' }, head: { brow: 'angry' } }), 320, 1700, 940);
-  s += SH(760, 1700) + rotAt(760, 1700, 84 * fall, `<g style="filter:grayscale(${fall.toFixed(2)})">` + place(liquid({ L: { u: 40 - 30 * fall, f: 110 - 100 * fall, hand: 'fist' }, R: { u: -40, f: -110, hand: 'fist' } }), 760 + hit * 16, 1700, 940) + '</g>');
+  s += SH(240, 1700) + place(sn(T, { gun: false, holster: true, legs: [14, -10], R: { u: lerp(-20, -88, hit), f: lerp(-150, -92, hit), hand: 'fist' }, L: { u: 20, f: 160, hand: 'fist' }, head: { brow: 'angry' } }), 240, 1700, 940);
+  s += SH(840, 1700) + rotAt(840, 1700, 84 * fall, `<g style="filter:grayscale(${fall.toFixed(2)})">` + place(liquid({ L: { u: 20 - 10 * fall, f: 160 - 150 * fall, hand: 'fist' }, R: { u: -20, f: -160, hand: 'fist' } }), 840 + hit * 16, 1700, 940) + '</g>');
   s += chip2(T, A('FOXDIE') - 0.1, 540, 440, 'FOXDIE', 'un virus', 260) + stamp(T, A('derrotas', 2) + 0.2, 540, 620, 'LO DERROTAS', '#2a8a4a', -5, 64);
   return cam(s, 1.03, 540, 1150, ...shake(T, t0 + (Math.floor(ph) + 0.5) / 2.4, 6, 0.15));
 });
@@ -228,13 +228,13 @@ shot(S0('derrotas sobre'), S0('un virus'), (T, t) => {
 shot(S0('un virus'), S0('Con Otacon'), (T, t) => {
   const up = eio(pr(T, SHOTS[22].a + 0.1, 0.5)), L = { u: lerp(12, 40, up), f: lerp(6, 150, up), hand: 'open' };
   let s = bgLab(T) + tint('#0a1420', 0.55) + SH(540, 1700) + place(breathe(sn(T, { gun: false, L, head: { gx: -3 * up, gy: 2 * up, brow: 'soft' } }), T), 540, 1700, 1000);
-  s += card(T, A('inyectaron') - 0.3, 760, 640, 6, g('scale(1.1)', syringe()), 'FOXDIE', 'te lo inyectaron', 320, 240) + stamp(T, A('decirte') - 0.2, 540, 380, 'SIN DECIRTE', '#d8312a', -6, 80);
+  s += card(T, A('inyectaron') - 0.3, 790, 470, 6, g('scale(1.1)', syringe()), 'FOXDIE', 'te lo inyectaron', 320, 240) + stamp(T, A('decirte') - 0.2, 360, 300, 'SIN DECIRTE', '#d8312a', -6, 80);
   return push(s, t, 2.4, 1100);
 });
 // 24 · con Otacon formas un grupo para destruir cada Metal Gear
 shot(S0('Con Otacon'), S0('En un buque'), (T, t) => {
   const w = walk(T, true, 8, 12);
-  let s = bgBase(T) + SH(380, 1700) + place(snWalk(T, w.legs), 380, 1700 + w.bob, 900) + SH(680, 1700) + place(otacon({ legs: w.legs }), 680, 1700 + w.bob, 860);
+  let s = bgBase(T) + SH(320, 1700) + place(snWalk(T, w.legs), 320, 1700 + w.bob, 900) + SH(760, 1700) + place(otacon({ legs: w.legs }), 760, 1700 + w.bob, 860);
   s += chip2(T, A('formas') - 0.2, 540, 300, 'UN GRUPO', 'tú y Otacon', 280);
   const tm = A('destruir') - 0.2;
   for (let i = 0; i < 3; i++) { const x = 220 + i * 320; s += popIn(T, tm + i * 0.25, x, 640, rect(-120, -150, 240, 230, '#f4eee4', 5, 10) + g('translate(0 60) scale(0.24)', metalGear(0, 0))) + bigX(T, tm + 0.5 + i * 0.25, x, 610, 90); }
@@ -248,12 +248,12 @@ shot(S0('En un buque'), S0('y en Big Shell'), (T, t) => {
 });
 // 26 · en Big Shell ayudas a un novato: Raiden
 shot(S0('y en Big Shell'), S0('Pero tu cuerpo'), (T, t) => {
-  const tr = A('Raiden') - 0.9, { x, w } = walkX(T, tr, tr + 1.2, 1250, 740);
+  const tr = A('Raiden') - 0.9, { x, w } = walkX(T, tr, tr + 1.2, 1250, 860);
   let s = sky3('#1a2a44', '#4a6a8a', '#a8c0d4') + waves(T, 1080, '#1e3a52', 10) + g('translate(540 1080) scale(1.1)', bigShell()) + f('M 0 1500 L 1080 1500 L 1080 1920 L 0 1920 Z', '#5a6068') + ln('M 0 1500 L 1080 1500', OUT, 5);
   const nod = Math.sin(pr(T, A('ayudas') - 0.1, 0.6) * Math.PI) * 3;
-  s += SH(320, 1720) + place(sn(T, { gun: false, holster: true, R: { u: -60, f: -40, hand: 'open' }, head: { gy: nod, gx: 3 } }), 320, 1720, 960);
+  s += SH(240, 1720) + place(sn(T, { gun: false, holster: true, R: IDLE_R, head: { gy: nod, gx: 3 } }), 240, 1720, 960);
   s += SH(x, 1720) + place(raiden({ legs: w.legs }), x, 1720 + w.bob, 940);
-  s += badge(T, A('Shell') - 0.3, 'BIG SHELL') + chip2(T, A('Raiden') - 0.1, 740, 600, 'RAIDEN', 'un novato', 260);
+  s += badge(T, A('Shell') - 0.3, 'BIG SHELL') + chip2(T, A('Raiden') - 0.1, 840, 600, 'RAIDEN', 'un novato', 260);
   return push(s, t, 4, 1100);
 });
 // 27 · tu cuerpo de clon envejece rápido: a los 42 ya eres Old Snake
@@ -290,7 +290,7 @@ shot(S0('Te habla'), S0('Nada mal'), (T, t) => {
   const shoulder = f2s([700, 232], 420, 1700, 960);
   const R = hand > 0 ? reach(-1, [lerp(620, shoulder[0] + 10, hand), lerp(1330, shoulder[1] + 10, hand)], 700, 1700, 960, 1, 'open') : { u: 16, f: 20, hand: 'open' };
   s += SH(420, 1700) + place(breathe(oldSnake({ gun: false, head: { T, gx: 3, brow: 'soft', gy: 2 * down }, L: IDLE_L, R: IDLE_R }), T), 420, 1700, 960);
-  s += SH(700, 1700) + g(`translate(0 ${(down * 60).toFixed(0)})`, rotAt(700, 1700, 80 * down, place(breathe(bigBoss({ old: true, L: R, R: { u: -16, f: -20, hand: 'open' }, head: { mouth: 'smile', blink: down } }), T), 700, 1700, 960)));
+  s += `<g opacity="${(1 - down).toFixed(2)}">` + SH(700, 1700) + place(breathe(bigBoss({ old: true, L: R, R: { u: -16, f: -20, hand: 'open' }, head: { mouth: 'smile', blink: cl(down * 2) } }), T), 700, 1700, 960) + '</g>' + ell(700, 1100, 260, 520, '#fff2c8', 0, OUT, `opacity="${(0.35 * Math.sin(down * Math.PI)).toFixed(2)}"`);
   s += bubble(T, A('hombre') - 0.8, 700, 520, 'VIVE COMO HOMBRE', -60, 140, 44) + stamp(T, A('paz') - 0.1, 540, 360, 'EN PAZ', '#2a8a4a', -5, 90);
   return push(s, t, 6.4, 1100);
 });
