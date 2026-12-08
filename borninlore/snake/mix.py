@@ -48,8 +48,27 @@ cuts=[ev(x.replace('S0','A')) for x in re.findall(r"^shot\((S0\('[^']+'(?:, \d+)
 for c in cuts: put('whoosh',c-0.22,-22,rate=1.2)
 for t in sorted(set(ev(e) for e in re.findall(r"(?:chip2?|card|popIn|bubble|badge|nameBanner|gameTitle2|dogTag|stencilTitle|charTitle)\(T, "+EXPR,SH))): put('pop',t,-19)
 for t in sorted(set(ev(e) for e in re.findall(r"stamp\(T, "+EXPR,SH))): put('stamp',t,-15)
-for w in ['máscara.','kunai.','fuego.']: put('marker',A(w)+.05,-18,dur=.4)
+for w in ['bandana.','pistola.','cartón.']: put('marker',A(w)+.1,-18,dur=.4)
+S['gunshot']=load('audio/gunshot.mp3')
 # ---- sonidos propios del video (edita aquí): put('nombre', A('frase') + ajuste, dB, dur=..., rate=...) ----
+put('baby',A('bebé')+0.2,-22,dur=1.2)
+for d in [0.9,1.7,2.5]: put('gunshot',29.62+d,-20,dur=.6)                 # práctica de tiro
+put('sparkle',A('Solid',2)-0.1,-20)
+for k in range(3): put('boom',40.88+0.49+k*0.98,-20,dur=.7,rate=1.3)       # pasos de Metal Gear
+put('punch_wood',A('derrotas')+0.2,-16); put('crash',A('derrotas')+0.6,-22,dur=.8)
+for k in range(8): put('punch_wood',53.62+(k+0.5)/2.2,-19,dur=.3)           # pelea a puños
+put('shutter',A('encendedor')-0.1,-18,dur=.3); put('fire',A('aerosol')+0.0,-16,dur=1.2); put('crash',A('aerosol')+0.9,-20,dur=.8)
+put('wind',A('Alaska')-0.5,-26,dur=2.0,fi=.3,fo=.5)
+put('sparkle',A('coronel')-0.3,-20,dur=.5)
+put('steam',A('tortura')-0.1,-22,dur=1.0)
+put('sword',A('ninja')-0.4,-16); put('sparkle',A('vida')+0.1,-18)
+for k in range(5): put('punch_wood',89.92+(k+0.5)/2.4,-20,dur=.3)
+put('boom',A('cae')+0.6,-22,dur=.6)
+put('wind',A('buque')-0.3,-24,dur=2.0,fi=.3,fo=.5)
+put('sparkle',A('cuarenta')-0.2,-18,dur=1.2)
+put('gunshot',A('detienes')-0.1,-22,dur=.6)
+put('riser',A('Venciste')-1.5,-24,dur=1.5)
+for w in ['Venciste','detuviste','paces']: put('pop',A(w),-18)
 
 # VO
 vo,sr=sf.read('audio/vo_tight48.wav');vo=vo.astype(np.float64)
