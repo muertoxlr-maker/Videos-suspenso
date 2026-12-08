@@ -36,7 +36,7 @@ function bushFG(x, y, T, k = 1) { let s = ''; for (let i = 0; i < 7; i++) { cons
 // 1 · gancho: Snake en Shadow Moses levanta la pistola; placa con su nombre y título de esténcil
 shot(0, S0('Serías'), (T, t) => {
   const up = eio(pr(T, 0.1, 0.8)), L = { u: lerp(20, 72, up), f: lerp(30, 80, up), hand: 'fist' };
-  let s = BG(bgMoses(T)) + snow(T, 30) + SH(650, 1690, 170) + place(breathe(sn(T, { bend: mixB(BEND.firme, BEND.apuntarBajo, up), head: { wind: 0.9 }, L, R: sway(IDLE_R, T), mid: (AL) => snakeGun(AL, 0) }), T), 650, 1690, 1060);
+  let s = BG(bgMoses(T)) + snow(T, 30) + SH(650, 1690, 170) + place(breathe(sn(T, { head: { wind: 0.9 }, L, R: sway(IDLE_R, T), mid: (AL) => snakeGun(AL, 0) }), T), 650, 1690, 1060);
   s += dogTag(T, A('Solid') - 0.15, 540, 330, 'SOLID SNAKE', 'NOMBRE CLAVE · FOXHOUND') + stencilTitle(T, A('Metal') - 0.1, 540, 560, 'METAL GEAR', 104);
   return pushP(s, t, 3.6, 1050);
 });
