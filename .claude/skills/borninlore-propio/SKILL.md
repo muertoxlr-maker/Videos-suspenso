@@ -272,6 +272,39 @@ Así lo hacía la otra IA que le gustó al usuario, y así se hace desde Solid S
 
 Ejemplo completo: `borninlore/snake/src/snake.js`, con `snakeHead`, `snakeHeadBack`, `snakeTorso`, `snakeTorsoBack`, `snakeLeg` (`back`), `snakeArm` (franjas y correas) y `fistsToGloves` (puños con guante completo).
 
+## 6d. Indicaciones de animación de la otra IA (pedidas por el usuario, dic. 2026; valen para CUALQUIER personaje)
+
+Lo que más falló en Snake (v1): **poses repetidas** (todos de pie igual) y **deslizamientos** (personajes de frente que se
+mueven de lado con las piernas tiesas). Lo más importante son el 2, el 3 y el 5.
+
+Antes de animar:
+1. Haz una hoja de modelo del personaje (frente, perfil, espalda y cara de cerca) y úsala en TODAS las tomas, sin cambiar
+   la cara, los ojos, la edad ni el traje entre escenas.
+2. Arma el personaje como marioneta por partes, con cabeza, torso, brazo, antebrazo, mano, muslo, pierna y pie separados
+   y unidos por articulaciones, no como una imagen completa.
+
+En cada toma:
+3. Una pose nueva hecha para esa escena. No repitas la misma pose de pie.
+4. Siempre algo de movimiento: respirar, parpadear, voltear la cabeza, gestos con los brazos doblando codo y muñeca, y el
+   pelo o las correas moviéndose con retraso. Menos del 25 % de los cuadros quietos.
+5. Si el personaje se desplaza, usa un ciclo de caminado real: cadera, rodilla y tobillo se doblan, el pie de apoyo queda
+   fijo en el suelo sin deslizarse y los brazos van contrarios a las piernas. Si no puedes animarlo, encuadra de la
+   cintura para arriba.
+6. Las interacciones (pelear, abrazar, entregar algo) llevan una pose hecha para las dos figuras, que no queden parados
+   uno junto al otro.
+7. Fondo en 3 capas con parallax y algo vivo atrás: humo, luces, nieve o partículas.
+
+Revisión antes de entregar:
+8. Saca un cuadro cada 3 segundos y revisa manos (5 dedos, pulgar del lado correcto, muñeca recta), armas con el mango
+   hacia abajo y el cañón hacia adelante, objetos bien agarrados y nada flotando.
+9. Agrega chips de habilidad cuando el personaje aprende algo o recibe un nombre o título: entran con rebote y un sonido
+   de «blip».
+10. Si algo falla en la revisión, corrígelo y vuelve a revisar antes de entregar.
+
+Cómo se hace con nuestro rig (ver `snake/src/poses.js`): piernas con **muslo y espinilla separados** (`legs: {L: {h, k}, R: …}`,
+cadera y rodilla en grados, el pie se queda plano en el suelo), **caminar de frente hacia la cámara** (crece y baja en
+pantalla, rodillas que suben por turnos) en vez de deslizarse de lado, y **parpadeo y mirada automáticos** en cada toma.
+
 ## 7. Revisión (lo que el usuario más reclama)
 
 Cada toma se revisa **en grande**: cuadros de 432 px o más de ancho, de 3 en 3, **nunca solo la hoja de miniaturas**. En cada una:
