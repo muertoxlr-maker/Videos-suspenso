@@ -12,3 +12,4 @@ Lista que dio el usuario. Antes de recomendar personajes, revisa esta lista y ag
 - Arthur Morgan (Red Dead Redemption 2)
 - Ezio Auditore (Assassin's Creed)
 - Lara Croft (Tomb Raider)
+- Ryu (Street Fighter)
