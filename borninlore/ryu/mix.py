@@ -51,6 +51,8 @@ for t in sorted(set(ev(e) for e in re.findall(r"stamp\(T, "+EXPR,SH))): put('sta
 # ---- sonidos propios del video (edita aquí): put('nombre', A('frase') + ajuste, dB, dur=..., rate=...) ----
 for w in ['familia,','dinero,','ciudad.']: put('marker',A(w)+.2,-18,dur=.4)
 put('baby',A('Naces')+0.3,-22,dur=1.2)
+# pasos de los que entran caminando
+for a,d in [(A('Gouken')-1.4,1.2),(A('Ken')-1.4,1.2),(A('Sagat')-1.3,1.1),(A('Bison')-2.0,1.9),(A('ya')-1.5,1.4),(A('Akuma')-2.2,1.9),(A('seguía')-2.0,1.8)]: put('steps',a,-24,dur=d)
 for k in range(41,44): put('punch_wood',(0.25+k)/1.1,-21,dur=.25)          # kata al ritmo (picos de punch(T,2.2))
 put('sparkle',A('energía')-0.2,-20,dur=1.0); put('fireball',A('Hadoken')-0.2,-17,dur=1.0)
 put('whoosh',A('Shoryuken')-0.25,-16,rate=0.9); put('punch_wood',A('Shoryuken')+0.1,-18,dur=.3)

@@ -116,7 +116,7 @@ function giTorso(c, op = {}) {
   let s = o(T, c[0], SW) + clip(uid('git'), T, inner);
   // cinta negra con nudo y puntas colgando
   s += o('M 578 316 C 610 322 670 322 702 316 L 703 338 C 670 344 610 344 577 338 Z', RY_BELT, SW) + ln('M 584 322 C 620 328 660 328 696 322', RY_BELTH, 1.6);
-  s += o('M 652 320 C 662 316 674 320 676 330 C 674 340 662 344 652 340 Z', RY_BELT, 2.4) + o('M 660 338 L 672 392 L 660 396 L 652 342 Z', RY_BELT, 2.2) + o('M 668 336 L 690 384 L 680 390 L 662 342 Z', RY_BELT, 2.2);
+  s += o('M 652 320 C 662 316 674 320 676 330 C 674 340 662 344 652 340 Z', RY_BELT, 2.4) + g(`rotate(${(Math.sin((op.T || 0) * 3.1) * 5 + (op.sw || 0)).toFixed(2)} 662 338)`, o('M 660 338 L 672 392 L 660 396 L 652 342 Z', RY_BELT, 2.2) + o('M 668 336 L 690 384 L 680 390 L 662 342 Z', RY_BELT, 2.2));
   // cadera del pantalón (tapa el inicio de las piernas)
   const P = 'M 576 338 L 704 338 L 716 452 L 652 458 L 640 424 L 628 458 L 564 452 Z';
   s = o(P, c[0], SW) + clip(uid('gip'), P, f('M 646 330 L 720 330 L 720 460 L 652 460 Z', c[1], 'opacity=".7"')) + s;
@@ -156,7 +156,7 @@ function giLeg(c, sk) {
 function giFig(cfg, op = {}) {
   const sk = cfg.sk || SK_TAN, glove = cfg.glove;
   const base = Object.assign({
-    headFn: cfg.head, backHair: cfg.back, torso: () => giTorso(cfg.gi), legFn: giLeg(cfg.gi, sk), armFn: giArm(cfg.gi, sk, glove),
+    headFn: cfg.head, backHair: cfg.back, torso: () => giTorso(cfg.gi, { T: op.T || 0, sw: op.beltSw || 0 }), legFn: giLeg(cfg.gi, sk), armFn: giArm(cfg.gi, sk, glove),
     noGlove: true, headScale: cfg.headScale || 0.94, bodySX: cfg.bodySX || 1,
     L: { u: 14, f: 10, hand: 'fist' }, R: { u: -14, f: -10, hand: 'fist' }, legs: [4, -4],
   }, op);
@@ -231,9 +231,19 @@ function darkAura(cx, feetY, h, T, k = 1) {
 }
 
 // ---------- fondos ----------
+// nubes que se mueven despacio (capa lejana)
+function clouds(T, y0, col = '#fff6ee', n = 4, sp = 14, op = 0.8) { let s = ''; for (let i = 0; i < n; i++) { const w = 120 + hsh(i, 41) * 90, x = ((hsh(i, 42) * 1400 + T * sp * (0.7 + hsh(i, 43) * 0.6)) % 1500) - 250, y = y0 + hsh(i, 44) * 220;
+  s += g(`translate(${x.toFixed(1)} ${y.toFixed(1)})`, ell(0, 0, w, w * 0.28, col, 0, OUT, `opacity="${op}"`) + ell(-w * 0.35, -w * 0.12, w * 0.45, w * 0.3, col, 0, OUT, `opacity="${op}"`) + ell(w * 0.3, -w * 0.18, w * 0.4, w * 0.32, col, 0, OUT, `opacity="${op}"`)); } return s; }
+// primer plano (va DELANTE de los personajes, solo en las esquinas de abajo, más abajo que los pies): pasto que se mece
+function grassFG(T, col = '#4a7a3a', colD = '#2e5a2a') { let s = ''; for (const [x0, sgn] of [[0, 1], [1080, -1]]) for (let i = 0; i < 9; i++) { const x = x0 + sgn * (10 + i * 13), hgt = 60 + hsh(i, 51 + sgn) * 60, sw = Math.sin(T * 1.8 + i * 0.7) * 10;
+  s += o(`M ${x - 7} 1925 Q ${x + sw * 0.5} ${1925 - hgt * 0.6} ${x + sw} ${1925 - hgt} Q ${x + 3 + sw * 0.4} ${1925 - hgt * 0.5} ${x + 7} 1925 Z`, i % 2 ? col : colD, 2); } return s; }
+function stonesFG(col = '#6a6470') { return o('M -20 1925 C -10 1850 70 1840 120 1880 C 150 1900 150 1925 150 1925 Z', col, SW) + o('M 1100 1925 C 1090 1860 1010 1850 960 1885 C 935 1905 935 1925 935 1925 Z', col, SW); }
+// polvo al pisar o caer (en el piso, detrás de nada: es suelo) y chispas en un golpe
+function dust(T, at, x, y, k = 1) { const p = pr(T, at, 0.6); if (p <= 0 || p >= 1) return ''; let s = ''; for (const sg of [-1, 1]) for (let i = 0; i < 3; i++) s += circ((x + sg * (30 + p * 90 * k) * (1 + i * 0.4)).toFixed(1), (y - 10 - i * 12 * p).toFixed(1), (14 + p * 22) * k * (1 - i * 0.2), '#e8d8c0', 0, OUT, `opacity="${(0.55 * (1 - p)).toFixed(2)}"`); return s; }
+function sparks(T, at, x, y, k = 1, col = '#ffe07a') { const p = pr(T, at, 0.3); if (p <= 0 || p >= 1) return ''; let s = circ(x, y, 26 * k * (1 - p) + 6, '#fff8d0', 0, OUT, `opacity="${(1 - p).toFixed(2)}"`); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.3, r0 = 20 * k + p * 30 * k, r1 = r0 + 30 * k * (1 - p); s += ln(`M ${(x + Math.cos(a) * r0).toFixed(1)} ${(y + Math.sin(a) * r0).toFixed(1)} L ${(x + Math.cos(a) * r1).toFixed(1)} ${(y + Math.sin(a) * r1).toFixed(1)}`, col, 5 * k); } return s; }
 // dojo de madera en la montaña: cielo, montañas en capas, pinos, cerezo, piso de tablas
 function bgDojo(T = 0, inside = false) {
-  let s = sky3('#f2c89a', '#e8a07a', '#9a7aa8');
+  let s = sky3('#f2c89a', '#e8a07a', '#9a7aa8') + clouds(T, 220);
   s += f('M 0 900 L 160 640 L 300 820 L 470 560 L 640 800 L 820 600 L 1080 880 L 1080 1100 L 0 1100 Z', '#8a7aa0') + f('M 0 1000 L 220 780 L 420 960 L 620 760 L 860 980 L 1080 820 L 1080 1200 L 0 1200 Z', '#6a6088');
   s += f('M 470 560 L 520 620 L 500 640 L 470 610 L 440 640 L 420 620 Z', '#f4f0f8');
   for (let i = 0; i < 9; i++) { const x = 40 + i * 130, y = 1120 + (i % 2) * 20; s += o(`M ${x} ${y - 140} L ${x + 50} ${y} L ${x - 50} ${y} Z`, '#2e4a3a', 2.4) + o(`M ${x} ${y - 190} L ${x + 36} ${y - 90} L ${x - 36} ${y - 90} Z`, '#3a5a46', 2.4); }
@@ -254,14 +264,14 @@ function bgDojo(T = 0, inside = false) {
 // estadio del torneo: luces, gente en sombra, ring
 function bgArena(T = 0) {
   let s = sky3('#141a30', '#2a1a40', '#4a2a50');
-  for (let i = 0; i < 4; i++) { const x = 140 + i * 270; s += f(`M ${x - 20} 300 L ${x + 20} 300 L ${x + 200} 1400 L ${x - 200} 1400 Z`, '#fff4d0', 'opacity=".08"') + circ(x, 300, 22, '#fff4d0', 3); }
+  for (let i = 0; i < 4; i++) { const x = 140 + i * 270; s += g(`rotate(${(Math.sin(T * 0.7 + i * 1.7) * 9).toFixed(2)} ${x} 300)`, f(`M ${x - 20} 300 L ${x + 20} 300 L ${x + 200} 1400 L ${x - 200} 1400 Z`, '#fff4d0', 'opacity=".09"')) + circ(x, 300, 22, '#fff4d0', 3); }
   for (let r = 0; r < 4; r++) for (let i = 0; i < 16; i++) { const x = i * 72 + (r % 2) * 36, y = 1060 + r * 70, b = Math.sin(T * 6 + i + r) * 4; s += circ(x, y - 30 + b, 22, '#1a1424') + f(`M ${x - 32} ${y + 40} C ${x - 30} ${y - 10 + b} ${x + 30} ${y - 10 + b} ${x + 32} ${y + 40} Z`, '#1a1424'); }
   s += f('M 0 1360 L 1080 1360 L 1080 1920 L 0 1920 Z', '#5a4a6a') + o('M 60 1380 L 1020 1380 L 1080 1920 L 0 1920 Z', '#7a6a8a', SW) + ln('M 60 1380 L 0 1920 M 1020 1380 L 1080 1920', '#d8c8e8', 4);
   return s;
 }
 // templo en Tailandia al atardecer (escenario de Sagat): estupa dorada, palmeras
 function bgTemple(T = 0) {
-  let s = sky3('#f0b060', '#e07a4a', '#8a4a6a') + circ(820, 640, 110, '#ffe0a0', 0, OUT, 'opacity=".8"');
+  let s = sky3('#f0b060', '#e07a4a', '#8a4a6a') + circ(820, 640, 110, '#ffe0a0', 0, OUT, 'opacity=".8"') + clouds(T, 260, '#ffd8b0', 4, 10, 0.7);
   s += o('M 380 1240 L 700 1240 L 660 1040 L 420 1040 Z', '#d8a838', SW) + o('M 440 1040 L 640 1040 L 600 880 L 480 880 Z', '#e8b840', SW) + o('M 500 880 L 580 880 L 540 640 Z', '#f0c850', SW) + ln('M 540 640 L 540 560', '#f0c850', 6);
   for (const y of [1080, 1140, 1200]) s += ln(`M 400 ${y} L 680 ${y}`, '#a87a20', 3);
   for (const x of [120, 960]) s += ln(`M ${x} 1400 C ${x + 10} 1200 ${x - 10} 1060 ${x + 20} 940`, '#5a3a20', 14) + [0, 60, 120, 180, 240].map((a) => g(`rotate(${a - 120 + Math.sin(T * 2) * 3} ${x + 20} 940)`, o(`M ${x + 20} 940 C ${x + 60} 920 ${x + 120} 930 ${x + 160} 960 C ${x + 110} 950 ${x + 60} 950 ${x + 20} 946 Z`, '#2e6a3a', 2.2))).join('');
@@ -273,6 +283,7 @@ function bgTemple(T = 0) {
 function bgShadaloo(T = 0) {
   let s = sky3('#0c0c14', '#1a1020', '#2a1420');
   for (let i = 0; i < 6; i++) s += o(`M ${i * 190 - 20} 420 L ${i * 190 + 150} 420 L ${i * 190 + 150} 1380 L ${i * 190 - 20} 1380 Z`, '#24222c', 3) + rect(i * 190 + 10, 520, 110, 70, '#3a0e14', 2, 4) + circ(i * 190 + 65, 470, 10, (Math.floor(T * 2 + i) % 2) ? '#ff3a3a' : '#7a1a1a');
+  { const a = Math.sin(T * 0.6) * 28; s += g(`rotate(${a.toFixed(2)} 540 300)`, f('M 520 300 L 560 300 L 760 1400 L 320 1400 Z', '#ff4a4a', 'opacity=".08"')) + circ(540, 300, 18, '#ff6a6a', 3); }
   s += f('M 0 1380 L 1080 1380 L 1080 1920 L 0 1920 Z', '#2a2832') + ln('M 0 1380 L 1080 1380', '#c8283a', 5);
   for (let i = 0; i < 7; i++) s += ln(`M ${i * 170} 1380 L ${i * 170 - 90} 1920`, '#3a3842', 3);
   return s;
