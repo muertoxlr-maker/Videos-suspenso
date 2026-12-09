@@ -1,0 +1,8 @@
+# Original=Como suena (mismo número de palabras). El subtítulo usa el Original.
+Gouken=Góken
+Hadoken=Jadóken
+Shoryuken=Shoryúken
+Sagat=Sagát
+Akuma=Akúma
+Shadaloo=Shadalú
+Bison=Báison
