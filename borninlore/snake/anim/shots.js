@@ -152,13 +152,16 @@ shot(S0('Peleas'), S0('A Big Boss'), (T, t) => {
 shot(S0('A Big Boss'), S0('Te retiras'), (T, t) => {
   const tl = A('encendedor') - 0.3, ta = A('aerosol') - 0.2, fire = pr(T, ta + 0.2, 0.3), fall = eio(pr(T, ta + 0.9, 0.7));
   let s = BG(bgZanzibar(T)) + tint('#1a0a00', 0.3);
-  s += SH(880, 1700) + rotAt(880, 1700, 60 * fall, place(bigBoss({ bend: mixB(BEND.abierto, BEND.cansado, fire), head: hd(T, 2, { gx: -3 }), L: { u: lerp(10, 60, fire), f: lerp(6, 120, fire), hand: 'open' }, R: { u: lerp(-10, -60, fire), f: lerp(-6, -120, fire), hand: 'open' } }), 880, 1700, 960));
-  const R = { u: -84, f: -90, hand: 'fist' }, hp = handPt(1, R.u, R.f, 200, 1700, 960, 20);
-  const up = eio(pr(T, tl, 0.4)), L = up > 0 ? reach(-1, [lerp(110, hp[0] + 10, up), lerp(1260, hp[1] + 40, up)], 200, 1700, 960, 1, 'fist') : IDLE_L;
-  s += SH(260, 1700) + place(sn(T, { gun: false, holster: true, bend: BEND.apoyoIzq, L, R: eio(pr(T, ta - 0.3, 0.4)) > 0 ? R : sway(IDLE_R, T), head: { brow: 'angry' } }), 200, 1700, 960);
-  if (T > ta - 0.3) s += g(`translate(${hp[0].toFixed(0)} ${(hp[1] - 4).toFixed(0)}) rotate(90)`, sprayLocal());
-  if (up > 0.9) { s += g(`translate(${(hp[0] + 16).toFixed(0)} ${(hp[1] + 60).toFixed(0)})`, lighterLocal()); }
-  if (fire > 0 && fall < 1) s += flameCone(hp[0] + 90, hp[1] - 4, 360 * fire, T);
+  s += SH(880, 1700) + rotAt(880, 1700, 60 * fall, place(bigBoss({ bend: mixB(BEND.abierto, BEND.cansado, fire), head: hd(T, 2, { gx: -3 }), L: { u: lerp(10, 34, fire), f: lerp(6, 168, fire), hand: 'open' }, R: { u: lerp(-10, -34, fire), f: lerp(-6, -168, fire), hand: 'open' } }), 880, 1700, 960));
+  // aerosol PARADO en la mano derecha, a la altura del pecho; el encendedor en la izquierda, junto a la boquilla
+  const R = { u: -26, f: -118, hand: 'fist' }, hp = handPt(1, R.u, R.f, 200, 1700, 960, 0);
+  const nz = [hp[0] + 16, hp[1] - 73 - 10], lt = [nz[0] + 30, nz[1] + 64]; // boquilla y encendedor (su llama queda frente a la boquilla)
+  const up = eio(pr(T, tl, 0.4)), L = up > 0 ? reach(-1, [lerp(110, lt[0], up), lerp(1260, lt[1], up)], 200, 1700, 960, 1, 'fist') : IDLE_L;
+  const hold = eio(pr(T, ta - 0.3, 0.4));
+  if (hold >= 1) s += g(`translate(${hp[0].toFixed(0)} ${(hp[1] - 10).toFixed(0)})`, sprayLocal()); // detrás del puño: el puño lo agarra
+  s += SH(260, 1700) + place(sn(T, { gun: false, holster: true, bend: BEND.apoyoIzq, L, R: hold > 0 ? mixA(IDLE_R, R, hold) : sway(IDLE_R, T), head: { brow: 'angry', gx: 3, wind: 0.12 } }), 200, 1700, 960);
+  if (up > 0.9) { const lh = handPt(-1, L.u, L.f, 200, 1700, 960, 18); s += g(`translate(${lh[0].toFixed(0)} ${(lh[1] - 6).toFixed(0)})`, lighterLocal()); } // el encendedor sale del puño izquierdo
+  if (fire > 0 && fall < 1) s += flameCone(nz[0] + 20, nz[1], 340 * fire, T);
   s += card(T, tl, 230, 470, -5, g('scale(2)', lighterLocal()), 'ENCENDEDOR', '', 240, 260) + card(T, ta, 850, 470, 5, g('scale(1.6)', sprayLocal()), 'AEROSOL', '', 240, 260);
   s += flash(T, ta + 0.9, 0.3, '#ffe0a0') + stamp(T, ta + 1.1, 540, 1820, 'LO VENCES', '#2a8a4a', -5, 80);
   return camP(s, t, 1.02, 540, 1100, ...shake(T, ta + 0.9, 10));
@@ -167,7 +170,7 @@ shot(S0('A Big Boss'), S0('Te retiras'), (T, t) => {
 shot(S0('Te retiras'), S0('Pero el'), (T, t) => {
   let s = BG(bgAlaska(T)) + snow(T, 30);
   s += SH(400, 1720) + place(breathe(sn(T, { gun: false, holster: true, bend: BEND.abierto, L: sway(PA.relajado.L, T), R: sway(PA.relajado.R, T, 1), head: { mouth: 'smile', wind: 0.3, gx: 3 * Math.sin(T * 0.9) } }), T), 400, 1720, 900);
-  for (let i = 0; i < 3; i++) { const x = ((T * 260 + i * 300) % 1500) - 200; s += g(`translate(${x.toFixed(0)} ${1800 + i * 30}) scale(1.3)`, sledDog(T + i, 1, i === 1 ? ['#7a5a3a', '#f0ece4'] : ['#5a5a62', '#f0ece4'])); }
+  for (let i = 0; i < 3; i++) { const x = [680, 880, 90][i]; s += g(`translate(${x} ${1790 + i * 25}) scale(1.3)`, sledDog(T + i, 0, i === 1 ? ['#7a5a3a', '#f0ece4'] : ['#5a5a62', '#f0ece4'])); }
   s += badge(T, A('Alaska') - 0.2, 'ALASKA') + stamp(T, A('retiras') - 0.1, 540, 420, 'RETIRADO', '#2a64a8', -6, 84);
   return pushP(s, t, 3, 1100);
 });
@@ -184,7 +187,7 @@ shot(S0('Pero el'), S0('terroristas'), (T, t) => {
 });
 // 16 · terroristas tomaron Shadow Moses, una isla con armas nucleares (llegas escondido en tu caja de cartón)
 shot(S0('terroristas'), S0('Ahí conoces'), (T, t) => {
-  const t0 = SHOTS[15].a, moving = Math.floor((T - t0) * 2) % 2 === 0, bx = kf(T, [[t0, -150], [t0 + 3.4, 560]]);
+  const t0 = SHOTS[15].a, moving = Math.floor((T - t0) * 2) % 2 === 0, bx = kf(T, [[t0, -150], [t0 + 3.4, 280]]);
   let s = BG(bgMoses(T)) + snow(T, 40) + SH(bx, 1700, 150) + g(`translate(${bx.toFixed(0)} ${(1700 - (moving ? Math.abs(Math.sin(T * 12)) * 6 : 0)).toFixed(0)})`, cardBox(280, 210, T > t0 + 3.4 ? 1 : 0));
   s += stamp(T, A('terroristas') - 0.1, 540, 420, 'TERRORISTAS', '#d8312a', -6, 80) + badge(T, A('Shadow') - 0.2, 'SHADOW MOSES · ALASKA');
   s += card(T, A('nucleares') - 0.4, 800, 860, 5, g('scale(1.3)', nukeIcon()), 'ARMAS NUCLEARES', '', 300, 320);
@@ -295,7 +298,7 @@ shot(S0('Aun así'), S0('En un cementerio'), (T, t) => {
   const td = A('detienes') - 0.1, down = eio(pr(T, td + 0.3, 0.6));
   let s = BG(bgZanzibar(T)) + tint('#1a0a20', 0.3);
   s += SH(910, 1700) + g('', place(liquidOcelot({ bend: mixB(BEND.abierto, BEND.agachado, down), head: hd(T, 9, { gx: -3 }), L: { u: lerp(10, 150, down), f: lerp(6, 172, down), hand: 'open' }, R: { u: lerp(-10, -150, down), f: lerp(-6, -172, down), hand: 'open' } }), 910, 1700, 960));
-  s += SH(120, 1700) + place(breathe(oldSnake({ head: alive(T, 0, { T }), bend: BEND.apuntarBajo, R: sway(IDLE_R, T), L: AIM, mid: (AL) => snakeGun(AL, 0) }), T), 120, 1700, 960, true);
+  s += SH(120, 1700) + place(breathe(oldSnake({ head: alive(T, 0, { T }), bend: BEND.apuntarBajo, R: sway(IDLE_R, T), L: { u: 84, f: 90, hand: 'none' }, mid: (AL) => snakeGun(AL, 0) }), T), 120, 1700, 960, true);
   s += stamp(T, A('última') - 0.1, 540, 380, 'ÚLTIMA MISIÓN', '#d8312a', -6, 70) + chip2(T, A('Liquid', 2) - 0.2, 800, 580, 'LIQUID OCELOT', 'tu último enemigo', 340);
   s += stamp(T, td + 0.4, 540, 1820, 'DETENIDO', '#2a8a4a', -5, 80);
   return pushP(s, t, 4.8, 1100);
