@@ -39,10 +39,41 @@ function redTails(kx, ky, op = {}) {
   return g(`rotate(${((1 - wnd) * 70).toFixed(1)} ${kx} ${ky})`, o(t2, RY_REDS, 2.4) + o(t1, RY_RED, 2.4));
 }
 
+
+// ---------- cara de NIÑO (no la de adulto achicada): cara redonda, ojos grandes, nariz chiquita, cachetes rosados ----------
+const FACE_KID = 'M 640 54 C 604 54 592 80 592 108 C 592 140 604 166 622 176 C 630 180 650 180 658 176 C 676 166 688 140 688 108 C 688 80 676 54 640 54 Z';
+function kidHead(op = {}) {
+  const ey = 116 + (op.gy || 0), gx = (op.gx || 0) * 0.9, bl = cl(op.blink || 0);
+  let s = op.back ? op.back() : '';
+  for (const sg of [-1, 1]) { const x0 = 640 + sg * 46; s += o(`M ${x0} 108 C ${x0 + sg * 11} 103 ${x0 + sg * 15} 116 ${x0 + sg * 13} 128 C ${x0 + sg * 11} 138 ${x0 + sg * 4} 140 ${x0} 136 Z`, sg < 0 ? SKN : SKNS, 2.4); }
+  const fi = f('M 662 54 C 690 80 694 140 664 180 L 700 180 L 700 54 Z', SKNS, 'opacity=".55"') + ell(620, 84, 14, 7, SKNH, 0, OUT, 'opacity=".5"') +
+    ell(612, 142, 11, 6.5, '#f0907a', 0, OUT, 'opacity=".45"') + ell(668, 142, 11, 6.5, '#f0907a', 0, OUT, 'opacity=".4"');
+  s += o(FACE_KID, SKN, SW) + clip(uid('kf'), FACE_KID, fi);
+  // cejas finas y cortas
+  const bA = op.brow === 'angry' ? 4 : op.brow === 'soft' ? -2 : 0, BC = op.browC || '#2a1a10';
+  s += ln(`M 608 ${ey - 17} C 614 ${ey - 21} 622 ${ey - 21} 630 ${ey - 16 + bA}`, BC, 3.4) + ln(`M 672 ${ey - 17} C 666 ${ey - 21} 658 ${ey - 21} 650 ${ey - 16 + bA}`, BC, 3.4);
+  // ojos grandes y redondos con brillo
+  const eye = (ex) => {
+    const E = `M ${ex - 11} ${ey} C ${ex - 11} ${ey - 13} ${ex + 11} ${ey - 13} ${ex + 11} ${ey} C ${ex + 11} ${ey + 11} ${ex - 11} ${ey + 11} ${ex - 11} ${ey} Z`;
+    let e = o(E, '#fbf8f2', 1.6) + clip(uid('ke'), E, circ(ex + gx, ey + 1, 8.2, op.eye || '#4a3424') + circ(ex + gx, ey + 1, 4.2, '#0c0806') + circ(ex + gx + 2.6, ey - 2.2, 2.4, '#fff') + circ(ex + gx - 2.4, ey + 3.4, 1.1, '#fff') +
+      f(`M ${ex - 13} ${ey - 14} L ${ex + 13} ${ey - 14} L ${ex + 13} ${ey - 13 + bl * 25} L ${ex - 13} ${ey - 13 + bl * 25} Z`, SKN));
+    return e + ln(`M ${ex - 11.5} ${ey - 1 + bl * 6} C ${ex - 8} ${ey - 13 + bl * 18} ${ex + 8} ${ey - 13 + bl * 18} ${ex + 11.5} ${ey - 1 + bl * 6}`, OUT, 3);
+  };
+  s += eye(619) + eye(661);
+  s += ln('M 638 136 C 640 139 643 139 645 136', SKNL, 2);          // naricita
+  const mo = op.mouth || 'flat';
+  if (mo === 'smile') s += o('M 628 152 C 634 162 648 162 654 152 C 646 155 636 155 628 152 Z', '#7a2a24', 1.8);
+  else if (mo === 'open') s += o('M 632 152 C 634 164 648 164 650 152 C 644 154 638 154 632 152 Z', '#7a2a24', 1.8);
+  else if (mo === 'smirk') s += ln('M 630 156 C 638 157 646 155 652 150', '#7a3a2e', 2.6);
+  else s += ln('M 632 155 C 637 157 645 157 650 155', '#7a3a2e', 2.6);
+  return s;
+}
+// pelo de niño en picos (más cortos y suaves) y flequillo de Ken niño
 // ---------- cabezas ----------
 const RYU_HAIR = ['#3a2618', '#22160e', '#5e4230'];
 function ryuHead(op = {}) {
   const kid = !!op.kid;
+  if (kid) return kidHead(Object.assign({}, op, { hair: null, back: null })) + spikyHair(RYU_HAIR, 7, 18) + redBand();
   return headGen(Object.assign({ brow: 'angry', browC: '#20140c', eye: '#3a2a1e', mouth: 'flat',
     hair: () => spikyHair(RYU_HAIR, 7, kid ? 22 : 32) + (op.band === false ? '' : redBand()) }, op));
 }
@@ -52,7 +83,7 @@ function kenHair() { // pelo rubio largo y suelto, con mechones a los lados
   return o(H, KEN_HAIR[0], SW) + clip(uid('kh'), H, f('M 660 28 C 700 50 702 96 692 116 L 720 116 L 720 28 Z', KEN_HAIR[1], 'opacity=".7"') + ln('M 606 92 C 608 70 620 52 640 44 M 626 82 C 632 64 646 54 664 52', KEN_HAIR[2], 2.4));
 }
 const kenBack = () => o('M 594 110 C 586 70 606 40 640 38 C 676 40 696 70 688 110 C 694 140 692 170 680 186 L 600 186 C 588 170 586 140 594 110 Z', KEN_HAIR[1], SW);
-const kenHead = (op = {}) => headGen(Object.assign({ brow: 'soft', browC: '#b8861e', eye: '#3a5a7a', mouth: 'smirk', hair: kenHair }, op));
+const kenHead = (op = {}) => op.kid ? kidHead(Object.assign({ eye: '#3a5a7a', browC: '#b8861e' }, op)) + kenHair() : headGen(Object.assign({ brow: 'soft', browC: '#b8861e', eye: '#3a5a7a', mouth: 'smirk', hair: kenHair }, op));
 function goukenHead(op = {}) { // barba blanca enorme, pelo blanco revuelto, cejas tupidas
   return headGen(Object.assign({ wrinkles: true, brow: 'soft', browC: '#e8e4dc', eye: '#3a3a34', beard: 'full', beardC: '#e8e6e0', beardH: '#ffffff', mouth: 'smile',
     hair: () => spikyHair(['#e8e6e0', '#bdb8ae', '#ffffff'], 9, 24, 0.6) }, op));
@@ -137,8 +168,8 @@ function giFig(cfg, op = {}) {
   return skinAs(linkFigure(base), sk);
 }
 const RYU_GLOVE = ['#9a2a22', '#6e1c16'];
-const ryu = (op = {}) => giFig({ gi: GI_W, glove: RYU_GLOVE, head: (h) => ryuHead(Object.assign({ kid: op.kid }, h)), back: () => (op.band === false ? '' : (op.kid ? g('translate(684 94) scale(.6) translate(-684 -94)', redTails(684, 94, op.head || {})) : redTails(684, 94, op.head || {}))), headScale: op.kid ? 1.22 : 0.94 }, op);
-const ken = (op = {}) => giFig({ gi: GI_K, sk: SK_KEN, glove: ['#2a2a30', '#18181c'], head: kenHead, back: kenBack, headScale: op.kid ? 1.22 : 0.94 }, op);
+const ryu = (op = {}) => giFig({ gi: GI_W, glove: RYU_GLOVE, head: (h) => ryuHead(Object.assign({ kid: op.kid }, h)), bodySX: op.kid ? 0.86 : 1, back: () => (op.band === false ? '' : (op.kid ? g('translate(684 94) scale(.6) translate(-684 -94)', redTails(684, 94, op.head || {})) : redTails(684, 94, op.head || {}))), headScale: op.kid ? 1.22 : 0.94 }, op);
+const ken = (op = {}) => giFig({ gi: GI_K, sk: SK_KEN, glove: ['#2a2a30', '#18181c'], head: (h) => kenHead(Object.assign({ kid: op.kid }, h)), back: kenBack, bodySX: op.kid ? 0.86 : 1, headScale: op.kid ? 1.22 : 0.94 }, op);
 const gouken = (op = {}) => giFig({ gi: GI_G, head: goukenHead, back: () => o('M 592 110 C 580 64 606 34 640 32 C 676 34 700 64 688 110 C 696 140 694 160 684 170 L 596 170 C 586 160 584 140 592 110 Z', '#d8d4cc', SW), bodySX: 1.12, headScale: 0.96 }, op);
 const akuma = (op = {}) => giFig({ gi: GI_A, sk: SK_AKU, glove: null, head: akumaHead, bodySX: 1.08 }, Object.assign({
   extra2: null }, op, { extra: (AL, AR) => prayerBeads() + (op.extra ? op.extra(AL, AR) : '') }));
