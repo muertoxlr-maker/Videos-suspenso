@@ -78,7 +78,7 @@ shot(S0('Te llaman'), S0('y entras'), (T, t) => {
 // 6 · entras a FOXHOUND, la unidad de élite de Big Boss (él te espera en la base)
 shot(S0('y entras'), S0('Él mismo'), (T, t) => {
   const t0 = SHOTS[5].a;
-  let s = BG(bgBase(T)) + SH(300, 1700) + place(breathe(bigBoss(Object.assign({ bend: BEND.apoyoIzq, head: hd(T, 2, { gx: 3 }) }, { L: sway({ u: 12, f: 10, hand: 'open' }, T), R: sway({ u: -12, f: -10, hand: 'open' }, T, 1) })), T), 300, 1700, 960);
+  let s = BG(bgBase(T)) + SH(300, 1700) + place(breathe(bigBoss(Object.assign({ bend: BEND.apoyoIzq, head: hd(T, 2, { gx: 3 }) }, { L: sway({ u: 13, f: 2, hand: 'open' }, T), R: sway({ u: -13, f: -2, hand: 'open' }, T, 1) })), T), 300, 1700, 960);
   s += walkIn((op) => sn(T, op), T, t0, t0 + 2.2, { x: 760, y: 1530, h: 620 }, { x: 740, y: 1700, h: 960 }, { L: { u: 4, f: 2, hand: 'fist' }, R: { u: -4, f: -2, hand: 'fist' }, head: { gx: -3 } }, { gun: false, holster: true }, 4);
   s += chip2(T, A('FOXHOUND') - 0.1, 720, 560, 'FOXHOUND', 'unidad de élite', 300) + chip2(T, A('Boss', 2) - 0.2, 300, 680, 'BIG BOSS', 'el jefe', 240);
   return pushP(s, t, 4.4, 1100);
@@ -88,7 +88,7 @@ shot(S0('Él mismo'), S0('En tu primera'), (T, t) => {
   const ts = A('Solid', 2) - 0.2;
   let s = BG(bgBase(T)) + o('M 1028 1100 L 1052 1100 L 1052 1640 L 1028 1640 Z', '#4a3a28', 4) + circ(1040, 1060, 50, '#f4eee4', 5) + circ(1040, 1060, 34, '#d8312a', 0) + circ(1040, 1060, 19, '#f4eee4', 0) + circ(1040, 1060, 7, '#d8312a', 0);
   const pt = eio(pr(T, SHOTS[6].a + 0.2, 0.5));
-  s += SH(60, 1700) + place(breathe(bigBoss({ bend: BEND.abierto, head: hd(T, 2, { gx: 3 }), R: sway({ u: -12, f: -10, hand: 'open' }, T), L: { u: lerp(12, 22, pt), f: lerp(6, 165, pt), hand: 'open' } }), T), 60, 1700, 860);
+  s += SH(60, 1700) + place(breathe(bigBoss({ bend: BEND.abierto, head: hd(T, 2, { gx: 3 }), R: sway({ u: -13, f: -2, hand: 'open' }, T), L: { u: lerp(12, 22, pt), f: lerp(6, 165, pt), hand: 'open' } }), T), 60, 1700, 860);
   // Snake apunta a la derecha (figura volteada); retroceso en cada disparo
   const shots = [0.9, 1.7, 2.5].map((d) => SHOTS[6].a + d), rec = Math.max(...shots.map((a) => (T >= a ? 1 - pr(T, a, 0.18) : 0)));
   const L = { u: 72 + rec * 6, f: 80 + rec * 10, hand: 'fist' };
@@ -121,7 +121,7 @@ shot(S0('Descubres'), S0('Y el líder'), (T, t) => {
 shot(S0('Y el líder'), S0('Cuatro'), (T, t) => {
   const td = A('derrotas') - 0.1, fall = eio(pr(T, td + 0.2, 0.7));
   let s = BG(bgJungle(T)) + tint('#3a0a0a', 0.35);
-  s += SH(880, 1700) + rotAt(880, 1700, 70 * fall, place(breathe(bigBoss({ bend: mixB(BEND.guardia, BEND.cansado, fall), head: hd(T, 2, { gx: -3 }), L: sway({ u: 14, f: 18, hand: 'open' }, T), R: { u: lerp(-30, -60, fall), f: lerp(-60, -40, fall), hand: 'open' } }), T), 880, 1700, 960));
+  s += `<g opacity="${(1 - fall).toFixed(2)}">` + SH(880, 1700) + g('', place(breathe(bigBoss({ bend: mixB(BEND.guardia, BEND.cansado, fall), head: hd(T, 2, { gx: -3 }), L: sway({ u: 13, f: 2, hand: 'open' }, T), R: { u: lerp(-30, -60, fall), f: lerp(-60, -40, fall), hand: 'open' } }), T), 880, 1700, 960)) + '</g>';
   s += SH(200, 1700) + place(sn(T, { bend: BEND.abierto, L: AIM, R: sway({ u: -20, f: -30, hand: 'fist' }, T), mid: (AL) => snakeGun(AL, 0), head: { brow: 'angry' } }), 200, 1700, 960, true);
   s += chip2(T, A('Boss', 3) - 0.2, 820, 600, 'BIG BOSS', 'el líder de la fortaleza', 380) + stamp(T, A('comandante') - 0.1, 540, 400, 'TU COMANDANTE', '#d8312a', -6, 70);
   s += flash(T, td + 0.2, 0.3) + stamp(T, td + 0.3, 540, 1820, 'LO DERROTAS', '#2a8a4a', -5, 80);
@@ -132,7 +132,7 @@ shot(S0('Y el líder'), S0('Cuatro'), (T, t) => {
 shot(S0('Cuatro'), S0('Peleas'), (T, t) => {
   const tr = SHOTS[10].a + 0.3;
   let s = BG(bgZanzibar(T)) + badge(T, A('Cuatro') - 0.1, '4 AÑOS DESPUÉS') + chip2(T, A('Zanzíbar') - 0.1, 540, 480, 'ZANZÍBAR LAND', 'otra fortaleza', 340);
-  s += walkIn(bigBoss, T, tr, tr + 2.4, { x: 600, y: 1530, h: 600 }, { x: 560, y: 1700, h: 980 }, Object.assign({ bend: BEND.abierto }, { L: sway({ u: 12, f: 10, hand: 'open' }, T), R: sway({ u: -12, f: -10, hand: 'open' }, T, 1) }), { head: hd(T, 2) }, 4, true);
+  s += walkIn(bigBoss, T, tr, tr + 2.4, { x: 600, y: 1530, h: 600 }, { x: 560, y: 1700, h: 980 }, Object.assign({ bend: BEND.abierto }, { L: sway({ u: 13, f: 2, hand: 'open' }, T), R: sway({ u: -13, f: -2, hand: 'open' }, T, 1) }), { head: hd(T, 2) }, 4, true);
   s += stamp(T, A('regresa') + 0.2, 540, 1790, 'REGRESA', '#d8312a', -6, 76);
   return pushP(s, t, 4, 1100);
 });
@@ -152,7 +152,7 @@ shot(S0('Peleas'), S0('A Big Boss'), (T, t) => {
 shot(S0('A Big Boss'), S0('Te retiras'), (T, t) => {
   const tl = A('encendedor') - 0.3, ta = A('aerosol') - 0.2, fire = pr(T, ta + 0.2, 0.3), fall = eio(pr(T, ta + 0.9, 0.7));
   let s = BG(bgZanzibar(T)) + tint('#1a0a00', 0.3);
-  s += SH(880, 1700) + rotAt(880, 1700, 60 * fall, place(bigBoss({ bend: mixB(BEND.abierto, BEND.cansado, fire), head: hd(T, 2, { gx: -3 }), L: { u: lerp(10, 34, fire), f: lerp(6, 168, fire), hand: 'open' }, R: { u: lerp(-10, -34, fire), f: lerp(-6, -168, fire), hand: 'open' } }), 880, 1700, 960));
+  s += `<g opacity="${(1 - fall).toFixed(2)}">` + SH(880, 1700) + g('', place(bigBoss({ bend: mixB(BEND.abierto, BEND.cansado, fire), head: hd(T, 2, { gx: -3 }), L: { u: lerp(13, 34, fire), f: lerp(2, 168, fire), hand: 'open' }, R: { u: lerp(-13, -34, fire), f: lerp(-2, -168, fire), hand: 'open' } }), 880, 1700, 960)) + '</g>';
   // aerosol PARADO en la mano derecha, a la altura del pecho; el encendedor en la izquierda, junto a la boquilla
   const R = { u: -26, f: -118, hand: 'fist' }, hp = handPt(1, R.u, R.f, 200, 1700, 960, 0);
   const nz = [hp[0] + 16, hp[1] - 73 - 10], lt = [nz[0] + 30, nz[1] + 64]; // boquilla y encendedor (su llama queda frente a la boquilla)
@@ -197,17 +197,17 @@ shot(S0('terroristas'), S0('Ahí conoces'), (T, t) => {
 shot(S0('Ahí conoces'), S0('y a Otacon'), (T, t) => {
   const t0 = SHOTS[16].a;
   let s = BG(bgMoses(T)) + snow(T, 30) + SH(300, 1700) + place(breathe(sn(T, Object.assign({ gun: false, holster: true, bend: BEND.apoyoIzq, head: { gx: 3 } }, PA.cruzados)), T), 300, 1700, 960);
-  s += walkIn(meryl, T, t0, t0 + 2.0, { x: 800, y: 1530, h: 560 }, { x: 760, y: 1700, h: 900 }, { bend: BEND.apoyoIzq, L: sway({ u: 10, f: 14, hand: 'open' }, T), R: sway({ u: -10, f: -14, hand: 'open' }, T) }, { head: hd(T, 4, { gx: -3 }) }, 4) + chip2(T, A('Meryl') - 0.1, 760, 640, 'MERYL', 'sobrina del coronel', 320);
+  s += walkIn(meryl, T, t0, t0 + 2.0, { x: 800, y: 1530, h: 560 }, { x: 760, y: 1700, h: 900 }, { bend: BEND.apoyoIzq, L: sway({ u: 13, f: 2, hand: 'open' }, T), R: sway({ u: -13, f: -2, hand: 'open' }, T) }, { head: hd(T, 4, { gx: -3 }) }, 4) + chip2(T, A('Meryl') - 0.1, 760, 640, 'MERYL', 'sobrina del coronel', 320);
   return pushP(s, t, 2.8, 1100);
 });
 // 18 · y a Otacon, creador de Metal Gear REX, que se vuelve tu mejor amigo
 shot(S0('y a Otacon'), S0('Revolver'), (T, t) => {
   const tm = A('mejor') - 0.3, calm = eio(pr(T, A('Otacon') + 0.2, 0.6)), near = eio(pr(T, tm, 0.6)), sh = Math.sin(T * 30) * 3 * (1 - calm);
   const M = [530, 1250 + (near > 0.99 ? Math.sin(T * 10) * 10 : 0)]; // las dos manos se encuentran aquí
-  const sR = near > 0 ? reach(1, [lerp(470, M[0] - 18, near), lerp(1380, M[1], near)], 300, 1700, 960, 1, 'fist') : sway(IDLE_R, T);
-  const oL = near > 0 ? reach(-1, [lerp(600, M[0] + 18, near), lerp(1380, M[1] + 6, near)], 720, 1700, 900, -1, 'open') : mixA(PA.manosArriba.L, { u: 12, f: 8, hand: 'open' }, calm);
-  let s = BG(bgLab(T)) + tint('#0a1420', 0.45) + g('translate(860 1200) scale(0.55)', metalGear(T, 0)) + SH(300, 1700) + place(breathe(sn(T, { gun: false, holster: true, bend: BEND.abierto, R: sR, L: sway(IDLE_L, T) }), T), 300, 1700, 960);
-  s += SH(720, 1700) + place(otacon({ bend: mixB(BEND.agachado, BEND.firme, 0.4 + 0.6 * calm), head: hd(T, 5, { gx: -3 }), R: mixA(PA.manosArriba.R, { u: -12, f: -8, hand: 'open' }, calm), L: oL }), 720 + sh, 1700, 900);
+  const sR = sway(IDLE_R, T);
+  const oL = mixA(PA.manosArriba.L, { u: 13, f: 2, hand: 'open' }, calm);
+  let s = BG(bgLab(T)) + tint('#0a1420', 0.45) + g('translate(860 1200) scale(0.55)', metalGear(T, 0)) + SH(300, 1700) + place(breathe(sn(T, { gun: false, holster: true, bend: BEND.abierto, R: sR, L: sway(IDLE_L, T), head: { gx: 3, gy: 4 * Math.sin(near * Math.PI) } }), T), 300, 1700, 960);
+  s += SH(720, 1700) + place(otacon({ bend: mixB(BEND.agachado, BEND.firme, 0.4 + 0.6 * calm), head: hd(T, 5, { gx: -3 }), R: mixA(PA.manosArriba.R, { u: -13, f: -2, hand: 'open' }, calm), L: oL }), 720 + sh, 1700, 900);
   s += chip2(T, A('Otacon') - 0.2, 700, 560, 'OTACON', 'creador de Metal Gear REX', 400) + stamp(T, tm + 0.3, 540, 380, 'TU MEJOR AMIGO', '#2a8a4a', -6, 70);
   return pushP(s, t, 4.6, 1100);
 });
@@ -236,7 +236,7 @@ shot(S0('Y Gray Fox'), S0('Su líder'), (T, t) => {
 // 21 · su líder es Liquid Snake: tu gemelo, el de la incubadora
 shot(S0('Su líder'), S0('derrotas sobre'), (T, t) => {
   const t0 = SHOTS[20].a;
-  let s = BG(bgMoses(T)) + snow(T, 40) + tint('#2a0a0a', 0.2) + walkIn(liquid, T, t0, t0 + 2.0, { x: 720, y: 1530, h: 600 }, { x: 700, y: 1700, h: 980 }, Object.assign({ bend: BEND.abierto }, { L: sway({ u: 12, f: 10, hand: 'open' }, T), R: sway({ u: -12, f: -10, hand: 'open' }, T, 1) }), { head: hd(T, 7, { mouth: 'smirk' }) }, 4);
+  let s = BG(bgMoses(T)) + snow(T, 40) + tint('#2a0a0a', 0.2) + walkIn(liquid, T, t0, t0 + 2.0, { x: 720, y: 1530, h: 600 }, { x: 700, y: 1700, h: 980 }, Object.assign({ bend: BEND.abierto }, { L: sway({ u: 13, f: 2, hand: 'open' }, T), R: sway({ u: -13, f: -2, hand: 'open' }, T, 1) }), { head: hd(T, 7, { mouth: 'smirk' }) }, 4);
   s += chip2(T, A('Liquid') - 0.2, 700, 560, 'LIQUID SNAKE', 'su líder', 320);
   s += card(T, A('incubadora', 2) - 0.4, 260, 900, -5, g('translate(-10 40) scale(0.5) translate(-810 -1280)', incubator(810, 1280, 1.18, labBaby(830, 1282, 0.9, { tag: 'N.º 2', open: true }))), 'N.º 2', 'el de la incubadora', 300, 300);
   s += stamp(T, A('gemelo', 2) - 0.1, 540, 360, 'TU GEMELO', '#d8312a', -6, 90);
@@ -247,8 +247,8 @@ shot(S0('derrotas sobre'), S0('un virus'), (T, t) => {
   const t0 = SHOTS[21].a, tc = A('cae') - 0.2, fall = eio(pr(T, tc, 0.9)), ph = (T - t0) * 2.4, hit = T < tc ? Math.max(0, Math.sin(ph * Math.PI)) : 0;
   let s = BG(bgMoses(T)) + tint('#000', 0.25) + g('translate(540 1560) scale(0.9)', metalGear(T, 0, { wreck: true })) + rect(0, 1500, 1080, 420, '#1c2430');
   s += SH(240, 1700) + place(sn(T, { gun: false, holster: true, bend: BEND.guardia, R: { u: lerp(-20, -88, hit), f: lerp(-150, -92, hit), hand: 'fist' }, L: { u: 20, f: 160, hand: 'fist' }, head: { brow: 'angry', wind: 0.12 } }), 240, 1700, 940);
-  s += SH(840, 1700) + rotAt(840, 1700, 84 * fall, `<g style="filter:grayscale(${fall.toFixed(2)})">` + place(liquid({ bend: BEND.guardia, head: hd(T, 7, { gx: -3 }), L: { u: 20 - 10 * fall, f: 160 - 150 * fall, hand: 'fist' }, R: { u: -20, f: -160, hand: 'fist' } }), 840 + hit * 16, 1700, 940) + '</g>');
-  s += chip2(T, A('FOXDIE') - 0.1, 540, 440, 'FOXDIE', 'un virus', 260) + stamp(T, A('derrotas', 2) + 0.2, 540, 620, 'LO DERROTAS', '#2a8a4a', -5, 64);
+  s += `<g opacity="${(1 - fall).toFixed(2)}">` + SH(840, 1700) + g('', `<g style="filter:grayscale(${fall.toFixed(2)})">` + place(liquid({ bend: BEND.guardia, head: hd(T, 7, { gx: -3 }), L: { u: 20 - 10 * fall, f: 160 - 150 * fall, hand: 'fist' }, R: { u: -20, f: -160, hand: 'fist' } }), 840 + hit * 16, 1700, 940) + '</g>') + '</g>';
+  s += flash(T, tc, 0.3) + chip2(T, A('FOXDIE') - 0.1, 540, 440, 'FOXDIE', 'un virus', 260) + stamp(T, A('derrotas', 2) + 0.2, 540, 620, 'LO DERROTAS', '#2a8a4a', -5, 64);
   return camP(s, t, 1.03, 540, 1150, ...shake(T, t0 + (Math.floor(ph) + 0.5) / 2.4, 6, 0.15));
 });
 // 23 · un virus que te inyectaron sin decirte (te miras la mano)
@@ -262,7 +262,7 @@ shot(S0('un virus'), S0('Con Otacon'), (T, t) => {
 shot(S0('Con Otacon'), S0('En un buque'), (T, t) => {
   const t0 = SHOTS[23].a;
   let s = BG(bgBase(T)) + walkIn((op) => sn(T, op), T, t0, t0 + 2.4, { x: 380, y: 1520, h: 560 }, { x: 320, y: 1700, h: 900 }, Object.assign({ bend: BEND.abierto }, { L: sway(PA.relajado.L, T), R: sway(PA.relajado.R, T, 1) }), { gun: false, holster: true }, 4)
-    + walkIn(otacon, T, t0 + 0.15, t0 + 2.55, { x: 700, y: 1520, h: 540 }, { x: 760, y: 1700, h: 860 }, { bend: BEND.apoyoIzq, L: sway({ u: 14, f: 10, hand: 'open' }, T), R: sway({ u: -14, f: -10, hand: 'open' }, T, 2) }, { head: hd(T, 5, { gx: -3 }) }, 4);
+    + walkIn(otacon, T, t0 + 0.15, t0 + 2.55, { x: 700, y: 1520, h: 540 }, { x: 760, y: 1700, h: 860 }, { bend: BEND.apoyoIzq, L: sway({ u: 13, f: 2, hand: 'open' }, T), R: sway({ u: -13, f: -2, hand: 'open' }, T, 2) }, { head: hd(T, 5, { gx: -3 }) }, 4);
   s += chip2(T, A('formas') - 0.2, 540, 300, 'UN GRUPO', 'tú y Otacon', 280);
   const tm = A('destruir') - 0.2;
   for (let i = 0; i < 3; i++) { const x = 220 + i * 320; s += popIn(T, tm + i * 0.25, x, 640, rect(-120, -150, 240, 230, '#f4eee4', 5, 10) + g('translate(0 60) scale(0.24)', metalGear(0, 0))) + bigX(T, tm + 0.5 + i * 0.25, x, 610, 90); }
@@ -297,7 +297,7 @@ shot(S0('Pero tu cuerpo'), S0('Aun así'), (T, t) => {
 shot(S0('Aun así'), S0('En un cementerio'), (T, t) => {
   const td = A('detienes') - 0.1, down = eio(pr(T, td + 0.3, 0.6));
   let s = BG(bgZanzibar(T)) + tint('#1a0a20', 0.3);
-  s += SH(910, 1700) + g('', place(liquidOcelot({ bend: mixB(BEND.abierto, BEND.agachado, down), head: hd(T, 9, { gx: -3 }), L: { u: lerp(10, 150, down), f: lerp(6, 172, down), hand: 'open' }, R: { u: lerp(-10, -150, down), f: lerp(-6, -172, down), hand: 'open' } }), 910, 1700, 960));
+  s += SH(910, 1700) + g('', place(liquidOcelot({ bend: mixB(BEND.abierto, BEND.agachado, down), head: hd(T, 9, { gx: -3 }), L: { u: lerp(13, 150, down), f: lerp(2, 172, down), hand: 'open' }, R: { u: lerp(-13, -150, down), f: lerp(-2, -172, down), hand: 'open' } }), 910, 1700, 960));
   s += SH(120, 1700) + place(breathe(oldSnake({ head: alive(T, 0, { T }), bend: BEND.apuntarBajo, R: sway(IDLE_R, T), L: { u: 84, f: 90, hand: 'none' }, mid: (AL) => snakeGun(AL, 0) }), T), 120, 1700, 960, true);
   s += stamp(T, A('última') - 0.1, 540, 380, 'ÚLTIMA MISIÓN', '#d8312a', -6, 70) + chip2(T, A('Liquid', 2) - 0.2, 800, 580, 'LIQUID OCELOT', 'tu último enemigo', 340);
   s += stamp(T, td + 0.4, 540, 1820, 'DETENIDO', '#2a8a4a', -5, 80);
@@ -307,7 +307,7 @@ shot(S0('Aun así'), S0('En un cementerio'), (T, t) => {
 shot(S0('En un cementerio'), S0('Te habla'), (T, t) => {
   const t0 = SHOTS[28].a, ta = A('aparece') - 0.4;
   let s = BG(bgCemetery(T)) + SH(330, 1700) + place(breathe(oldSnake({ gun: false, holster: true, bend: BEND.cansado, head: alive(T, 0, { T, gx: 3 }), L: sway(IDLE_L, T), R: sway(IDLE_R, T, 1) }), T), 330, 1700, 960);
-  s += walkIn((op) => bigBoss(Object.assign({ old: true }, op)), T, ta, ta + 2.6, { x: 760, y: 1530, h: 600 }, { x: 720, y: 1700, h: 960 }, { bend: BEND.firme, L: sway({ u: 16, f: 20, hand: 'open' }, T), R: sway({ u: -16, f: -20, hand: 'open' }, T, 1) }, { head: hd(T, 2, { gx: -3 }) }, 4, true);
+  s += walkIn((op) => bigBoss(Object.assign({ old: true }, op)), T, ta, ta + 2.6, { x: 760, y: 1530, h: 600 }, { x: 720, y: 1700, h: 960 }, { bend: BEND.firme, L: sway({ u: 13, f: 2, hand: 'open' }, T), R: sway({ u: -13, f: -2, hand: 'open' }, T, 1) }, { head: hd(T, 2, { gx: -3 }) }, 4, true);
   s += stamp(T, A('vivo') - 0.1, 720, 520, 'VIVO', '#d8312a', -6, 100) + popIn(T, A('pelear') - 0.3, 540, 380, title(0, 0, 60, 'YA NO VIENE A PELEAR', '#fbf0dc', 12));
   return pushP(s, t, 3.6, 1100);
 });
@@ -316,9 +316,9 @@ shot(S0('Te habla'), S0('Nada mal'), (T, t) => {
   const t0 = SHOTS[29].a, hand = eio(pr(T, t0 + 0.3, 0.8)) * (1 - eio(pr(T, A('muere') - 0.6, 0.5))), down = eio(pr(T, A('muere') - 0.1, 1.4));
   let s = BG(bgCemetery(T)) + tint('#f0d8a0', 0.12);
   const shoulder = f2s([700, 232], 420, 1700, 960);
-  const R = hand > 0 ? reach(-1, [lerp(620, shoulder[0] + 10, hand), lerp(1330, shoulder[1] + 10, hand)], 700, 1700, 960, -1, 'open') : { u: 16, f: 20, hand: 'open' };
+  const R = hand > 0 ? reach(-1, [lerp(620, shoulder[0] + 10, hand), lerp(1330, shoulder[1] + 10, hand)], 700, 1700, 960, -1, 'open') : { u: 13, f: 2, hand: 'open' };
   s += SH(420, 1700) + place(breathe(oldSnake({ gun: false, holster: true, bend: BEND.apoyoIzq, head: alive(T, 0, { T, gx: 3, brow: 'soft', gy: 2 + 2 * down }), L: sway(IDLE_L, T), R: sway(IDLE_R, T, 1) }), T), 420, 1700, 960);
-  s += `<g opacity="${(1 - down).toFixed(2)}">` + SH(700, 1700) + place(breathe(bigBoss({ old: true, bend: BEND.firme, L: R, R: sway({ u: -16, f: -20, hand: 'open' }, T), head: { mouth: 'smile', gx: -3, blink: Math.max(blinkAt(T, 2), cl(down * 2)) } }), T), 700, 1700, 960) + '</g>' + ell(700, 1100, 260, 520, '#fff2c8', 0, OUT, `opacity="${(0.35 * Math.sin(down * Math.PI)).toFixed(2)}"`);
+  s += `<g opacity="${(1 - down).toFixed(2)}">` + SH(700, 1700) + place(breathe(bigBoss({ old: true, bend: BEND.firme, L: R, R: sway({ u: -13, f: -2, hand: 'open' }, T), head: { mouth: 'smile', gx: -3, blink: Math.max(blinkAt(T, 2), cl(down * 2)) } }), T), 700, 1700, 960) + '</g>' + ell(700, 1100, 260, 520, '#fff2c8', 0, OUT, `opacity="${(0.35 * Math.sin(down * Math.PI)).toFixed(2)}"`);
   s += bubble(T, A('hombre') - 0.8, 700, 520, 'VIVE COMO HOMBRE', -60, 140, 44) + stamp(T, A('paz') - 0.1, 540, 360, 'EN PAZ', '#2a8a4a', -5, 90);
   return pushP(s, t, 6.4, 1100);
 });
