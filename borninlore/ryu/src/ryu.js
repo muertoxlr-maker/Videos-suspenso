@@ -127,8 +127,8 @@ function giArm(c, sk, glove) {
   return (A, o2) => {
     let s = linkArm(A, Object.assign({}, o2, { bare: true, skin: sk[0], shade: sk[1] }));
     if (o2.part !== 'fore') { // manga rota: tela con picos
-      const a = A.uAng, p0 = offsetPt(A.sh, a, -16, -22), p1 = offsetPt(A.sh, a, -16, 22), p2 = offsetPt(A.sh, a, 30, 21), p3 = offsetPt(A.sh, a, 38, 8), p4 = offsetPt(A.sh, a, 28, 0), p5 = offsetPt(A.sh, a, 40, -10), p6 = offsetPt(A.sh, a, 30, -21);
-      s += o(pth([p0, p1, p2, p3, p4, p5, p6]), c[0], 2.4) + ln(`M${P2(offsetPt(A.sh, a, -6, 14))} L${P2(offsetPt(A.sh, a, 26, 15))}`, c[1], 2, 'opacity=".8"');
+      const a = A.uAng, p0 = offsetPt(A.sh, a, -30, -27), p1 = offsetPt(A.sh, a, -30, 27), p2 = offsetPt(A.sh, a, 52, 25), p3 = offsetPt(A.sh, a, 62, 10), p4 = offsetPt(A.sh, a, 50, 0), p5 = offsetPt(A.sh, a, 64, -12), p6 = offsetPt(A.sh, a, 52, -25);
+      s += o(pth([p0, p1, p2, p3, p4, p5, p6]), c[0], 2.4) + ln(`M${P2(offsetPt(A.sh, a, -6, 14))} L${P2(offsetPt(A.sh, a, 46, 18))}`, c[1], 2, 'opacity=".8"');
     }
     if (glove && o2.part !== 'upper') { const g0 = offsetPt(A.el, A.fAng, A.fLen - 26, 0); s += limbN([g0, A.wr], [15.5, 14.5], glove[0], SW * 0.6); }
     return s;
@@ -248,6 +248,7 @@ function bgDojo(T = 0, inside = false) {
   s += f('M 470 560 L 520 620 L 500 640 L 470 610 L 440 640 L 420 620 Z', '#f4f0f8');
   for (let i = 0; i < 9; i++) { const x = 40 + i * 130, y = 1120 + (i % 2) * 20; s += o(`M ${x} ${y - 140} L ${x + 50} ${y} L ${x - 50} ${y} Z`, '#2e4a3a', 2.4) + o(`M ${x} ${y - 190} L ${x + 36} ${y - 90} L ${x - 36} ${y - 90} Z`, '#3a5a46', 2.4); }
   // el dojo: techo de dos aguas con tejas, vigas, puertas corredizas de papel
+  s += o('M 214 1078 L 540 936 L 866 1078 Z', '#8a5a3c', SW) + ln('M 300 1042 L 780 1042 M 540 944 L 540 1076', '#5a3a26', 6) + ln('M 380 1006 L 380 1076 M 700 1006 L 700 1076', '#5a3a26', 4);
   s += o('M 150 1060 L 540 900 L 930 1060 L 890 1080 L 540 940 L 190 1080 Z', '#4a3a3a', SW) + o('M 220 1076 L 860 1076 L 860 1330 L 220 1330 Z', '#a8704a', SW);
   for (let i = 0; i < 5; i++) s += o(`M ${250 + i * 120} 1110 L ${340 + i * 120} 1110 L ${340 + i * 120} 1300 L ${250 + i * 120} 1300 Z`, '#f4ead4', 2.4) + ln(`M ${295 + i * 120} 1110 L ${295 + i * 120} 1300 M ${250 + i * 120} 1170 L ${340 + i * 120} 1170 M ${250 + i * 120} 1235 L ${340 + i * 120} 1235`, '#a8704a', 2);
   s += rect(500, 1030, 80, 40, '#f4ead4', 2.4, 2) + `<text x="540" y="1060" text-anchor="middle" font-family="Lilita" font-size="28" fill="#2a1a10">道場</text>`;
