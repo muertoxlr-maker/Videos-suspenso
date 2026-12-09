@@ -50,6 +50,25 @@ for t in sorted(set(ev(e) for e in re.findall(r"(?:chip2?|card|popIn|bubble|badg
 for t in sorted(set(ev(e) for e in re.findall(r"stamp\(T, "+EXPR,SH))): put('stamp',t,-15)
 for w in ['máscara.','kunai.','fuego.']: put('marker',A(w)+.05,-18,dur=.4)
 # ---- sonidos propios del video (edita aquí): put('nombre', A('frase') + ajuste, dB, dur=..., rate=...) ----
+for w in ['familia,','dinero,','ciudad.']: put('marker',A(w)+.2,-18,dur=.4)
+put('baby',A('Naces')+0.3,-22,dur=1.2)
+for k in range(41,44): put('punch_wood',(0.25+k)/1.1,-21,dur=.25)          # kata al ritmo (picos de punch(T,2.2))
+put('sparkle',A('energía')-0.2,-20,dur=1.0); put('fireball',A('Hadoken')-0.2,-17,dur=1.0)
+put('whoosh',A('Shoryuken')-0.25,-16,rate=0.9); put('punch_wood',A('Shoryuken')+0.1,-18,dur=.3)
+put('wind',A('patada')-0.1,-20,dur=1.6,fi=.1,fo=.4)
+put('boom',A('ataca')-0.1,-17,dur=.9); put('crash',A('ataca')+0.2,-21,dur=.8)
+put('roar',A('poder')-0.2,-26,dur=2.0,fi=.3,fo=.6)
+put('whoosh',A('Shoryuken',2)-0.25,-16,rate=0.9); put('punch_wood',A('Shoryuken',2)+0.15,-15,dur=.3)
+put('roar',A('vive')-0.3,-27,dur=2.4,fi=.4,fo=.8)
+for w in ['una y','otra','rendirte']: put('fireball',A(w)-0.15,-19,dur=.7); put('shatter',A(w)+0.35,-24,dur=.4)
+put('sparkle',A('seguía')-0.4,-19,dur=.8)
+put('wind',A('Viajas')-0.3,-26,dur=2.0,fi=.3,fo=.5)
+for k in range(85,91):
+    for o in (0,0.625):
+        t=(0.25+k)/0.8+o
+        if A('Hoy sigues')<t<A('Nada mal'): put('punch_wood',t,-23,dur=.25)
+put('riser',A('Tuviste')-1.5,-24,dur=1.5)
+for w in ['Tuviste','amigo para','venciste']: put('pop',A(w),-18)
 
 # VO
 vo,sr=sf.read('audio/vo_tight48.wav');vo=vo.astype(np.float64)
