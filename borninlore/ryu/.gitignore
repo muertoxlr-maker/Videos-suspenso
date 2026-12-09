@@ -5,3 +5,4 @@ logs/
 final/**/*.mp4
 final/*.mp4
 audio/*.wav
+logs_todo.txt
