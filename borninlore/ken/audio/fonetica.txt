@@ -1,0 +1,10 @@
+# Original=Como suena (mismo número de palabras). El subtítulo usa el Original.
+Gouken=Góken
+Hadoken=Jadóken
+Shoryuken=Shoryúken
+Tatsumaki=Tatsumáki
+Shadaloo=Shadalú
+Bison=Báison
+Eliza=Elísa
+Mel=Mel
+Ryu=Ryu
