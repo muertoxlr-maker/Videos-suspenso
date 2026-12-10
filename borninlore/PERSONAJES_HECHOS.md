@@ -13,3 +13,4 @@ Lista que dio el usuario. Antes de recomendar personajes, revisa esta lista y ag
 - Ezio Auditore (Assassin's Creed)
 - Lara Croft (Tomb Raider)
 - Ryu (Street Fighter)
+- Ken Masters (Street Fighter)
