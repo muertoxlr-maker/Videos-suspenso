@@ -207,8 +207,8 @@ const bison = (op = {}) => skinAs(linkFigure(Object.assign({ headFn: bisonHead, 
 
 // ---------- bebé envuelto en una manta, en una canasta ----------
 function basketBaby(x, y, k = 1, op = {}) {
-  let s = o(`M ${x - 150} ${y - 30} L ${x + 150} ${y - 30} L ${x + 126} ${y + 60} L ${x - 126} ${y + 60} Z`, '#b8864e', SW);
-  for (let i = 0; i < 6; i++) s += ln(`M ${x - 146 + i * 4} ${y - 16 + i * 14} L ${x + 146 - i * 4} ${y - 16 + i * 14}`, '#8a5e30', 2.4);
+  let s = op.noBasket ? '' : o(`M ${x - 150} ${y - 30} L ${x + 150} ${y - 30} L ${x + 126} ${y + 60} L ${x - 126} ${y + 60} Z`, '#b8864e', SW);
+  if (!op.noBasket) for (let i = 0; i < 6; i++) s += ln(`M ${x - 146 + i * 4} ${y - 16 + i * 14} L ${x + 146 - i * 4} ${y - 16 + i * 14}`, '#8a5e30', 2.4);
   s += o(`M ${x - 120} ${y - 20} C ${x - 120} ${y - 70} ${x + 80} ${y - 76} ${x + 120} ${y - 40} C ${x + 130} ${y - 28} ${x + 120} ${y - 20} ${x + 100} ${y - 20} Z`, '#e8e2d4', SW) + ln(`M ${x - 20} ${y - 60} C ${x - 10} ${y - 40} ${x - 10} ${y - 30} ${x - 16} ${y - 20}`, '#c8bfae', 3);
   const hx = x - 70, hy = y - 56;
   s += o(`M ${hx} ${hy - 44} C ${hx - 40} ${hy - 44} ${hx - 52} ${hy - 12} ${hx - 48} ${hy + 10} C ${hx - 44} ${hy + 38} ${hx - 18} ${hy + 48} ${hx + 6} ${hy + 44} C ${hx + 36} ${hy + 38} ${hx + 50} ${hy + 14} ${hx + 46} ${hy - 12} C ${hx + 42} ${hy - 36} ${hx + 24} ${hy - 44} ${hx} ${hy - 44} Z`, '#f2c8a0', SW);
