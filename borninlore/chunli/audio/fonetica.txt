@@ -1,0 +1,7 @@
+# Original=Como suena (mismo número de palabras). El subtítulo usa el Original.
+Chun-Li=Chun-Li
+Dorai=Doráy
+Shadaloo=Shadalú
+Bison=Báison
+Kikoken=Kikóken
+Li-Fen=Li-Fen
