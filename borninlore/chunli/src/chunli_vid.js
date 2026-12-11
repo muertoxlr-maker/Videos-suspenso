@@ -12,9 +12,9 @@ const SK_CL = ['#f2cdaa', '#d4a47e', '#fbe2c8', '#a87456'];
 function clBuns(op = {}) {
   const w = Math.sin((op.T || 0) * 3) * 4 * (op.wind || 0.5);
   let s = '';
-  for (const sg of [-1, 1]) { const x = 640 + sg * 50, y = 62;
-    s += o(`M ${x + sg * 2} ${y + 14} C ${x + sg * 14 + w} ${y + 40} ${x + sg * 10 + w} ${y + 66} ${x + sg * 18 + w} ${y + 84} L ${x + sg * 4 + w} ${y + 86} C ${x + sg * 2} ${y + 62} ${x - sg * 2} ${y + 40} ${x - sg * 6} ${y + 18} Z`, '#ffffff', 2);   // listón
-    s += circ(x, y, 27, CL_HAIR[0], SW) + o(`M ${x - 28} ${y + 2} C ${x - 28} ${y - 34} ${x + 28} ${y - 34} ${x + 28} ${y + 2} C ${x + 20} ${y + 14} ${x - 20} ${y + 14} ${x - 28} ${y + 2} Z`, '#fbfaf4', 2.4) +
+  for (const sg of [-1, 1]) { const x = 640 + sg * 54, y = 58;
+    s += o(`M ${x + sg * 2} ${y + 14} C ${x + sg * 14 + w} ${y + 40} ${x + sg * 10 + w} ${y + 66} ${x + sg * 22 + w} ${y + 118} L ${x + sg * 6 + w} ${y + 120} C ${x + sg * 2} ${y + 62} ${x - sg * 2} ${y + 40} ${x - sg * 6} ${y + 18} Z`, '#ffffff', 2);   // listón
+    s += circ(x, y, 31, CL_HAIR[0], SW) + o(`M ${x - 33} ${y + 4} C ${x - 33} ${y - 40} ${x + 33} ${y - 40} ${x + 33} ${y + 4} C ${x + 24} ${y + 16} ${x - 24} ${y + 16} ${x - 33} ${y + 4} Z`, '#fbfaf4', 2.4) +
       ln(`M ${x - 20} ${y - 8} C ${x - 6} ${y - 2} ${x + 6} ${y - 2} ${x + 20} ${y - 8}`, '#d8d4c8', 2) + rect(x - 8, y + 6, 16, 10, '#e8c04a', 1.6, 3);
   }
   return s;
@@ -25,16 +25,16 @@ function clHair() {
     o('M 598 104 C 592 122 594 140 600 150 C 604 136 606 122 608 110 Z M 682 104 C 688 122 686 140 680 150 C 676 136 674 122 672 110 Z', CL_HAIR[0], 1.8);
 }
 const chunliHead = (op = {}) => (op.kid ? kidHead(Object.assign({ eye: '#3a2418', browC: '#22140c', back: () => clBuns(op) }, op)) + g('translate(640 112) scale(.92) translate(-640 -112)', clHair())
-  : headGen(Object.assign({ fem: true, face: FACE_F, browC: '#22140c', eye: '#3a2418', lips: '#c45a5a', brow: 'soft', mouth: 'flat', back: () => clBuns(op), hair: clHair }, op)));
+  : headGen(Object.assign({ fem: true, face: FACE_F, browC: '#140a06', eye: '#4a2a18', lips: '#c84a52', brow: 'angry', mouth: 'smirk', back: () => clBuns(op), hair: clHair }, op)));
 
 // ---------- cuerpo: qipao azul con orillas doradas, panel al frente, mangas abombadas, medias café, botas blancas, brazaletes con picos ----------
 function clTorso(op = {}) {
   let s = o('M 604 204 C 622 200 658 200 676 204 C 696 210 712 218 718 232 L 562 232 C 568 218 584 210 604 204 Z', CL_BLUE[0], SW);
   const TT = 'M 588 214 C 604 208 620 206 640 206 C 660 206 676 208 692 214 C 700 250 694 284 686 306 C 690 320 692 334 694 346 L 586 346 C 588 334 590 320 594 306 C 586 284 580 250 588 214 Z';
-  s += o(TT, CL_BLUE[0], SW) + clip(uid('clt'), TT, f('M 664 200 C 712 230 710 300 700 350 L 760 350 L 760 200 Z', CL_BLUE[1]) + ln('M 640 222 C 662 226 676 240 684 262', CL_GOLD[0], 5) + ln('M 640 222 C 662 226 676 240 684 262', CL_GOLD[1], 1.4));
+  s += o(TT, CL_BLUE[0], SW) + clip(uid('clt'), TT, f('M 664 200 C 712 230 710 300 700 350 L 760 350 L 760 200 Z', CL_BLUE[1]) + ln('M 640 222 C 662 226 676 240 684 262', CL_GOLD[0], 5) + ln('M 640 222 C 662 226 676 240 684 262', CL_GOLD[1], 1.4) + [[612, 262], [668, 290], [618, 304]].map(([x, y]) => o(`M ${x} ${y - 12} C ${x + 14} ${y - 12} ${x + 14} ${y + 4} ${x} ${y + 4} C ${x - 8} ${y + 4} ${x - 8} ${y - 6} ${x} ${y - 6}`, 'none', 3, CL_GOLD[0]) + circ(x, y - 4, 3, CL_GOLD[0])).join(''));
   s += o('M 620 198 L 660 198 L 662 216 C 650 222 630 222 618 216 Z', CL_BLUE[2], 2.2) + ln('M 618 216 C 630 222 650 222 662 216', CL_GOLD[0], 3);     // cuello alto
   // faja y panel del frente (con orilla dorada), abierto a los lados
-  s += o('M 584 334 C 620 342 660 342 696 334 L 697 352 C 660 360 620 360 583 352 Z', CL_GOLD[0], 2.2) + ln('M 590 344 C 624 350 656 350 690 344', CL_GOLD[1], 1.4);
+  s += o('M 582 330 C 620 340 660 340 698 330 L 699 354 C 660 362 620 362 581 354 Z', '#fbfaf4', 2.4) + ln('M 590 344 C 624 350 656 350 690 344', '#d8d4c8', 1.6);
   const PF = 'M 604 352 L 676 352 L 684 540 C 660 548 620 548 596 540 Z';
   if (!op.bird) s += o(PF, CL_BLUE[0], SW) + clip(uid('clp'), PF, f('M 648 350 L 700 350 L 700 560 L 652 560 Z', CL_BLUE[1]) + ln('M 600 532 C 624 540 656 540 680 532', CL_GOLD[0], 7) + ln('M 606 352 L 598 536 M 674 352 L 682 536', CL_GOLD[0], 4));
   // cadera de las medias (tapa el inicio de las piernas)
@@ -45,7 +45,7 @@ function clArm(op = {}) {
   return (A, o2) => {
     let s = linkArm(A, Object.assign({}, o2, { bare: true }));
     if (o2.part !== 'fore') { const a = A.uAng, c = offsetPt(A.sh, a, 14, 0); // manga abombada con orilla dorada
-      s += g(`rotate(${(a * 180 / Math.PI).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)})`, ell(c[0].toFixed(1), c[1].toFixed(1), 46, 34, CL_BLUE[0], 2.4) + ell((c[0] + 30).toFixed(1), c[1].toFixed(1), 8, 30, CL_GOLD[0], 2)); }
+      s += g(`rotate(${(a * 180 / Math.PI).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)})`, ell(c[0].toFixed(1), c[1].toFixed(1), 50, 38, CL_BLUE[0], 2.4) + ell((c[0] + 32).toFixed(1), c[1].toFixed(1), 9, 32, CL_GOLD[0], 2.2) + o(`M ${(c[0] - 8).toFixed(1)} ${(c[1] - 12).toFixed(1)} C ${(c[0] + 8).toFixed(1)} ${(c[1] - 14).toFixed(1)} ${(c[0] + 10).toFixed(1)} ${(c[1] + 4).toFixed(1)} ${(c[0] - 2).toFixed(1)} ${(c[1] + 6).toFixed(1)}`, 'none', 3, CL_GOLD[0])); }
     if (o2.part !== 'upper' && !op.kid) { const b0 = offsetPt(A.el, A.fAng, A.fLen - 34, 0), b1 = offsetPt(A.el, A.fAng, A.fLen - 10, 0); // brazalete con picos
       s += limbN([b0, b1], [19, 19], '#2a2a30', 2.4);
       for (const t of [-0.6, 0, 0.6]) { const p = offsetPt(A.el, A.fAng, A.fLen - 22 + t * 12, 0), q = offsetPt(A.el, A.fAng, A.fLen - 22 + t * 12, 30), r = offsetPt(A.el, A.fAng, A.fLen - 22 + t * 12, -30);
@@ -53,9 +53,20 @@ function clArm(op = {}) {
     return s;
   };
 }
+function clLegX(sd, d) {
+  const hx = sd < 0 ? 606 : 674, sg = sd < 0 ? -1 : 1;
+  const TH = `M ${hx - 40} 396 C ${hx - 52} 440 ${hx - 46} 500 ${hx - 26} 560 L ${hx + 26} 560 C ${hx + 42} 500 ${hx + 46} 440 ${hx + 38} 396 Z`;
+  let o2 = o(TH, CL_TIGHT[0], SW) + clip(uid('clth'), TH, f(`M ${hx + 6} 390 L ${hx + 60} 390 L ${hx + 60} 570 L ${hx + 6} 570 Z`, CL_TIGHT[1], 'opacity=".55"') + ln(`M ${hx - 30} 470 C ${hx - 20} 500 ${hx - 10} 520 ${hx - 4} 540`, CL_TIGHT[1], 2, 'opacity=".7"'));
+  o2 += ln(`M ${hx - 20} 560 C ${hx - 8} 568 ${hx + 8} 568 ${hx + 20} 560`, CL_TIGHT[1], 2);
+  // botas: puño ancho arriba y agujetas cruzadas
+  const ax = hx + sg * 2;
+  o2 += o(`M ${ax - 26} 566 L ${ax + 26} 566 L ${ax + 24} 594 L ${ax - 24} 594 Z`, '#ffffff', 2.4);
+  for (let y = 604; y < 672; y += 16) o2 += ln(`M ${ax - 10} ${y} L ${ax + 10} ${y + 10} M ${ax + 10} ${y} L ${ax - 10} ${y + 10}`, '#9a948a', 2);
+  return g(`rotate(${d} ${hx} 404)`, o2);
+}
 const CL_BOOTS = (s) => s.replace(/#24262a/g, '#f6f4ee').replace(/#141518/g, '#c8c4ba').replace(/#3a3d44/g, '#ffffff');
 const chunli = (op = {}) => skinAs(linkFigure(Object.assign({ headFn: (h) => chunliHead(Object.assign({ kid: op.kid, T: op.T }, h)), torso: () => clTorso(op), headScale: op.kid ? 1.22 : 0.9, bodySX: op.kid ? 0.82 : 0.9, noGlove: true, bare: false,
-  armFn: clArm(op), legFn: (sd, d) => CL_BOOTS(linkLeg(sd, d, { pant: CL_TIGHT[0], pantS: CL_TIGHT[1], boot: '#f6f4ee', bootS: '#c8c4ba' })),
+  armFn: clArm(op), legFn: (sd, d) => CL_BOOTS(linkLeg(sd, d, { pant: CL_TIGHT[0], pantS: CL_TIGHT[1], boot: '#f6f4ee', bootS: '#c8c4ba' })) + clLegX(sd, d),
   L: { u: 12, f: 8, hand: 'fist' }, R: { u: -12, f: -8, hand: 'fist' } }, op)), SK_CL);
 
 // ---------- Dorai (papá): detective, saco verde oscuro, bigote negro ----------
