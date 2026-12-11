@@ -33,9 +33,9 @@ Ya de joven lo logras. Entras a la Interpol y te vuelves una de las detectives m
 
 Pero un día tu papá sale a investigar a una organización criminal llamada Shadaloo… y nunca regresa.
 
-Buscas pistas durante años. Al final descubres al culpable: Bison, el líder de Shadaloo.
+Buscas pistas durante años, sin descansar. Al final descubres al culpable: Bison, el líder de Shadaloo.
 
-Para llegar hasta él, entras a un torneo mundial de peleadores. Ahí sorprendes a todos. Lanzas patadas tan rápidas que parecen relámpagos. Giras de cabeza con las piernas abiertas como un helicóptero, el Spinning Bird Kick. Y aprendes a lanzar energía con las manos, el Kikoken.
+Para llegar hasta él, entras a un torneo mundial de peleadores. Los peleadores enormes se ríen de ti, pero los dejas en el suelo uno tras otro. Lanzas patadas tan rápidas que parecen relámpagos. Giras de cabeza con las piernas abiertas como un helicóptero, el Spinning Bird Kick. Y aprendes a lanzar energía con las manos, el Kikoken.
 
 Por fin llegas frente a Bison. Peleas con todo lo que tu papá te enseñó, y lo derrotas. Has hecho justicia por tu papá.
 
