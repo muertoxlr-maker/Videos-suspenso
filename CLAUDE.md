@@ -15,6 +15,7 @@
 > **Duración pedida por el usuario: unos 2 minutos** (≈300–320 palabras a 150–160 ppm), no 2:30–4:00. Se resume la
 > vida: gancho (~12 s) → bebé → 3 o 4 momentos clave → clímax → cierre con pregunta. Vertical 1080×1920.
 
+- **Si trabajas en la PC del usuario (sesión local, no en la nube), lee también `borninlore/USAR_EN_PC.md`.**
 - **Antes de escribir guiones, diseñar escenas, personajes, cámara, subtítulos, voz o sonido, lee
   `GUIA_DE_ESTILO_SUSPENSO.md`.** Tiene las medidas de los videos de referencia y lo que ya está comprobado o
   pendiente. Si contradice a `tutorial-caricatura/` (cortes, subtítulos, ritmo de la voz, brillo), manda la guía.
