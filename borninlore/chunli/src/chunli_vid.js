@@ -44,8 +44,10 @@ function clTorso(op = {}) {
 function clArm(op = {}) {
   return (A, o2) => {
     let s = linkArm(A, Object.assign({}, o2, { bare: true }));
-    if (o2.part !== 'fore') { const a = A.uAng, c = offsetPt(A.sh, a, 14, 0); // manga abombada con orilla dorada
-      s += g(`rotate(${(a * 180 / Math.PI).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)})`, ell(c[0].toFixed(1), c[1].toFixed(1), 50, 38, CL_BLUE[0], 2.4) + ell((c[0] + 32).toFixed(1), c[1].toFixed(1), 9, 32, CL_GOLD[0], 2.2) + o(`M ${(c[0] - 8).toFixed(1)} ${(c[1] - 12).toFixed(1)} C ${(c[0] + 8).toFixed(1)} ${(c[1] - 14).toFixed(1)} ${(c[0] + 10).toFixed(1)} ${(c[1] + 4).toFixed(1)} ${(c[0] - 2).toFixed(1)} ${(c[1] + 6).toFixed(1)}`, 'none', 3, CL_GOLD[0])); }
+    if (o2.part !== 'fore') { // manga abombada: el bulto se queda en el hombro (gira poco); solo la orilla dorada sigue al brazo
+      const a = A.uAng, base = Math.PI / 2, d = Math.atan2(Math.sin(a - base), Math.cos(a - base)), ar = base + 0.3 * d, c = offsetPt(A.sh, a, 8, 0), e = offsetPt(A.sh, a, 38, 0), D = (x) => (x * 180 / Math.PI).toFixed(1);
+      s += g(`rotate(${D(a)} ${e[0].toFixed(1)} ${e[1].toFixed(1)})`, ell(e[0].toFixed(1), e[1].toFixed(1), 9, 30, CL_GOLD[0], 2.2));
+      s += g(`rotate(${D(ar)} ${c[0].toFixed(1)} ${c[1].toFixed(1)})`, ell(c[0].toFixed(1), c[1].toFixed(1), 44, 40, CL_BLUE[0], 2.4) + o(`M ${(c[0] - 8).toFixed(1)} ${(c[1] - 12).toFixed(1)} C ${(c[0] + 8).toFixed(1)} ${(c[1] - 14).toFixed(1)} ${(c[0] + 10).toFixed(1)} ${(c[1] + 4).toFixed(1)} ${(c[0] - 2).toFixed(1)} ${(c[1] + 6).toFixed(1)}`, 'none', 3, CL_GOLD[0])); }
     if (o2.part !== 'upper' && !op.kid) { const b0 = offsetPt(A.el, A.fAng, A.fLen - 34, 0), b1 = offsetPt(A.el, A.fAng, A.fLen - 10, 0); // brazalete con picos
       s += limbN([b0, b1], [19, 19], '#2a2a30', 2.4);
       for (const t of [-0.6, 0, 0.6]) { const p = offsetPt(A.el, A.fAng, A.fLen - 22 + t * 12, 0), q = offsetPt(A.el, A.fAng, A.fLen - 22 + t * 12, 30), r = offsetPt(A.el, A.fAng, A.fLen - 22 + t * 12, -30);
