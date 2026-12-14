@@ -18,7 +18,7 @@ const DEFS = `<defs>
 <linearGradient id="pillar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a1a16"/><stop offset=".35" stop-color="#b8302a"/><stop offset=".6" stop-color="#d8463a"/><stop offset="1" stop-color="#8a201a"/></linearGradient>
 <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe2c8"/><stop offset="1" stop-color="#d8c4a0"/></linearGradient>
 <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a89478"/><stop offset="1" stop-color="#6a5a48"/></linearGradient>
-<linearGradient id="qipao" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#173a7a"/><stop offset=".45" stop-color="#2858b0"/><stop offset=".8" stop-color="#3a70c8"/><stop offset="1" stop-color="#2a5aa8"/></linearGradient>
+<linearGradient id="qipao" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#123a30"/><stop offset=".45" stop-color="#1f6a52"/><stop offset=".8" stop-color="#2c8466"/><stop offset="1" stop-color="#1a5644"/></linearGradient>
 <linearGradient id="skin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9a07a"/><stop offset=".4" stop-color="#f0c39c"/><stop offset="1" stop-color="#f7d2ae"/></linearGradient>
 <linearGradient id="hairG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a170e"/><stop offset=".6" stop-color="#3e2416"/><stop offset="1" stop-color="#5a3622"/></linearGradient>
 <radialGradient id="glowW"><stop offset="0" stop-color="#ffd890" stop-opacity=".9"/><stop offset=".4" stop-color="#ffb860" stop-opacity=".35"/><stop offset="1" stop-color="#ff9a40" stop-opacity="0"/></radialGradient>
@@ -67,9 +67,16 @@ function farol(x, y, k, T, ph) {
     R(-30, 52, 60, 14, '#c89a3a', OUT, 3, 3) + [-12, 0, 12].map((dx) => L(`M ${dx} 66 L ${dx + Math.sin(T * 2 + dx) * 3} 120`, '#d8463a', 4)).join('')) + C(x, y, 190 * k, 'url(#glowW)', 'none', 0, 'opacity=".8" style="mix-blend-mode:screen"'));
 }
 
-// ---------- CHUN-LI (dibujo detallado; solo se mueven ojos, boca, listones y respiración) ----------
+// ---------- PELEADORA ORIGINAL (dibujo detallado; solo se mueven ojos, boca, listones y respiración) ----------
 function cabello_atras() {
   let s = P('M 380 700 C 370 560 440 500 540 496 C 640 500 710 560 700 700 C 700 760 690 800 680 830 L 400 830 C 390 800 380 760 380 700 Z', 'url(#hairG)', OUT, 6);
+  return s;
+}
+function moño(x, y) { // chongo alto de pelo con cordón rojo
+  let s = C(x, y, 62, 'url(#hairG)', OUT, 6);
+  for (const dx of [-36, -14, 10, 32]) s += L(`M ${x + dx} ${y - 50} C ${x + dx * 1.2} ${y - 20} ${x + dx * 1.1} ${y + 20} ${x + dx * 0.8} ${y + 50}`, '#5a3622', 3, 'opacity=".7"');
+  s += L(`M ${x - 40} ${y - 30} C ${x - 20} ${y - 52} ${x + 10} ${y - 56} ${x + 30} ${y - 46}`, '#7a5238', 7, 'opacity=".7"');
+  s += P(`M ${x - 58} ${y + 30} C ${x - 20} ${y + 50} ${x + 20} ${y + 50} ${x + 58} ${y + 30} L ${x + 54} ${y + 46} C ${x + 20} ${y + 64} ${x - 20} ${y + 64} ${x - 54} ${y + 46} Z`, '#c0282a', OUT, 4);
   return s;
 }
 function chongo(x, y, f) { // chongo con funda blanca de seda y lazo
@@ -139,78 +146,99 @@ function cabello_frente() {
   s += P('M 402 664 C 388 714 392 760 404 800 C 412 776 416 736 424 700 Z', 'url(#hairG)', OUT, 4) + P('M 678 664 C 692 714 688 760 676 800 C 668 776 664 736 656 700 Z', '#4a2c1a', OUT, 4);
   return s;
 }
+// ---------- MEDIDAS: lámina de proporciones de Avard Fairbanks (1936), figura femenina ----------
+// Unidad H = cabeza (coronilla → barbilla). Desde la barbilla: hombro (acromion) +0.5H, axila +0.85H, pezón +1.2H,
+// cintura +2.0H, cadera más ancha +2.45H. Anchos: cuello 0.36H, hombros 1.75H, pecho (axilas) 1.375H, cintura 1.06H, cadera 1.63H.
+// Brazo: hombro→codo 1.375H, codo→muñeca 1.125H; grosor brazo 0.44H, antebrazo 0.35H. El codo cae a la altura de la cintura.
+const HH = 330, CHIN = 710, CX = 540;
+const LM = { neckTop: CHIN - 60, neckBase: CHIN + 0.25 * HH, shoulder: CHIN + 0.5 * HH, armpit: CHIN + 0.85 * HH, bust: CHIN + 1.2 * HH, waist: CHIN + 2.0 * HH, hip: CHIN + 2.45 * HH };
+const WD = { neck: 0.36 * HH, shoulders: 1.75 * HH, chest: 1.375 * HH, waist: 1.06 * HH, hip: 1.63 * HH };
+function limb(pts, ws, fill, sh) { // brazo como una sola forma con grosor que cambia (sin uniones visibles)
+  const n = pts.length, nm = [];
+  for (let i = 0; i < n; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); nm.push([-dy / l, dx / l]); }
+  const L1 = pts.map((p, i) => [p[0] + nm[i][0] * ws[i] / 2, p[1] + nm[i][1] * ws[i] / 2]), R1 = pts.map((p, i) => [p[0] - nm[i][0] * ws[i] / 2, p[1] - nm[i][1] * ws[i] / 2]);
+  const f = (q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
+  const side = (Q) => Q.slice(1).map((q, i) => { const pv = Q[i]; return `Q ${f(pv)} ${f([(pv[0] + q[0]) / 2, (pv[1] + q[1]) / 2])}`; }).join(' ') + ` L ${f(Q[Q.length - 1])}`;
+  const d = `M ${f(L1[0])} ${side(L1)} A ${ws[n - 1] / 2} ${ws[n - 1] / 2} 0 0 1 ${f(R1[n - 1])} ${side(R1.slice().reverse())} A ${ws[0] / 2} ${ws[0] / 2} 0 0 1 ${f(L1[0])} Z`;
+  return P(d, fill, OUT, 6) + (sh ? P(`M ${f(L1[0])} ${side(L1)} L ${f(pts[n - 1])} ${side(pts.slice().reverse())} Z`, sh, 'none', 0, 'opacity=".45"') : '');
+}
 function cuerpo(T) {
-  // Medidas tomadas de los personajes de la referencia (unidad: cabeza, coronilla 526 → barbilla 938 = 412 px):
-  // barbilla→hombros 0.2 cabezas (≈1020), barbilla→cintura 1.3 cabezas (≈1475), hombros 1.35 cabezas de ancho.
-  // Pose: manos en la cintura (codos hacia afuera). Luz desde la derecha.
   const br = Math.sin(T * 1.6) * 3;
   const mir = (d) => d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (m, x, y) => `${(1080 - +x).toFixed(1)} ${y}`);
-  const SK = '#f0c39c', SKD = '#c98a64';
-  const K = 0.74, VY = (y) => 1000 + (y - 1000) * K;
+  const xs = (w) => [CX - w / 2, CX + w / 2];
+  const [shL] = xs(WD.shoulders), [chL] = xs(WD.chest), [waL] = xs(WD.waist), [hiL] = xs(WD.hip), [nkL] = xs(WD.neck);
   let s = '', hands = '';
-  // brazos (detrás del torso en la parte del codo): hombro → codo → muñeca en la cadera
-  const SHO = [292, 1050], ELB = [168, 1300], WR = [392, 1452];
-  const armPath = (a, b, c) => `M ${a[0]} ${a[1]} L ${b[0]} ${b[1]} L ${c[0]} ${c[1]}`;
-  for (const m of [false, true]) {
-    const X = (p) => m ? [1080 - p[0], p[1]] : p;
-    const d = armPath(X(SHO), X(ELB), X(WR));
-    s += L(d, OUT, 86) + L(d, m ? '#f4cba6' : SK, 74) + L(armPath(X([SHO[0] + 4, SHO[1] + 14]), X([ELB[0] + 14, ELB[1] - 2]), X([WR[0] - 4, WR[1] - 16])), m ? '#ffe0c0' : SKD, 22, `opacity="${m ? 0.5 : 0.45}"`);
-    // mano sobre la cadera: dorso visible, dedos hacia abajo y al frente (fuera del grupo comprimido)
-    const [wx, wy0] = X(WR), wy = VY(wy0), f = m ? -1 : 1;
-    hands += G(`translate(${wx} ${wy}) scale(${0.78 * f} 0.78) rotate(34)`, P('M -30 -14 C -10 -26 30 -22 44 -6 C 66 14 74 50 66 78 C 60 92 44 94 38 80 C 30 92 16 92 12 78 C 2 88 -12 86 -14 72 C -24 78 -36 70 -34 56 C -40 30 -42 4 -30 -14 Z', m ? '#f4cba6' : SK, OUT, 5) +
-      L('M 40 40 L 48 80 M 22 42 L 26 82 M 4 42 L 2 76', '#b8785a', 3) + L('M -6 10 C 10 4 30 4 44 10', '#d8a07a', 3, 'opacity=".7"'));
-    // brazalete con picos en la muñeca (por arriba de la mano)
-    const [ex, ey0] = X(ELB), ey = VY(ey0), ang = Math.atan2(wy - ey, wx - ex) * 180 / Math.PI;
-    hands += G(`translate(${wx} ${wy}) rotate(${ang.toFixed(1)})`, R(-96, -38, 50, 76, '#2a2a30', OUT, 4, 8) + [-24, -8, 8, 24].map((y) => P(`M -84 ${y - 7} L -70 ${y} L -84 ${y + 7} Z`, '#d8dce4', OUT, 2)).join('') + [-82, -62].map((x) => P(`M ${x - 7} -38 L ${x} -60 L ${x + 7} -38 Z M ${x - 7} 38 L ${x} 60 L ${x + 7} 38 Z`, '#d8dce4', OUT, 2)).join(''));
-  }
+  // brazos cruzados: hombro → codo (a un lado de la cintura) → antebrazo cruzando bajo el pecho; las manos quedan ocultas
+  const SHO = [shL + 52, LM.shoulder + 36], ELB = [shL + 30, LM.waist - 80], HAND = [1080 - chL - 30, LM.bust + 100];
+  const R_SHO = [1080 - SHO[0], SHO[1]], R_ELB = [1080 - ELB[0], ELB[1]], R_HAND = [chL + 40, LM.bust + 60];
+  const WU = 0.25 * HH, WF = 0.2 * HH;
+  const seg = (a, b) => `M ${a[0].toFixed(1)} ${a[1].toFixed(1)} L ${b[0].toFixed(1)} ${b[1].toFixed(1)}`;
+  const arm = (sh, el, ha, skin, shade, side) => L(seg(sh, el), OUT, WU + 12) + L(seg(el, ha), OUT, WF + 12) + L(seg(sh, el), skin, WU) + L(seg(el, ha), skin, WF) +
+    L(seg([sh[0] - side * WU * 0.28, sh[1] + 10], [el[0] - side * WU * 0.22, el[1]]), shade, WU * 0.3, 'opacity=".45"') + L(seg([el[0], el[1] + WF * 0.3], [ha[0], ha[1] + WF * 0.3]), shade, WF * 0.3, 'opacity=".4"');
+  const armR = arm(R_SHO, R_ELB, R_HAND, '#f4cba6', '#d8a07a', -1), armLft = arm(SHO, ELB, HAND, '#f0c39c', '#c98a64', 1);
+  s += armR + armLft;
+  // la mano izquierda queda debajo del brazo derecho: se vuelve a pintar solo ese pedacito del brazo derecho
+  s += `<clipPath id="hidL"><circle cx="${HAND[0]}" cy="${HAND[1]}" r="${WF * 0.9}"/></clipPath><g clip-path="url(#hidL)">${L(seg(R_SHO, R_ELB), OUT, WU + 12)}${L(seg(R_SHO, R_ELB), '#f4cba6', WU)}</g>`;
+  // muñequera de cuero en el antebrazo de adelante
+  { const a = Math.atan2(HAND[1] - ELB[1], HAND[0] - ELB[0]) * 180 / Math.PI, k = 0.66, x = ELB[0] + (HAND[0] - ELB[0]) * k, y = ELB[1] + (HAND[1] - ELB[1]) * k;
+    hands += G(`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})`, R(-26, -WF / 2 - 4, 52, WF + 8, '#6a3e22', OUT, 3, 8) + L(`M -10 ${-WF / 2 - 2} L -10 ${WF / 2 + 2} M 10 ${-WF / 2 - 2} L 10 ${WF / 2 + 2}`, '#3a2010', 3)); }
   const ARMS = s; s = '';
-  // cuello corto
-  s += P('M 494 870 C 494 920 492 950 490 1000 C 520 1012 560 1012 590 1000 C 588 950 586 920 586 870 Z', 'url(#skin)', OUT, 5);
-  s += P('M 494 880 C 516 924 560 928 586 896 L 586 930 C 560 950 516 946 494 922 Z', '#b8785a', 'none', 0, 'opacity=".5"');
-  const NECK = s; s = '';
-  // torso: hombros 268–812, axila 1150, pecho 1190–1240, cintura 1475 (ancho 300), cadera 1640 (ancho 420)
-  const TORSO = 'M 488 990 C 420 1010 330 1020 270 1050 C 288 1100 300 1130 312 1160 C 330 1220 360 1300 386 1380 C 392 1420 392 1450 390 1475 C 372 1540 340 1600 330 1660 L 300 2300 L 780 2300 L 750 1660 C 740 1600 708 1540 690 1475 C 688 1450 688 1420 694 1380 C 720 1300 750 1220 768 1160 C 780 1130 792 1100 810 1050 C 750 1020 660 1010 592 990 Z';
+  // cuello (columna) y trapecios
+  s += P(`M ${nkL} ${LM.neckTop} L ${nkL - 4} ${LM.neckBase} L ${1080 - nkL + 4} ${LM.neckBase} L ${1080 - nkL} ${LM.neckTop} Z`, 'url(#skin)', OUT, 5);
+  s += P(`M ${nkL} ${CHIN - 30} C ${nkL + 30} ${CHIN + 30} ${1080 - nkL - 30} ${CHIN + 30} ${1080 - nkL} ${CHIN - 10} L ${1080 - nkL} ${CHIN + 30} C ${1080 - nkL - 30} ${CHIN + 60} ${nkL + 30} ${CHIN + 60} ${nkL} ${CHIN + 20} Z`, '#b8785a', 'none', 0, 'opacity=".45"');
+  // torso del qipao con los puntos medidos
+  const TL = `M ${nkL - 6} ${LM.neckBase - 20} C ${nkL - 70} ${LM.neckBase + 6} ${shL + 40} ${LM.shoulder - 26} ${shL + 10} ${LM.shoulder} C ${shL - 6} ${LM.shoulder + 40} ${chL - 10} ${LM.armpit - 30} ${chL} ${LM.armpit} ` +
+    `C ${chL + 8} ${LM.bust} ${waL - 6} ${LM.waist - 120} ${waL} ${LM.waist} C ${waL - 10} ${LM.waist + 70} ${hiL} ${LM.hip - 60} ${hiL} ${LM.hip} L ${hiL + 10} 1960`;
+  const TORSO = TL + ' ' + mir(TL.replace(/^M/, 'L').split(' ').length ? '' : '') ;
+  const right = TL.replace(/^M/, '').trim();
+  const pts = right.split(/ (?=[CL] )|(?<=Z)/);
+  let rpath = mir(TL).replace(/^M/, 'L');
+  // la mitad derecha va al revés: reconstruimos con las mismas curvas en espejo
+  const halfR = `L ${1080 - hiL - 10} 1960 L ${1080 - hiL} ${LM.hip} C ${1080 - hiL} ${LM.hip - 60} ${1080 - waL + 10} ${LM.waist + 70} ${1080 - waL} ${LM.waist} C ${1080 - waL + 6} ${LM.waist - 120} ${1080 - chL - 8} ${LM.bust} ${1080 - chL} ${LM.armpit} ` +
+    `C ${1080 - chL + 10} ${LM.armpit - 30} ${1080 - shL + 6} ${LM.shoulder + 40} ${1080 - shL - 10} ${LM.shoulder} C ${1080 - shL - 40} ${LM.shoulder - 26} ${1080 - nkL + 70} ${LM.neckBase + 6} ${1080 - nkL + 6} ${LM.neckBase - 20} Z`;
+  const BODY = TL + ' ' + halfR;
   s += G(`translate(0 ${br.toFixed(1)})`, (() => {
-    let q = P(TORSO, 'url(#qipao)', OUT, 6);
-    q += P('M 270 1050 C 288 1100 300 1130 312 1160 C 330 1220 360 1300 386 1380 C 392 1420 392 1450 390 1475 C 372 1540 340 1600 330 1660 L 300 2300 L 380 2300 C 384 1800 400 1640 424 1520 C 430 1400 400 1240 330 1070 Z', '#0e2a5e', 'none', 0, 'opacity=".5"');
-    q += P('M 694 1380 C 688 1420 688 1450 690 1475 C 708 1540 740 1600 750 1660 L 780 2300 L 740 2300 C 730 1760 712 1600 676 1480 Z', '#7aa8f0', 'none', 0, 'opacity=".45"');
+    let q = P(BODY, 'url(#qipao)', OUT, 6);
+    q += P(`M ${shL + 10} ${LM.shoulder} C ${shL - 6} ${LM.shoulder + 40} ${chL - 10} ${LM.armpit - 30} ${chL} ${LM.armpit} C ${chL + 8} ${LM.bust} ${waL - 6} ${LM.waist - 120} ${waL} ${LM.waist} C ${waL - 10} ${LM.waist + 70} ${hiL} ${LM.hip - 60} ${hiL} ${LM.hip} L ${hiL + 10} 1960 L ${hiL + 70} 1960 C ${hiL + 70} ${LM.hip} ${waL + 60} ${LM.waist} ${chL + 50} ${LM.armpit} Z`, '#0e2a5e', 'none', 0, 'opacity=".5"');
+    q += P(`M ${1080 - chL} ${LM.armpit} C ${1080 - chL - 8} ${LM.bust} ${1080 - waL + 6} ${LM.waist - 120} ${1080 - waL} ${LM.waist} C ${1080 - waL - 30} ${LM.waist - 120} ${1080 - chL - 40} ${LM.bust} ${1080 - chL - 20} ${LM.armpit + 20} Z`, '#7aa8f0', 'none', 0, 'opacity=".45"');
     // pecho
-    q += L('M 412 1180 C 440 1236 500 1244 534 1208', '#10306a', 4, 'opacity=".7"') + L('M 668 1180 C 640 1236 580 1244 546 1208', '#10306a', 4, 'opacity=".7"');
-    q += P('M 420 1214 C 460 1250 520 1252 540 1222 C 560 1252 620 1250 660 1214 L 662 1250 C 620 1276 460 1276 418 1250 Z', '#0e2a5e', 'none', 0, 'opacity=".35"');
-    q += L('M 600 1080 C 640 1100 660 1140 664 1180', '#8ab8ff', 10, 'opacity=".35"');
-    // abertura diagonal dorada y botones
-    q += L('M 540 1004 C 600 1026 662 1070 716 1140', '#e8c04a', 14) + L('M 546 1014 C 604 1036 664 1080 716 1150', '#a8801e', 3);
-    for (const [x, y] of [[590, 1030], [636, 1060], [680, 1100]]) q += E(x, y, 15, 7, '#e8c04a', '#8a6414', 2, `transform="rotate(34 ${x} ${y})"`) + C(x + 12, y + 8, 5, '#e8c04a', '#8a6414', 1.5);
-    const sw = (x, y, k) => L(`M ${x} ${y} c ${18 * k} ${-22 * k} ${46 * k} ${-4 * k} ${34 * k} ${18 * k} c ${-8 * k} ${14 * k} ${-28 * k} ${8 * k} ${-20 * k} ${-6 * k}`, '#e8c04a', 6) + L(`M ${x} ${y} c ${-20 * k} ${10 * k} ${-40 * k} ${4 * k} ${-46 * k} ${-14 * k}`, '#e8c04a', 6);
-    q += sw(450, 1110, 1.1) + sw(600, 1300, 0.95) + sw(470, 1360, 0.9) + sw(400, 1720, 1.1) + sw(660, 1780, 1.0);
-    for (const d of ['M 430 1300 C 440 1380 446 1430 450 1468', 'M 648 1300 C 640 1380 634 1430 630 1468', 'M 420 1560 C 410 1700 404 1820 400 1930', 'M 660 1560 C 670 1700 676 1820 680 1930']) q += L(d, '#12306a', 4, 'opacity=".55"');
+    const by = LM.bust;
+    q += L(`M ${chL + 30} ${by - 50} C ${chL + 50} ${by + 20} ${CX - 60} ${by + 26} ${CX - 8} ${by - 6}`, '#10306a', 4, 'opacity=".7"') + L(mir(`M ${chL + 30} ${by - 50} C ${chL + 50} ${by + 20} ${CX - 60} ${by + 26} ${CX - 8} ${by - 6}`), '#10306a', 4, 'opacity=".7"');
+    q += P(`M ${chL + 34} ${by - 10} C ${CX - 90} ${by + 34} ${CX - 20} ${by + 30} ${CX} ${by + 6} C ${CX + 20} ${by + 30} ${CX + 90} ${by + 34} ${1080 - chL - 34} ${by - 10} L ${1080 - chL - 30} ${by + 30} C ${CX + 60} ${by + 60} ${CX - 60} ${by + 60} ${chL + 30} ${by + 30} Z`, '#0e2a5e', 'none', 0, 'opacity=".33"');
+    // abertura diagonal dorada y botones de nudo
+    const c0 = [CX, LM.neckBase - 6], c1 = [1080 - chL - 6, LM.armpit + 10];
+    q += L(`M ${c0[0]} ${c0[1]} C ${CX + 70} ${c0[1] + 22} ${c1[0] - 40} ${c1[1] - 70} ${c1[0]} ${c1[1]}`, '#e8c04a', 14);
+    for (const k of [0.3, 0.55, 0.8]) { const x = lerpP(c0[0], c1[0], k), y = lerpP(c0[1], c1[1], k * k * 0.7 + k * 0.3); q += E(x, y, 15, 7, '#e8c04a', '#8a6414', 2, `transform="rotate(34 ${x} ${y})"`); }
+    const sw = (x, y, k) => L(`M ${x} ${y} c ${18 * k} ${-22 * k} ${46 * k} ${-4 * k} ${34 * k} ${18 * k} c ${-8 * k} ${14 * k} ${-28 * k} ${8 * k} ${-20 * k} ${-6 * k}`, '#e8c04a', 5) + L(`M ${x} ${y} c ${-20 * k} ${10 * k} ${-40 * k} ${4 * k} ${-46 * k} ${-14 * k}`, '#e8c04a', 5);
+    q += sw(chL + 90, LM.armpit + 20, 1.0) + sw(CX + 60, LM.bust + 90, 0.85) + sw(CX - 70, LM.waist - 110, 0.85) + sw(hiL + 120, LM.hip + 60, 1.0) + sw(1080 - hiL - 110, LM.hip + 160, 0.95);
+    for (const d of [`M ${waL + 40} ${LM.bust + 120} C ${waL + 46} ${LM.waist - 80} ${waL + 50} ${LM.waist - 40} ${waL + 52} ${LM.waist - 14}`, `M ${hiL + 80} ${LM.hip} C ${hiL + 70} ${LM.hip + 160} ${hiL + 64} ${LM.hip + 300} ${hiL + 60} 1940`]) { q += L(d, '#0c2a22', 4, 'opacity=".55"') + L(mir(d), '#0c2a22', 4, 'opacity=".55"'); }
     // cuello alto
-    q += P('M 486 954 C 520 942 560 942 594 954 L 596 1000 C 560 1014 520 1014 484 1000 Z', '#2858b0', OUT, 5) + L('M 488 994 C 520 1006 560 1006 594 994', '#e8c04a', 6) + L('M 488 962 C 520 952 560 952 594 962', '#e8c04a', 4);
+    q += P(`M ${nkL - 6} ${CHIN + 14} C ${CX - 30} ${CHIN + 4} ${CX + 30} ${CHIN + 4} ${1080 - nkL + 6} ${CHIN + 14} L ${1080 - nkL + 8} ${LM.neckBase - 14} C ${CX + 30} ${LM.neckBase} ${CX - 30} ${LM.neckBase} ${nkL - 8} ${LM.neckBase - 14} Z`, '#1f6a52', OUT, 5) + L(`M ${nkL - 4} ${LM.neckBase - 20} C ${CX - 30} ${LM.neckBase - 6} ${CX + 30} ${LM.neckBase - 6} ${1080 - nkL + 4} ${LM.neckBase - 20}`, '#e8c04a', 6);
     // faja blanca en la cintura
-    q += P('M 384 1450 C 460 1468 620 1468 696 1450 L 700 1526 C 620 1544 460 1544 380 1526 Z', '#f6f2ea', OUT, 5) + L('M 384 1488 C 460 1506 620 1506 698 1488', '#d0c8b8', 3) + P('M 384 1450 C 460 1468 620 1468 696 1450 L 697 1466 C 620 1484 460 1484 383 1466 Z', '#ffffff', 'none', 0, 'opacity=".6"');
+    const wy = LM.waist;
+    q += P(`M ${waL - 4} ${wy - 34} C ${CX - 100} ${wy - 20} ${CX + 100} ${wy - 20} ${1080 - waL + 4} ${wy - 34} L ${1080 - waL + 2} ${wy + 40} C ${CX + 100} ${wy + 56} ${CX - 100} ${wy + 56} ${waL - 2} ${wy + 40} Z`, '#f6f2ea', OUT, 5) + L(`M ${waL} ${wy + 4} C ${CX - 100} ${wy + 20} ${CX + 100} ${wy + 20} ${1080 - waL} ${wy + 4}`, '#d0c8b8', 3);
     // panel delantero
-    q += P('M 474 1536 L 606 1536 L 630 2300 L 450 2300 Z', '#2858b0', OUT, 5) + L('M 474 1542 L 451 2300 M 606 1542 L 629 2300', '#e8c04a', 8);
+    q += P(`M ${CX - 66} ${wy + 50} L ${CX + 66} ${wy + 50} L ${CX + 86} 1960 L ${CX - 86} 1960 Z`, '#1f6a52', OUT, 5) + L(`M ${CX - 66} ${wy + 56} L ${CX - 86} 1960 M ${CX + 66} ${wy + 56} L ${CX + 86} 1960`, '#e8c04a', 8);
     return q;
   })());
-  // mangas abombadas sobre el hombro, siguiendo la dirección del brazo
-  const SLV = 'M 300 1036 C 248 1010 200 1050 192 1112 C 186 1170 214 1214 270 1222 C 314 1228 352 1204 356 1164 C 358 1110 340 1060 316 1040 Z';
-  for (const mirror of [false, true]) {
-    const m = (d) => mirror ? mir(d) : d;
-    s += P(m(SLV), 'url(#qipao)', OUT, 6);
-    for (const d of ['M 296 1046 C 268 1090 256 1150 256 1212', 'M 318 1050 C 300 1110 296 1160 300 1220', 'M 250 1040 C 230 1080 220 1130 222 1190']) s += L(m(d), '#12306a', 4, 'opacity=".6"');
-    s += P(m('M 200 1172 C 226 1216 306 1232 354 1190 L 352 1212 C 306 1254 224 1240 196 1194 Z'), '#e8c04a', OUT, 3);
-    s += L(m('M 256 1086 c 14 -18 38 -4 28 12 c -6 10 -20 6 -16 -4'), '#e8c04a', 5);
-  }
-  s += L(mir('M 250 1040 C 226 1076 212 1120 210 1170'), '#9ac0ff', 9, 'opacity=".5"');
-  const sq = (x) => `<g class="ns" transform="translate(0 1000) scale(1 ${K}) translate(0 -1000)">${x}</g>`;
-  return sq(ARMS) + NECK + sq(s) + hands;
+  s += '<!--ARMS-->';
+  // manga corta: se dibuja en coordenadas del brazo (x a lo largo del brazo, +y hacia afuera) y se gira con él
+  const ang = Math.atan2(ELB[1] - SHO[1], ELB[0] - SHO[0]) * 180 / Math.PI, SL = Math.hypot(ELB[0] - SHO[0], ELB[1] - SHO[1]) * 0.42, hw = WU * 0.66;
+  const manga = `M ${SL} ${hw} L ${SL} ${-hw} C ${SL * 0.55} ${-hw * 1.05} ${SL * 0.15} ${-hw * 1.1} ${-SL * 0.05} ${-hw * 1.3} L ${-SL * 0.2} ${-hw * 0.2} C ${-SL * 0.3} ${hw * 0.6} ${-SL * 0.1} ${hw * 1.25} ${SL * 0.2} ${hw * 1.2} C ${SL * 0.5} ${hw * 1.15} ${SL * 0.8} ${hw * 1.05} ${SL} ${hw} Z`;
+  const pl = L(`M ${SL * 0.25} ${hw * 0.9} Q ${SL * 0.55} ${hw * 0.2} ${SL * 0.92} ${hw * 0.5} M ${SL * 0.3} ${-hw * 0.7} Q ${SL * 0.6} ${-hw * 0.3} ${SL * 0.9} ${-hw * 0.6}`, '#0c2a22', 3, 'opacity=".5"');
+  const puno = L(`M ${SL} ${-hw} L ${SL} ${hw}`, '#e8c04a', 12) + L(`M ${SL + 6} ${-hw} L ${SL + 6} ${hw} M ${SL - 6} ${-hw} L ${SL - 6} ${hw}`, OUT, 2, 'opacity=".55"');
+  const una = G(`translate(${SHO[0]} ${SHO[1]}) rotate(${ang.toFixed(2)})`, P(manga, 'url(#qipao)', OUT, 5) + pl + puno);
+  s += una + G('translate(1080 0) scale(-1 1)', una);
+  return s.replace('<!--ARMS-->', ARMS + hands);
 }
+const lerpP = (a, b, k) => a + (b - a) * k;
 function chunli(T) {
   const ph = 0.4;
-  let s = liston(372, 570, 430, T, 0, -1) + liston(708, 570, 430, T, 1.3, 1);
-  s += cabello_atras() + chongo(424, 548, -1) + chongo(656, 548, 1);
-  s += cuerpo(T) + cara(T) + cabello_frente();
-  s += L('M 682 700 C 682 774 664 830 628 880', '#ffd8a0', 6, 'opacity=".7"');
+  let s = liston(560, 470, 300, T, 0, 1);
+  // la cabeza se dibujó a 412 px; se escala a la medida HH y se pone con la barbilla en CHIN
+  const head = (x) => G(`translate(${CX} ${CHIN}) scale(${(HH / 412).toFixed(4)}) translate(-540 -938)`, x);
+  s = head(s + cabello_atras() + moño(540, 488));
+  s += cuerpo(T) + head(cara(T) + cabello_frente() + L('M 682 700 C 682 774 664 830 628 880', '#ffd8a0', 6, 'opacity=".7"'));
   return s;
 }
 
