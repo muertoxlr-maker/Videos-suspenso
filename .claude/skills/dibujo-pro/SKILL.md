@@ -103,3 +103,13 @@ se instaló — solo se tomaron estas ideas, con palabras propias):
 - **Jerarquía visual**: lo más contrastado y detallado va donde debe mirar el ojo (la cara); el resto, con menos
   contraste. Complejidad sin ruido: detalle sí, pero ordenado.
 - **Afinar en vueltas**: cambiar un parámetro, mirar en grande, volver a cambiar. Nunca entregar el primer intento.
+
+## 9. Las 3 reglas que más cambiaron el resultado (comparando lado a lado con la referencia)
+1. **Cámara cerca**: el personaje llena la pantalla (la cabeza ≈ 1/4–1/3 del alto). Lejos y chiquito entre muchos
+   objetos se ve "de catálogo".
+2. **Fondo SIN contornos negros**: pintado suave, con poco contraste (filtro `bajaContraste`), contornos del mismo tono
+   que la superficie. Solo el personaje lleva contorno oscuro → resalta solo.
+3. **Una sola gama de color** para todo (capa `soft-light` del color de la luz encima del fondo); la ropa del personaje
+   en colores apagados que acepten esa luz (nada de azules chillones).
+Al acercar la cámara, todo defecto pequeño se ve: quitar rayitas que se salen del pelo y revisar la cara en grande.
+Ejemplo: `borninlore/estilo2/imagen2.html`.
