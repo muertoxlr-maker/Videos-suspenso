@@ -206,7 +206,7 @@ function masObjetos() {
   for (let k = 0; k < 4; k++) s += R(958 + k * 26, 1196, 10, 210, '#6a4428', OUT, 2, 3);
   s += R(912, 1400, 180, 30, '#7a5030', OUT, 4, 6) + L('M 920 1408 L 1084 1408', '#a87a50', 3, 'opacity=".6"');
   // abrigo colgado de un gancho
-  s += C(1010, 560, 8, '#3a322c', OUT, 2) + P('M 1010 566 C 960 590 950 700 958 860 L 1068 860 C 1072 700 1060 590 1010 566 Z', '#5a2e2a', OUT, 4) + L('M 1010 580 L 1010 860', '#3a1a18', 3) + L('M 975 640 Q 985 760 978 856 M 1045 640 Q 1036 760 1044 856', '#3a1a18', 3, 'opacity=".7"') + C(1018, 690, 5, '#c8a050', OUT, 1.5) + C(1018, 760, 5, '#c8a050', OUT, 1.5);
+  s += C(1010, 560, 8, '#3a322c', OUT, 2) + P('M 1010 566 C 960 590 950 700 958 860 L 1068 860 C 1072 700 1060 590 1010 566 Z', '#8a4a3c', OUT, 4) + P('M 1010 566 C 985 600 978 700 984 860 L 958 860 C 950 700 960 590 1010 566 Z', '#a86050', 'none', 0, 'opacity=".6"') + L('M 1010 580 L 1010 860', '#4a2420', 3) + P('M 980 600 L 1010 640 L 1040 600 Q 1010 586 980 600 Z', '#6a3430', OUT, 2) + L('M 975 640 Q 985 760 978 856 M 1045 640 Q 1036 760 1044 856', '#3a1a18', 3, 'opacity=".7"') + C(1018, 690, 5, '#c8a050', OUT, 1.5) + C(1018, 760, 5, '#c8a050', OUT, 1.5);
   // tetera de hierro sobre la losa
   s += E(70, 1548, 44, 34, '#2e2824', OUT, 4) + R(52, 1508, 36, 10, '#3e3630', OUT, 2, 4) + P('M 112 1540 Q 140 1530 146 1508', 'none', '#2e2824', 8) + P('M 40 1520 Q 70 1480 100 1520', 'none', '#2e2824', 5) + L('M 42 1540 Q 60 1530 72 1536', '#6a625a', 3, 'opacity=".6"');
   // vetas en la repisa y en el techo
@@ -254,6 +254,18 @@ function personaje(T) {
   // arrugas finas de la tela: hombros, axilas, alrededor del bolsillo
   for (const d of [-1, 1]) for (let k = 0; k < 3; k++) s += L(`M ${CX + d * (0.8 * H - 30 - k * 14)} ${CHIN + 0.3 * H + 70 + k * 30} q ${-d * 30} ${20} ${-d * 50} ${60 + k * 10}`, '#1c3c52', 2.5, 'opacity=".55"');
   for (let k = 0; k < 4; k++) s += L(`M ${CX - 60 + k * 36} ${CHIN + 2 * H - 30} q 6 -26 -2 -56`, '#1c3c52', 2, 'opacity=".5"');
+  // correa de cuero cruzada (hombro izquierdo → cadera derecha) con hebilla y costura
+  { const a = [CX - 0.62 * H, CHIN + 0.3 * H + 6], b = [CX + 0.6 * H, CHIN + 2 * H + 120];
+    s += L(`M ${a[0]} ${a[1]} L ${b[0]} ${b[1]}`, OUT, 46) + L(`M ${a[0]} ${a[1]} L ${b[0]} ${b[1]}`, '#7a4a28', 40) + L(`M ${a[0]} ${a[1]} L ${b[0]} ${b[1]}`, '#9a6438', 12, 'opacity=".5"');
+    s += L(`M ${a[0] - 14} ${a[1] + 12} L ${b[0] - 14} ${b[1] + 12} M ${a[0] + 14} ${a[1] - 12} L ${b[0] + 14} ${b[1] - 12}`, '#e0b880', 2, 'stroke-dasharray="7 6" opacity=".7"');
+    const m = [a[0] + (b[0] - a[0]) * 0.42, a[1] + (b[1] - a[1]) * 0.42], ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+    s += G(`translate(${f1(m[0])} ${f1(m[1])}) rotate(${f1(ang)})`, R(-22, -28, 44, 56, 'none', '#d8b050', 7, 6) + R(-22, -28, 44, 56, 'none', OUT, 2, 6) + L('M 0 -28 L 0 28', '#d8b050', 6) + L('M 0 -28 L 0 28', OUT, 1.5, 'opacity=".6"'));
+    // bolsa que asoma abajo a la derecha
+    s += P(`M ${b[0] - 70} ${b[1] - 10} L ${b[0] + 80} ${b[1] - 20} L ${b[0] + 96} 1960 L ${b[0] - 80} 1960 Z`, '#8a5430', OUT, 4) + P(`M ${b[0] - 72} ${b[1] - 10} L ${b[0] + 80} ${b[1] - 20} L ${b[0] + 84} ${b[1] + 60} Q ${b[0] + 6} ${b[1] + 84} ${b[0] - 72} ${b[1] + 66} Z`, '#a06a3c', OUT, 4) + C(b[0] + 6, b[1] + 64, 9, '#d8b050', OUT, 2) + L(`M ${b[0] - 60} ${b[1] + 4} L ${b[0] + 70} ${b[1] - 6}`, '#e0b880', 2, 'stroke-dasharray="7 6" opacity=".7"');
+  }
+  // camisa metida en el pantalón: pliegues bajo el cinturón y pantalón oscuro
+  s += P(`M ${CX - 0.55 * H - 26} ${CHIN + 2 * H + 24} L ${CX + 0.55 * H + 26} ${CHIN + 2 * H + 24} L ${CX + 0.55 * H + 34} 1960 L ${CX - 0.55 * H - 34} 1960 Z`, '#2e2a30', OUT, LW) + L(`M ${CX} ${CHIN + 2 * H + 30} L ${CX + 4} 1960`, '#1a181c', 3) + L(`M ${CX - 90} ${CHIN + 2 * H + 40} q -6 50 4 90 M ${CX + 100} ${CHIN + 2 * H + 40} q 8 50 -2 90`, '#48444c', 3, 'opacity=".8"');
+  for (const dx of [-150, -40, 60, 150]) s += R(CX + dx - 8, CHIN + 2 * H - 30, 16, 56, '#2e2a30', OUT, 2, 3);
   s += cabeza(T);
   return s;
 }
