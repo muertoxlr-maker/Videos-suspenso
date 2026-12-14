@@ -102,11 +102,12 @@ shot(S0('Naces'), S0('Tu papá'), (T, t) => {
 // 3 · tu papá, Dorai: detective de la policía y gran maestro de kung fu (entra caminando junto a tu canasta)
 shot(S0('Tu papá'), S0('Desde'), (T, t) => {
   const ta = A('Dorai') + 0.2, kf = eio(pr(T, A('kung') - 0.3, 0.4));
-  let s = BG(bgCourtyard(T), stonesFG('#7a6a56')) + basketBaby(300, 1560, 1.0, { open: true });
+  let s = BG(bgCourtyard(T) + warmth('#ff9a40', 0.4) + lglow(540, 980, 460, 'W', 0.6) + lglow(265, 950, 120, 'F', 0.7) + lglow(815, 950, 120, 'F', 0.7), stonesFG('#7a6a56')) + basketBaby(300, 1560, 1.0, { open: true });
   s += walkerFig((op) => DO(T, op), T, SHOTS[2].a, ta, 1320, 740, 1720, 1040, { bend: BEND.firme, L: mixA(sway({ u: 12, f: 6, hand: 'open' }, T), PA.cruzados.L, kf), R: mixA(sway({ u: -12, f: -6, hand: 'open' }, T, 1), PA.cruzados.R, kf), head: { gx: -3, mouth: 'smile' } }, 6);
+  s += lglow(1080, 700, 700, 'W', 0.2);
   s += chip2(T, A('Dorai') - 0.1, 740, 560, 'DORAI', 'tu papá', 240) + stamp(T, A('detective') - 0.1, 540, 300, 'DETECTIVE', '#2a64a8', -5, 76);
   s += popIn(T, A('kung') - 0.2, 540, 1830, title(0, 0, 56, 'MAESTRO DE KUNG FU', '#fbf0dc', 12));
-  return pushP(s, t, 4.1, 1200);
+  return pushP(s, t, 4.1, 1200) + lzPost({ vig: 0.5 });
 });
 // 4 · desde muy pequeña te despierta antes del amanecer: aún de noche, tú llegas caminando, él te espera
 shot(S0('Desde'), S0('Mientras'), (T, t) => {
@@ -127,11 +128,14 @@ shot(S0('Mientras'), S0('Tu papá te enseña'), (T, t) => {
 });
 // 6 · tu papá te enseña algo más importante que pelear: proteger a los demás
 shot(S0('Tu papá te enseña'), S0('Por eso'), (T, t) => {
+  // PRIMER PLANO: la cara de la niña escuchando; el fondo y el hombro de su papá (muy cerca de la cámara) salen borrosos
   const nod = Math.sin(pr(T, A('proteger') + 0.2, 0.8) * Math.PI) * 3;
-  let s = BG(bgCourtyard(T, 0.6), stonesFG('#7a6a56')) + PL(DO(T, { bend: BEND.firme, L: sway({ u: 12, f: 6, hand: 'open' }, T), R: mixA(sway({ u: -12, f: -6, hand: 'open' }, T, 1), { u: -150, f: -175, hand: 'open' }, eio(pr(T, A('proteger') - 0.4, 0.4))), head: { gx: 3, gy: 2, mouth: T > A('proteger') ? 'smile' : 'open' } }), T, 330, 1700, 1040);
-  s += PL(CL(T, { kid: true, bend: BEND.firme, L: sway(IDL, T), R: sway(IDR, T, 1), head: { gx: -3, gy: -2 + nod, brow: 'soft', mouth: 'smile' } }), T, 760, 1730, 600);
-  s += chip2(T, A('pelear') - 0.2, 540, 360, 'MÁS IMPORTANTE', 'que pelear', 320) + popIn(T, A('proteger') - 0.1, 540, 560, title(0, 0, 62, 'PROTEGER A LOS DEMÁS', '#ffe07a', 12));
-  return pushP(s, t, 4.5, 1200);
+  let s = BG(blurG(bgCourtyard(T, 0.6) + lglow(265, 950, 120, 'F', 0.7) + lglow(815, 950, 120, 'F', 0.7), 10));
+  s += SH(620, 2560, 500) + place(breathe(CL(T, { kid: true, bend: BEND.firme, L: sway(IDL, T), R: sway(IDR, T, 1), head: { gx: -4, gy: -3 + nod, brow: 'soft', mouth: T > A('proteger') ? 'smile' : 'flat' } }), T, 640, 708, 0.006, 2), 620, 2560, 1900);
+  s += blurG(place(DO(T, { bend: BEND.firme, L: sway(IDL, T, 0, 0.3), R: sway(IDR, T, 1, 0.3), head: { gx: 3 } }), -60, 3300, 2900), 10);
+  s += warmth('#ff9a40', 0.3) + lglow(900, 500, 600, 'W', 0.3);
+  s += chip2(T, A('pelear') - 0.2, 540, 240, 'MÁS IMPORTANTE', 'que pelear', 320) + popIn(T, A('proteger') - 0.1, 540, 400, title(0, 0, 62, 'PROTEGER A LOS DEMÁS', '#ffe07a', 12));
+  return pushP(s, t, 4.5, 1100, 1.0, 1.04) + lzPost({ vig: 0.55 });
 });
 // 7 · por eso sueñas con ser policía como él: burbuja de sueño con la placa
 shot(S0('Por eso'), S0('Ya de joven'), (T, t) => {
@@ -170,10 +174,14 @@ shot(S0('y nunca'), S0('Buscas'), (T, t) => {
 });
 // 12 · buscas pistas durante años, sin descansar: la pizarra con hilos rojos
 shot(S0('Buscas'), S0('Al final'), (T, t) => {
+  // de noche en la oficina: solo la lámpara del escritorio y la luz azul de la ventana
   const pt = eio(pr(T, A('pistas') - 0.3, 0.5));
-  let s = BG(bgOffice(T)) + PL(CL(T, { bend: BEND.firme, L: sway(PA.cintura.L, T, 0, 0.3), R: mixA(sway(IDR, T, 1), { u: -60, f: -150, hand: 'open' }, pt), head: { gx: -3, brow: 'angry' } }), T, 380, 1700, 980);
+  const lamp = o('M 1000 1180 L 1050 1180 L 1044 1166 L 1006 1166 Z', '#2a2a30', 3) + ln('M 1026 1166 L 1036 1080 L 1004 1046', '#2a2a30', 7) + o('M 960 1056 L 1010 1016 L 1046 1060 L 994 1102 Z', '#3a6a4a', 3);
+  let s = BG(bgOffice(T) + lamp + grade('#26345a', 0.55) + lglow(810, 480, 420, 'C', 0.35), stonesFG('#2a2e38')) + PL(CL(T, { bend: BEND.firme, L: sway(PA.cintura.L, T, 0, 0.3), R: mixA(sway(IDR, T, 1), { u: -60, f: -150, hand: 'open' }, pt), head: { gx: -3, brow: 'angry' } }), T, 380, 1700, 980);
+  s += grade('#26345a', 0.22) + cone(980, 1090, 30, 200, 90, 0.8) + lglow(990, 1110, 360, 'W', 0.55) + lglow(600, 1000, 520, 'W', 0.22);
+  s += blurG(o('M 860 1810 L 1120 1790 L 1120 1960 L 840 1960 Z', '#5a4a3a', 4) + o('M 900 1850 L 1120 1836 L 1120 1960 L 890 1960 Z', '#a89a84', 3), 16);
   s += chip2(T, A('pistas') - 0.1, 540, 300, 'BUSCAS PISTAS', 'durante años', 320) + stamp(T, A('descansar') - 0.1, 600, 460, 'SIN DESCANSAR', '#d8312a', 5, 62);
-  return pushP(s, t, 3, 1150);
+  return pushP(s, t, 3, 1150) + lzPost({ vig: 0.65 });
 });
 // 13 · al final descubres al culpable: Bison, el líder de Shadaloo
 shot(S0('Al final'), S0('Para llegar'), (T, t) => {
@@ -194,10 +202,12 @@ shot(S0('Los peleadores'), S0('Lanzas'), (T, t) => {
   const tk = A('dejas') - 0.3, k = kickK(T, tk, 1, 0.9), hitAt = tk + 0.25, gone = T > hitAt + 0.15, FY = 1730;
   let s = BG(bgArena(T), stonesFG('#3a3046')) + PL(CL(T, { bend: kickBend(k), ...kickArms(T, k), head: { brow: 'angry', mouth: k > 0.5 ? 'open' : 'smirk', gx: 3 } }), T, 330, FY, 960);
   if (!gone) s += PL(SG(T, { bend: BEND.abierto, L: sway({ u: 14, f: 8, hand: 'fist' }, T), R: sway({ u: -14, f: -8, hand: 'fist' }, T, 1), head: { gx: -3, mouth: 'open', brow: T > A('ríen') ? 'up' : 'angry' } }), T, 850, FY, 1140);
+  s += grade('#4a3070', 0.3) + [140, 410, 680, 950].map((x) => lglow(x, 300, 160, 'W', 0.7)).join('') + lglow(540, 1480, 560, 'C', 0.3);
+  s += blurG([0, 1, 2, 3, 4, 5, 6, 7].map((k) => { const x = -20 + k * 160 + (k % 2) * 30, y = 1880 + (k % 3) * 22; return circ(x, y - 70, 64, '#0c0814') + o(`M ${x - 120} 1990 C ${x - 110} ${y - 20} ${x + 110} ${y - 20} ${x + 120} 1990 Z`, '#0c0814', 0); }).join(''), 10);
   s += sparks(T, hitAt, 690, 1300, 1) + dust(T, hitAt + 0.1, 850, FY, 1.2) + flash(T, hitAt, 0.25, '#ffffff');
   s += stamp(T, A('ríen') - 0.1, 540, 330, 'SE RÍEN DE TI', '#5a5a6a', -5, 70) + popIn(T, hitAt + 0.3, 760, 900, title(0, 0, 90, 'K.O.', '#ffe07a', 14));
   s += popIn(T, A('uno tras') - 0.1, 540, 520, title(0, 0, 54, 'UNO TRAS OTRO', '#fbf0dc', 12));
-  return pushP(s, t, 4.8, 1150);
+  return pushP(s, t, 4.8, 1150) + lzPost({ vig: 0.55 });
 });
 // 16 · patadas tan rápidas que parecen relámpagos
 shot(S0('Lanzas'), S0('Giras'), (T, t) => {
@@ -251,10 +261,16 @@ shot(S0('Peleas'), S0('Has hecho'), (T, t) => {
 });
 // 21 · has hecho justicia por tu papá: miras su foto
 shot(S0('Has hecho'), S0('Con los'), (T, t) => {
-  const photo = g('scale(.9)', headCard(doraiHead, {}, 1.0));
-  let s = BG(bgShadaloo(T), stonesFG('#1e1c24')) + PL(CL(T, { bend: BEND.firme, L: sway(IDL, T), R: sway(IDR, T, 1), head: { gx: 3, brow: 'soft', mouth: 'smile' } }), T, 300, 1720, 980);
-  s += card(T, A('justicia') - 0.3, 770, 960, 5, photo, 'TU PAPÁ', 'Dorai', 300, 300) + stamp(T, A('justicia') - 0.1, 540, 360, 'JUSTICIA', '#c8961e', -6, 92);
-  return pushP(s, t, 1.9, 1150);
+  // TOMA DE OBJETOS: la foto de tu papá y tu placa sobre la mesa, con una vela
+  const sw = Math.sin(T * 3.1) * 3, frame = rect(-170, -210, 340, 420, '#6a4426', 5, 10) + rect(-140, -180, 280, 360, '#f4ead8', 3, 4) + g('translate(0 -10) scale(1.25)', headCard(doraiHead, {}, 1.0));
+  let s = BG(blurG(bgShadaloo(T), 16)) + o('M -100 1240 L 1180 1240 L 1180 1960 L -100 1960 Z', '#5a3a24', 5);
+  for (let i = 0; i < 6; i++) s += ln(`M -100 ${1300 + i * 110} L 1180 ${1300 + i * 110}`, '#4a2e1c', 3);
+  s += SH(420, 1396, 170) + g('translate(420 1180) rotate(-4)', frame);
+  s += o('M 792 1470 L 848 1470 L 848 1260 L 792 1260 Z', '#f4ecd8', 3) + ln('M 820 1260 L 820 1236', OUT, 3) + g(`rotate(${sw.toFixed(1)} 820 1236)`, o('M 820 1150 C 846 1190 842 1228 820 1236 C 798 1228 794 1190 820 1150 Z', '#ffb040', 2.4) + o('M 820 1186 C 832 1206 830 1224 820 1228 C 810 1224 808 1206 820 1186 Z', '#fff0b0', 0));
+  s += g('translate(660 1700) scale(.55) translate(-540 -1700) rotate(8 540 1700)', detBadge(T, SHOTS[20].a - 2, 540, 1700, 'CHUN-LI', 'INTERPOL'));
+  s += grade('#2a2040', 0.45) + lglow(820, 1190, 520, 'F', 0.75) + lglow(420, 1180, 380, 'W', 0.35);
+  s += stamp(T, A('justicia') - 0.1, 540, 360, 'JUSTICIA', '#c8961e', -6, 92);
+  return pushP(s, t, 1.9, 1250, 1.0, 1.06) + lzPost({ vig: 0.7 });
 });
 // 22 · con los años sigues persiguiendo criminales por todo el mundo: cruzas la ciudad bajo la lluvia
 shot(S0('Con los'), S0('Pero también'), (T, t) => {
