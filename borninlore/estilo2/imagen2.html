@@ -222,53 +222,61 @@ function sombraPersonaje() { // sombra suave del personaje en la pared, hacia la
   return `<g opacity=".35" filter="url(#suave)" transform="translate(70 -20) skewX(-6)">` + P(`M ${CX - 140} 1560 L ${CX - 150} 1300 Q ${CX - 130} 1220 ${CX - 60} 1210 L ${CX - 70} 1100 Q ${CX - 120} 880 ${CX} 860 Q ${CX + 120} 880 ${CX + 70} 1100 L ${CX + 60} 1210 Q ${CX + 230} 1220 ${CX + 250} 1300 L ${CX + 260} 1560 Z`, '#0a0604') + `</g>`;
 }
 function personaje(T) {
-  const br = Math.sin(T * 1.6) * 3;  // respiración
-  const sh = CHIN + 0.3 * H + br * 0.4, sw = 0.8 * H, wy = CHIN + 2 * H, ww = 0.55 * H;
+  // cuerpo femenino (H = cabeza). Hombros angostos y redondos, busto, cintura marcada, cadera más ancha que la cintura.
+  const br = Math.sin(T * 1.6) * 3;
+  const sh = CHIN + 0.28 * H + br * 0.3, sw = 0.62 * H, ay = CHIN + 0.72 * H, by = CHIN + 1.05 * H, wy = CHIN + 1.7 * H, hy = CHIN + 2.3 * H;
+  const X = (k) => CX + k * H;
+  const half = (m) => { // m = 1 lado derecho, -1 izquierdo
+    const x = (k) => CX + m * k * H;
+    return [`${x(0.13)} ${CHIN + 6}`, `C ${x(0.24)} ${sh - 22} ${x(0.5)} ${sh - 12} ${x(0.62)} ${sh + 24}`,
+      `C ${x(0.66)} ${sh + 70} ${x(0.54)} ${ay - 30} ${x(0.5)} ${ay}`,
+      `C ${x(0.56)} ${by - 40} ${x(0.55)} ${by + 60} ${x(0.38)} ${wy}`,
+      `C ${x(0.42)} ${wy + 90} ${x(0.58)} ${hy - 60} ${x(0.6)} 1960`];
+  };
+  const Lh = half(-1), Rh = half(1);
+  const torso = `M ${Lh[0]} ${Lh[1]} ${Lh[2]} ${Lh[3]} ${Lh[4]} L ${Rh[4].split(' ').slice(-2).join(' ')} ` +
+    `C ${X(0.58)} ${hy - 60} ${X(0.42)} ${wy + 90} ${X(0.38)} ${wy} C ${X(0.55)} ${by + 60} ${X(0.56)} ${by - 40} ${X(0.5)} ${ay} ` +
+    `C ${X(0.54)} ${ay - 30} ${X(0.66)} ${sh + 70} ${X(0.62)} ${sh + 24} C ${X(0.5)} ${sh - 12} ${X(0.24)} ${sh - 22} ${X(0.13)} ${CHIN + 6} Z`;
   let s = '';
-  // brazos caídos (detrás del torso, se ven a los lados)
-  for (const d of [-1, 1]) {
-    const x0 = CX + d * (sw - 34), y0 = sh + 40, x1 = CX + d * (sw - 10), y1 = wy + 10, x2 = CX + d * (sw - 30), y2 = 1960;
-    s += P(`M ${x0 - 40} ${y0} Q ${x1 - 40 + d * 6} ${y1 - 120} ${x1 - 36} ${y1} L ${x2 - 30} ${y2} L ${x2 + 30} ${y2} L ${x1 + 36} ${y1} Q ${x1 + 40 + d * 10} ${y1 - 120} ${x0 + 40} ${y0} Z`, SH, OUT, LW);
-    s += P(`M ${x1 + d * 34} ${y1 - 200} Q ${x1 + d * 38} ${y1 - 60} ${x1 + d * 34} ${y1} L ${x2 + d * 28} ${y2} L ${x2 + d * 10} ${y2} L ${x1 + d * 16} ${y1} Q ${x1 + d * 20} ${y1 - 100} ${x1 + d * 16} ${y1 - 200} Z`, SHS, 'none', 0, 'opacity=".9"');
-  }
-  // torso (camisa de cuello alto) con una sombra al lado derecho
-  const torso = `M ${CX - 0.19 * H} ${CHIN + 4} L ${CX - 0.2 * H} ${sh - 30} Q ${CX - sw + 60} ${sh - 22} ${CX - sw + 4} ${sh + 40} Q ${CX - sw + 4} ${sh + 260} ${CX - ww - 20} ${wy} L ${CX - ww - 30} 1960 L ${CX + ww + 30} 1960 L ${CX + ww + 20} ${wy} Q ${CX + sw - 4} ${sh + 260} ${CX + sw} ${sh + 50} Q ${CX + sw - 60} ${sh - 22} ${CX + 0.2 * H} ${sh - 30} L ${CX + 0.19 * H} ${CHIN + 4} Z`;
+  // cuello delgado
+  s += P(`M ${X(-0.13)} ${CHIN - 40} L ${X(-0.13)} ${CHIN + 30} Q ${CX} ${CHIN + 46} ${X(0.13)} ${CHIN + 30} L ${X(0.13)} ${CHIN - 40} Z`, SK, OUT, LW);
+  s += P(`M ${X(-0.13)} ${CHIN - 8} Q ${CX} ${CHIN + 18} ${X(0.13)} ${CHIN - 8} L ${X(0.13)} ${CHIN - 40} L ${X(-0.13)} ${CHIN - 40} Z`, SKS, 'none', 0, 'opacity=".75"');
+  // blusa
   s += P(torso, 'url(#tela)', OUT, LW) + P(torso, 'url(#trama)');
-  const TORSO_D = torso;
-  s += P(`M ${CX + 60} ${sh} Q ${CX + sw - 30} ${sh} ${CX + sw - 6} ${sh + 60} Q ${CX + sw - 10} ${sh + 260} ${CX + ww + 16} ${wy} L ${CX + ww + 26} 1960 L ${CX + 120} 1960 Q ${CX + 150} ${sh + 300} ${CX + 60} ${sh} Z`, SHS, 'none', 0, 'opacity=".85"');
-  // costura de las mangas y línea del brazo pegado al cuerpo
-  for (const d of [-1, 1]) s += L(`M ${CX + d * (sw - 70)} ${sh - 6} Q ${CX + d * (sw - 96)} ${sh + 60} ${CX + d * (sw - 92)} ${sh + 130} L ${CX + d * (ww + 40)} 1960`, d > 0 ? '#1c3c52' : OUT, 3, 'opacity=".85"');
-  // cuello de la camisa, botones y pliegues
-  s += P(`M ${CX - 0.2 * H} ${CHIN + 2} Q ${CX} ${CHIN + 26} ${CX + 0.2 * H} ${CHIN + 2} L ${CX + 0.21 * H} ${CHIN + 34} Q ${CX} ${CHIN + 58} ${CX - 0.21 * H} ${CHIN + 34} Z`, '#5e787c', OUT, LW);
-  s += L(`M ${CX + 8} ${CHIN + 54} L ${CX + 26} 1960`, OUT, 3);
-  for (let i = 0; i < 5; i++) s += C(CX + 18 + i * 3.4, CHIN + 110 + i * 120, 7, '#e8d8b0', OUT, 2);
-  s += L(`M ${CX - sw + 40} ${sh + 120} Q ${CX - 120} ${sh + 160} ${CX - 60} ${sh + 260} M ${CX + sw - 50} ${sh + 140} Q ${CX + 110} ${sh + 190} ${CX + 70} ${sh + 300}`, SHS, 3, 'opacity=".8"');
-  s += R(CX - ww - 24, wy - 24, 2 * ww + 48, 48, '#2a2a2a', OUT, LW, 6) + R(CX - 22, wy - 20, 44, 40, '#c8a040', OUT, 3, 4);
-  // cuello
-  s += P(`M ${CX - 0.16 * H} ${CHIN - 40} L ${CX - 0.16 * H} ${CHIN + 30} Q ${CX} ${CHIN + 50} ${CX + 0.16 * H} ${CHIN + 30} L ${CX + 0.16 * H} ${CHIN - 40} Z`, SK, OUT, LW);
-  s += P(`M ${CX - 0.16 * H} ${CHIN - 10} Q ${CX} ${CHIN + 20} ${CX + 0.16 * H} ${CHIN - 10} L ${CX + 0.16 * H} ${CHIN - 40} L ${CX - 0.16 * H} ${CHIN - 40} Z`, SKS, 'none', 0, 'opacity=".8"');
-  // bolsillo con solapa en el pecho, costuras punteadas y pliegues del cinturón
-  s += R(CX - 170, sh + 110, 96, 104, 'none', OUT, 3, 6) + P(`M ${CX - 174} ${sh + 106} L ${CX - 70} ${sh + 106} L ${CX - 76} ${sh + 146} Q ${CX - 122} ${sh + 156} ${CX - 168} ${sh + 146} Z`, SH, OUT, 3) + C(CX - 122, sh + 140, 6, '#e8d8b0', OUT, 2);
-  s += L(`M ${CX - 164} ${sh + 152} L ${CX - 164} ${sh + 206} M ${CX - 80} ${sh + 152} L ${CX - 80} ${sh + 206}`, '#a8c8d8', 2, 'stroke-dasharray="6 6" opacity=".6"');
-  for (const d of [-1, 1]) s += L(`M ${CX + d * (sw - 74)} ${sh + 4} Q ${CX + d * (sw - 100)} ${sh + 62} ${CX + d * (sw - 96)} ${sh + 128}`, '#a8c8d8', 2, 'stroke-dasharray="6 6" opacity=".45"');
-  const wy2 = CHIN + 2 * H; for (const dx of [-130, -70, 60, 120]) s += L(`M ${CX + dx} ${wy2 - 26} q ${dx > 0 ? 8 : -8} -40 ${dx > 0 ? 2 : -2} -80`, '#1c3c52', 3, 'opacity=".8"');
-  for (const dx of [-110, 90]) s += L(`M ${CX + dx} ${wy2 + 26} q ${dx > 0 ? 6 : -6} 50 0 110`, '#1c3c52', 3, 'opacity=".7"');
-  s += `<clipPath id="ctorso"><path d="${TORSO_D}"/></clipPath><rect x="${CX - 0.8 * H - 10}" y="${CHIN}" width="${1.6 * H + 20}" height="800" fill="url(#borde)" clip-path="url(#ctorso)" style="mix-blend-mode:screen"/>`;
-  // arrugas finas de la tela: hombros, axilas, alrededor del bolsillo
-  for (const d of [-1, 1]) for (let k = 0; k < 3; k++) s += L(`M ${CX + d * (0.8 * H - 30 - k * 14)} ${CHIN + 0.3 * H + 70 + k * 30} q ${-d * 30} ${20} ${-d * 50} ${60 + k * 10}`, '#1c3c52', 2.5, 'opacity=".55"');
-  for (let k = 0; k < 4; k++) s += L(`M ${CX - 60 + k * 36} ${CHIN + 2 * H - 30} q 6 -26 -2 -56`, '#1c3c52', 2, 'opacity=".5"');
-  // correa de cuero cruzada (hombro izquierdo → cadera derecha) con hebilla y costura
-  { const a = [CX - 0.62 * H, CHIN + 0.3 * H + 6], b = [CX + 0.6 * H, CHIN + 2 * H + 120];
-    s += L(`M ${a[0]} ${a[1]} L ${b[0]} ${b[1]}`, OUT, 46) + L(`M ${a[0]} ${a[1]} L ${b[0]} ${b[1]}`, '#7a4a28', 40) + L(`M ${a[0]} ${a[1]} L ${b[0]} ${b[1]}`, '#9a6438', 12, 'opacity=".5"');
-    s += L(`M ${a[0] - 14} ${a[1] + 12} L ${b[0] - 14} ${b[1] + 12} M ${a[0] + 14} ${a[1] - 12} L ${b[0] + 14} ${b[1] - 12}`, '#e0b880', 2, 'stroke-dasharray="7 6" opacity=".7"');
-    const m = [a[0] + (b[0] - a[0]) * 0.42, a[1] + (b[1] - a[1]) * 0.42], ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
-    s += G(`translate(${f1(m[0])} ${f1(m[1])}) rotate(${f1(ang)})`, R(-22, -28, 44, 56, 'none', '#d8b050', 7, 6) + R(-22, -28, 44, 56, 'none', OUT, 2, 6) + L('M 0 -28 L 0 28', '#d8b050', 6) + L('M 0 -28 L 0 28', OUT, 1.5, 'opacity=".6"'));
-    // bolsa que asoma abajo a la derecha
-    s += P(`M ${b[0] - 70} ${b[1] - 10} L ${b[0] + 80} ${b[1] - 20} L ${b[0] + 96} 1960 L ${b[0] - 80} 1960 Z`, '#8a5430', OUT, 4) + P(`M ${b[0] - 72} ${b[1] - 10} L ${b[0] + 80} ${b[1] - 20} L ${b[0] + 84} ${b[1] + 60} Q ${b[0] + 6} ${b[1] + 84} ${b[0] - 72} ${b[1] + 66} Z`, '#a06a3c', OUT, 4) + C(b[0] + 6, b[1] + 64, 9, '#d8b050', OUT, 2) + L(`M ${b[0] - 60} ${b[1] + 4} L ${b[0] + 70} ${b[1] - 6}`, '#e0b880', 2, 'stroke-dasharray="7 6" opacity=".7"');
+  s += `<clipPath id="ctorso"><path d="${torso}"/></clipPath>`;
+  // sombra del lado derecho y bajo el busto, luz del lado del fuego
+  s += G('', P(`M ${X(0.2)} ${sh} Q ${X(0.4)} ${by} ${X(0.28)} ${wy} L ${X(0.4)} 1960 L ${X(0.8)} 1960 L ${X(0.8)} ${sh} Z`, SHS, 'none', 0, 'opacity=".75"') +
+    P(`M ${X(-0.48)} ${by - 6} Q ${X(-0.28)} ${by + 50} ${X(-0.04)} ${by + 10} L ${X(0.04)} ${by + 10} Q ${X(0.28)} ${by + 50} ${X(0.48)} ${by - 6} L ${X(0.46)} ${by + 50} Q ${CX} ${by + 90} ${X(-0.46)} ${by + 50} Z`, SHS, 'none', 0, 'opacity=".45"') +
+    E(X(-0.28), by - 50, 60, 36, '#ffffff', 'none', 0, 'opacity=".08"') +
+    R(X(-0.8), CHIN, 1.6 * H, 900, 'url(#borde)', 'none', 0, 0, 'style="mix-blend-mode:screen"'), 'clip-path="url(#ctorso)"');
+  // líneas del busto y pinzas de la blusa hacia la cintura
+  for (const m of [-1, 1]) {
+    s += L(`M ${CX + m * 0.48 * H} ${by - 10} Q ${CX + m * 0.3 * H} ${by + 44} ${CX + m * 0.06 * H} ${by + 8}`, '#24343a', 4, 'opacity=".9"');
+    s += L(`M ${CX + m * 0.26 * H} ${by + 40} Q ${CX + m * 0.24 * H} ${wy - 80} ${CX + m * 0.22 * H} ${wy - 10}`, '#2a3a40', 2.5, 'opacity=".6"');
   }
-  // camisa metida en el pantalón: pliegues bajo el cinturón y pantalón oscuro
-  s += P(`M ${CX - 0.55 * H - 26} ${CHIN + 2 * H + 24} L ${CX + 0.55 * H + 26} ${CHIN + 2 * H + 24} L ${CX + 0.55 * H + 34} 1960 L ${CX - 0.55 * H - 34} 1960 Z`, '#2e2a30', OUT, LW) + L(`M ${CX} ${CHIN + 2 * H + 30} L ${CX + 4} 1960`, '#1a181c', 3) + L(`M ${CX - 90} ${CHIN + 2 * H + 40} q -6 50 4 90 M ${CX + 100} ${CHIN + 2 * H + 40} q 8 50 -2 90`, '#48444c', 3, 'opacity=".8"');
-  for (const dx of [-150, -40, 60, 150]) s += R(CX + dx - 8, CHIN + 2 * H - 30, 16, 56, '#2e2a30', OUT, 2, 3);
+  // cuello de la blusa, tira de botones
+  s += P(`M ${X(-0.17)} ${CHIN + 2} Q ${CX} ${CHIN + 24} ${X(0.17)} ${CHIN + 2} L ${X(0.18)} ${CHIN + 32} Q ${CX} ${CHIN + 54} ${X(-0.18)} ${CHIN + 32} Z`, '#5e787c', OUT, LW);
+  s += L(`M ${CX + 6} ${CHIN + 50} L ${CX + 10} ${wy}`, OUT, 3);
+  for (let i = 0; i < 4; i++) s += C(CX + 16, CHIN + 100 + i * ((wy - CHIN - 140) / 3), 6.5, '#e8d8b0', OUT, 2);
+  // cinturón curvo en la cintura y pantalón con cadera
+  s += P(`M ${X(-0.4)} ${wy - 22} Q ${CX} ${wy - 4} ${X(0.4)} ${wy - 22} L ${X(0.42)} ${wy + 22} Q ${CX} ${wy + 40} ${X(-0.42)} ${wy + 22} Z`, '#2a2622', OUT, LW) + R(CX - 20, wy - 14, 40, 34, '#c8a040', OUT, 3, 4);
+  s += `<clipPath id="ccad"><path d="${torso}"/></clipPath>` + G('', P(`M ${X(-0.8)} ${wy + 24} Q ${CX} ${wy + 44} ${X(0.8)} ${wy + 24} L ${X(0.8)} 1960 L ${X(-0.8)} 1960 Z`, '#2e2a30') + L(`M ${CX + 4} ${wy + 40} L ${CX + 6} 1960`, '#1a181c', 3), 'clip-path="url(#ccad)"');
+  for (const dx of [-0.3, 0.3]) s += R(X(dx) - 7, wy - 26, 14, 50, '#2e2a30', OUT, 2, 3);
+  // brazos caídos a los lados (mangas largas), por delante de la silueta: codo a la altura de la cintura
+  for (const m of [-1, 1]) {
+    const S0 = [CX + m * 0.53 * H, sh + 30], E0 = [CX + m * 0.66 * H, wy - 10], W0 = [CX + m * 0.74 * H, CHIN + 2.75 * H];
+    const u = 0.19 * H / 2, f = 0.15 * H / 2;
+    const arm = `M ${S0[0] - u} ${S0[1] - 10} Q ${S0[0]} ${S0[1] - 40} ${S0[0] + u + 6} ${S0[1]} L ${E0[0] + u} ${E0[1]} L ${W0[0] + f} ${W0[1]} L ${W0[0] - f} ${W0[1]} L ${E0[0] - u} ${E0[1]} Z`;
+    s += P(arm, m < 0 ? 'url(#tela)' : SH, OUT, LW);
+    s += P(`M ${S0[0] + m * 2} ${S0[1] + 10} L ${E0[0] + m * u * 0.2} ${E0[1]} L ${W0[0] + m * f * 0.2} ${W0[1]} L ${W0[0] + m * f} ${W0[1]} L ${E0[0] + m * u} ${E0[1]} L ${S0[0] + m * u} ${S0[1] + 10} Z`, SHS, 'none', 0, 'opacity=".55"');
+    s += L(`M ${E0[0] - u + 6} ${E0[1] - 20} q ${m * 10} 14 ${m * 4} 30 M ${E0[0] - u + 8} ${E0[1] + 10} q ${m * 12} 10 ${m * 6} 26`, '#2a3a40', 2.5, 'opacity=".7"');
+  }
+  // correa cruzada entre el busto (hombro izquierdo → cadera derecha) con hebilla
+  { const a = [X(-0.46), sh + 10], b = [X(0.5), hy + 40];
+    s += L(`M ${a[0]} ${a[1]} L ${b[0]} ${b[1]}`, OUT, 40) + L(`M ${a[0]} ${a[1]} L ${b[0]} ${b[1]}`, '#7a4a28', 34) + L(`M ${a[0]} ${a[1]} L ${b[0]} ${b[1]}`, '#9a6438', 10, 'opacity=".5"');
+    s += L(`M ${a[0] - 11} ${a[1] + 10} L ${b[0] - 11} ${b[1] + 10} M ${a[0] + 11} ${a[1] - 10} L ${b[0] + 11} ${b[1] - 10}`, '#e0b880', 2, 'stroke-dasharray="7 6" opacity=".7"');
+    const mm = [a[0] + (b[0] - a[0]) * 0.36, a[1] + (b[1] - a[1]) * 0.36], ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+    s += G(`translate(${f1(mm[0])} ${f1(mm[1])}) rotate(${f1(ang)})`, R(-20, -24, 40, 48, 'none', '#d8b050', 6, 6) + R(-20, -24, 40, 48, 'none', OUT, 2, 6) + L('M 0 -24 L 0 24', '#d8b050', 5)); }
   s += cabeza(T);
   return s;
 }
@@ -326,7 +334,7 @@ function escena(T) {
   // cámara cerca: el fondo se acerca menos que el personaje (profundidad)
   let s = `<g transform="translate(540 1000) scale(1.45) translate(-400 -1000)" filter="url(#bajaContraste)">${fondo}</g>`;
   s += `<rect width="1080" height="1920" fill="#c87a3a" style="mix-blend-mode:soft-light" opacity=".55"/>`;  // todo el fondo en la misma gama cálida
-  s += `<g transform="translate(540 1060) scale(1.85) translate(-${CX} -${CHIN - 40})">${pj}</g>`;
+  s += `<g transform="translate(540 1000) scale(1.3) translate(-${CX} -${CHIN - 120})">${pj}</g>`;
   // luz: cálida desde la izquierda (chimenea fuera de cuadro), sombra suave a la derecha
   s += `<rect width="1080" height="1920" fill="url(#calidaIzq)" style="mix-blend-mode:soft-light"/>`;
   s += `<rect width="1080" height="1920" fill="url(#sombraDer)" style="mix-blend-mode:multiply"/>`;
