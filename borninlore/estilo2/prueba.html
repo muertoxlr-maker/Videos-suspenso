@@ -140,45 +140,55 @@ function cabello_frente() {
   return s;
 }
 function cuerpo(T) {
-  const br = Math.sin(T * 1.6) * 4; // respiración
+  // Proporciones: cabeza = 412 px (coronilla 526 → barbilla 938). Hombros a 1 cabeza de ancho y medio, codo a la altura de la cintura (≈1700),
+  // las muñecas quedan fuera del cuadro (como en un plano medio real). Luz desde la derecha.
+  const br = Math.sin(T * 1.6) * 3;
+  const mir = (d) => d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (m, x, y) => `${(1080 - +x).toFixed(1)} ${y}`);
   let s = '';
-  // brazos (piel) a los lados
-  s += P('M 236 1200 C 214 1360 214 1520 240 1700 C 252 1800 262 1880 270 1960 L 360 1960 C 350 1860 344 1760 340 1660 C 330 1500 334 1360 340 1240 Z', 'url(#skin)', OUT, 6);
-  s += P('M 844 1200 C 866 1360 866 1520 840 1700 C 828 1800 818 1880 810 1960 L 720 1960 C 730 1860 736 1760 740 1660 C 750 1500 746 1360 740 1240 Z', 'url(#skin)', OUT, 6);
-  s += P('M 236 1200 C 214 1360 214 1520 240 1700 C 252 1800 262 1880 270 1960 L 290 1960 C 270 1800 250 1600 262 1300 Z', '#c98a64', 'none', 0, 'opacity=".5"');
-  // cuello con sombra
-  s += P('M 494 930 L 494 1030 L 586 1030 L 586 930 Z', '#f0c39c', OUT, 5) + P('M 494 940 C 520 980 560 980 586 950 L 586 990 L 494 990 Z', '#b8785a', 'none', 0, 'opacity=".55"');
-  // torso del qipao
-  s += G(`translate(0 ${br.toFixed(1)}) scale(1 ${(1 + br / 900).toFixed(4)})`, (() => {
-    let q = P('M 330 1100 C 380 1060 450 1040 490 1032 L 590 1032 C 630 1040 700 1060 750 1100 C 770 1300 760 1500 740 1640 L 700 1960 L 380 1960 L 340 1640 C 320 1500 310 1300 330 1100 Z', 'url(#qipao)', OUT, 6);
+  // cuello (con sombra bajo la mandíbula y el músculo que baja al pecho)
+  s += P('M 494 870 C 494 920 492 960 490 1004 C 520 1018 560 1018 590 1004 C 588 960 586 920 586 870 Z', 'url(#skin)', OUT, 5);
+  s += P('M 494 880 C 516 930 560 934 586 900 L 586 940 C 560 960 516 956 494 930 Z', '#b8785a', 'none', 0, 'opacity=".5"');
+  // torso con forma: hombros caídos, axila, pecho, cintura, cadera
+  const TL = 'M 488 1000 C 430 1036 350 1050 300 1072 C 330 1150 350 1200 356 1250 C 366 1320 372 1360 372 1400 C 376 1520 384 1620 386 1690 C 380 1780 360 1860 352 1940';
+  const TR = 'L 728 1940 C 720 1860 700 1780 694 1690 C 696 1620 704 1520 708 1400 C 708 1360 714 1320 724 1250 C 730 1200 750 1150 780 1072 C 730 1050 650 1036 592 1000 Z';
+  s += G(`translate(0 ${br.toFixed(1)})`, (() => {
+    let q = P(TL + ' ' + TR, 'url(#qipao)', OUT, 6);
+    q += P('M 300 1072 C 330 1150 350 1200 356 1250 C 366 1320 372 1360 372 1400 C 376 1520 384 1620 386 1690 C 380 1780 360 1860 352 1940 L 410 1940 C 410 1800 420 1600 416 1420 C 412 1300 380 1180 330 1080 Z', '#0e2a5e', 'none', 0, 'opacity=".55"');
+    q += P('M 708 1400 C 704 1520 696 1620 694 1690 C 700 1780 716 1860 724 1940 L 700 1940 C 690 1800 680 1600 690 1420 Z', '#7aa8f0', 'none', 0, 'opacity=".45"');
+    // pecho: curvas suaves y sombra debajo
+    q += L('M 404 1330 C 432 1384 494 1392 532 1356', '#10306a', 4, 'opacity=".7"') + L('M 676 1330 C 648 1384 586 1392 548 1356', '#10306a', 4, 'opacity=".7"');
+    q += P('M 410 1360 C 450 1400 520 1402 540 1370 C 560 1402 630 1400 670 1360 L 670 1400 C 620 1430 460 1430 410 1400 Z', '#0e2a5e', 'none', 0, 'opacity=".35"');
+    q += L('M 600 1200 C 640 1220 660 1270 664 1320', '#8ab8ff', 10, 'opacity=".35"');
     // abertura diagonal con orilla dorada y botones de nudo
-    q += L('M 540 1036 C 600 1060 650 1110 690 1180', '#e8c04a', 14) + L('M 540 1036 C 600 1060 650 1110 690 1180', '#a8801e', 3, 'transform="translate(0 7)"');
-    for (const [x, y] of [[586, 1062], [628, 1098], [664, 1144]]) q += E(x, y, 14, 7, '#e8c04a', '#8a6414', 2, `transform="rotate(35 ${x} ${y})"`);
-    // bordados dorados (nubes en espiral)
+    q += L('M 540 1012 C 600 1040 660 1100 712 1190', '#e8c04a', 14) + L('M 546 1022 C 604 1050 662 1108 712 1200', '#a8801e', 3);
+    for (const [x, y] of [[592, 1046], [638, 1084], [680, 1136]]) q += E(x, y, 15, 7, '#e8c04a', '#8a6414', 2, `transform="rotate(38 ${x} ${y})"`) + C(x + 12, y + 9, 5, '#e8c04a', '#8a6414', 1.5);
+    // bordados dorados
     const sw = (x, y, k) => L(`M ${x} ${y} c ${18 * k} ${-22 * k} ${46 * k} ${-4 * k} ${34 * k} ${18 * k} c ${-8 * k} ${14 * k} ${-28 * k} ${8 * k} ${-20 * k} ${-6 * k}`, '#e8c04a', 6) + L(`M ${x} ${y} c ${-20 * k} ${10 * k} ${-40 * k} ${4 * k} ${-46 * k} ${-14 * k}`, '#e8c04a', 6);
-    q += sw(430, 1200, 1.4) + sw(610, 1290, 1.2) + sw(460, 1420, 1.1) + sw(650, 1480, 1.0);
-    // pliegues y sombra lateral
-    for (const d of ['M 400 1160 C 420 1300 410 1440 400 1600', 'M 470 1300 C 490 1400 486 1520 476 1640', 'M 690 1260 C 676 1400 680 1520 690 1620']) q += L(d, '#12306a', 5, 'opacity=".6"');
-    q += P('M 330 1100 C 310 1300 320 1500 340 1640 L 380 1960 L 420 1960 C 380 1700 360 1400 380 1120 Z', '#0e2a5e', 'none', 0, 'opacity=".55"');
-    q += P('M 740 1640 C 760 1500 770 1300 750 1100 C 760 1300 752 1500 730 1700 Z', '#7aa8f0', 'none', 0, 'opacity=".5"');
-    // cuello alto con orilla dorada
-    q += P('M 480 1036 C 480 1000 600 1000 600 1036 L 600 1050 C 570 1060 510 1060 480 1050 Z', '#2858b0', OUT, 5) + L('M 482 1046 C 510 1056 570 1056 598 1046', '#e8c04a', 6);
-    // faja blanca
-    q += P('M 344 1650 C 450 1672 630 1672 736 1650 L 732 1730 C 630 1752 450 1752 348 1730 Z', '#f6f2ea', OUT, 5) + L('M 350 1690 C 450 1710 630 1710 730 1690', '#d0c8b8', 3) + P('M 344 1650 C 450 1672 630 1672 736 1650 L 734 1670 C 630 1690 450 1690 346 1670 Z', '#ffffff', 'none', 0, 'opacity=".6"');
-    // panel delantero
-    q += P('M 470 1740 L 610 1740 L 620 1960 L 460 1960 Z', '#2858b0', OUT, 5) + L('M 470 1748 L 462 1960 M 610 1748 L 618 1960', '#e8c04a', 8);
+    q += sw(450, 1180, 1.2) + sw(600, 1300, 1.0) + sw(470, 1500, 1.0) + sw(640, 1560, 0.9);
+    // pliegues que salen de la cintura
+    for (const d of ['M 420 1500 C 430 1580 440 1640 446 1688', 'M 652 1500 C 646 1580 640 1640 634 1688', 'M 500 1600 C 506 1640 510 1670 512 1690']) q += L(d, '#12306a', 4, 'opacity=".55"');
+    // cuello alto
+    q += P('M 486 962 C 520 950 560 950 594 962 L 596 1010 C 560 1024 520 1024 484 1010 Z', '#2858b0', OUT, 5) + L('M 488 1004 C 520 1016 560 1016 594 1004', '#e8c04a', 6) + L('M 488 970 C 520 960 560 960 594 970', '#e8c04a', 4);
+    // faja blanca y panel
+    q += P('M 384 1684 C 460 1702 620 1702 696 1684 L 698 1760 C 620 1778 460 1778 382 1760 Z', '#f6f2ea', OUT, 5) + L('M 386 1722 C 460 1740 620 1740 696 1722', '#d0c8b8', 3) + P('M 384 1684 C 460 1702 620 1702 696 1684 L 696 1700 C 620 1718 460 1718 384 1700 Z', '#ffffff', 'none', 0, 'opacity=".6"');
+    q += P('M 470 1770 L 610 1770 L 616 1940 L 464 1940 Z', '#2858b0', OUT, 5) + L('M 470 1776 L 465 1940 M 610 1776 L 615 1940', '#e8c04a', 8);
     return q;
   })());
-  // mangas abombadas (con pliegues)
-  for (const [x, f] of [[300, -1], [780, 1]]) {
-    s += P(`M ${x - 92} 1150 C ${x - 100} 1060 ${x - 30} 1010 ${x + 10 * f} 1012 C ${x + 70} 1016 ${x + 104} 1080 ${x + 96} 1160 C ${x + 90} 1220 ${x + 50} 1250 ${x} 1250 C ${x - 50} 1250 ${x - 88} 1216 ${x - 92} 1150 Z`, 'url(#qipao)', OUT, 6);
-    for (const dx of [-50, -18, 16, 48]) s += L(`M ${x + dx * 0.6} 1030 C ${x + dx} 1100 ${x + dx * 1.1} 1180 ${x + dx * 0.9} 1240`, '#12306a', 4, 'opacity=".6"');
-    s += P(`M ${x - 80} 1210 C ${x - 40} 1252 ${x + 40} 1252 ${x + 80} 1210 L ${x + 76} 1234 C ${x + 40} 1270 ${x - 40} 1270 ${x - 76} 1234 Z`, '#e8c04a', OUT, 3);
-    s += L(`M ${x + 30 * f} 1040 C ${x + 60 * f} 1060 ${x + 80 * f} 1100 ${x + 82 * f} 1150`, f > 0 ? '#8ab8ff' : '#2a4a8a', 8, 'opacity=".55"');
-    s += L(`M ${x - 20} 1120 c 14 -18 38 -4 28 12 c -6 10 -20 6 -16 -4`, '#e8c04a', 5);
+  // brazos que cuelgan relajados: deltoides, bíceps, codo a la altura de la cintura, antebrazo que sigue fuera del cuadro
+  const ARM = 'M 300 1072 C 262 1120 248 1200 250 1300 C 252 1420 244 1560 246 1690 C 248 1780 256 1860 264 1940 L 344 1940 C 338 1860 334 1780 334 1704 C 336 1600 344 1480 350 1380 C 354 1320 356 1280 356 1250 C 350 1180 330 1110 300 1072 Z';
+  const armSh = 'M 300 1072 C 262 1120 248 1200 250 1300 C 252 1420 244 1560 246 1690 C 248 1780 256 1860 264 1940 L 290 1940 C 280 1800 276 1600 282 1420 C 286 1300 290 1180 300 1072 Z';
+  s += P(ARM, 'url(#skin)', OUT, 6) + P(armSh, '#c08260', 'none', 0, 'opacity=".55"') + L('M 262 1692 C 280 1700 300 1700 318 1690', '#b8785a', 3) + L('M 300 1390 C 314 1460 316 1520 312 1580', '#d49a78', 3, 'opacity=".6"');
+  s += P(mir(ARM), 'url(#skin)', OUT, 6) + P(mir('M 356 1250 C 354 1320 350 1380 336 1600 C 334 1700 338 1860 344 1940 L 320 1940 C 312 1800 312 1600 324 1400 Z'), '#c98a64', 'none', 0, 'opacity=".35"') + L(mir('M 262 1692 C 280 1700 300 1700 318 1690'), '#b8785a', 3) + L(mir('M 268 1300 C 262 1420 260 1560 262 1680'), '#ffd8a0', 6, 'opacity=".55"');
+  // mangas abombadas que nacen del hombro y terminan a media parte de arriba del brazo
+  const SLV = 'M 300 1072 C 250 1040 212 1080 206 1150 C 200 1220 226 1270 286 1278 C 330 1282 364 1262 368 1226 C 372 1170 356 1110 330 1076 Z';
+  for (const mirror of [false, true]) {
+    const m = (d) => mirror ? mir(d) : d;
+    s += P(m(SLV), 'url(#qipao)', OUT, 6);
+    for (const d of ['M 296 1080 C 270 1130 260 1200 262 1268', 'M 318 1084 C 300 1150 298 1210 304 1276', 'M 252 1074 C 236 1120 228 1180 232 1250']) s += L(m(d), '#12306a', 4, 'opacity=".6"');
+    s += P(m('M 214 1226 C 240 1270 320 1284 366 1240 L 364 1262 C 320 1306 238 1292 210 1248 Z'), '#e8c04a', OUT, 3);
+    s += L(m('M 270 1120 c 14 -18 38 -4 28 12 c -6 10 -20 6 -16 -4'), '#e8c04a', 5);
   }
-  // brazaletes con picos (abajo)
-  for (const [x, f] of [[300, -1], [770, 1]]) { s += R(x - 50, 1860, 100, 70, '#2a2a30', OUT, 4, 10); for (let k = 0; k < 4; k++) s += P(`M ${x - 40 + k * 26} 1860 L ${x - 30 + k * 26} 1826 L ${x - 20 + k * 26} 1860 Z`, '#d8dce4', OUT, 2.5); }
+  s += L(mir('M 252 1074 C 226 1110 214 1160 214 1214'), '#9ac0ff', 9, 'opacity=".5"');
   return s;
 }
 function chunli(T) {
@@ -186,18 +196,15 @@ function chunli(T) {
   let s = liston(372, 570, 560, T, 0, -1) + liston(708, 570, 560, T, 1.3, 1);
   s += cabello_atras() + chongo(424, 548, -1) + chongo(656, 548, 1);
   s += cuerpo(T) + cara(T) + cabello_frente();
-  // luz de borde (atardecer a la derecha)
-  s += L('M 676 690 C 676 778 656 846 618 904', '#ffd8a0', 6, 'opacity=".7"') + L('M 844 1200 C 866 1360 866 1520 840 1700', '#ffd8a0', 6, 'opacity=".6"');
+  s += L('M 682 700 C 682 774 664 830 628 880', '#ffd8a0', 6, 'opacity=".7"');
   return s;
 }
 
 function escena(T) {
   const z = 1 + 0.03 * Math.min(1, T / 6), cx = 540 + Math.sin(T * 0.3) * 8;
   let bg = fondo() + farol(150, 1000, 0.9, T, 0) + farol(930, 1000, 0.9, T, 1.7);
-  let s = `<g transform="translate(${-14 * T / 6} 0)"><g filter="url(#b8)">${bg}</g></g>`;  // fondo desenfocado que se mueve lento
+  let s = `<g transform="translate(${(-14 * T / 6).toFixed(1)} 0) translate(540 1000) scale(1.03) translate(-540 -1000)">${bg}</g>`;  // fondo nítido que se mueve lento
   s += `<g transform="translate(${cx} 1000) scale(${z}) translate(-540 -1000)">${chunli(T)}</g>`;
-  // primer plano: rama de ciruelo muy desenfocada
-  s += `<g filter="url(#b14)" transform="translate(${-30 * T / 6} 0)">${L('M 1120 300 C 980 340 900 420 860 520', '#3a2418', 22)}${[[900, 430], [960, 360], [1020, 330], [870, 500]].map(([x, y]) => C(x, y, 30, '#f4a8b8')).join('')}</g>`;
   s += `<rect width="1080" height="1920" fill="#ff9a50" opacity=".12" style="mix-blend-mode:soft-light"/>` + R(0, 0, 1080, 1920, 'url(#vig)');
   // etiqueta de lugar discreta
   s += R(48, 1780, 300, 56, '#1a1210', '#c8a46a', 2, 4, 'opacity=".9"') + `<text x="198" y="1817" text-anchor="middle" font-family="DejaVu Serif" font-weight="bold" font-size="24" letter-spacing="4" fill="#f4e4c0">CHINA · 1990</text>`;
