@@ -1,0 +1,208 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}svg{display:block}</style></head><body>
+<div id="v"></div>
+<script>
+// ===== Estilo 2: ilustración detallada + pocas piezas que se mueven =====
+const P = (d, fill, st = 'none', sw = 0, ex = '') => `<path d="${d}" fill="${fill}" stroke="${st}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round" ${ex}/>`;
+const L = (d, st, sw, ex = '') => P(d, 'none', st, sw, ex);
+const G = (tr, s, ex = '') => `<g transform="${tr}" ${ex}>${s}</g>`;
+const C = (x, y, r, fill, st = 'none', sw = 0, ex = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${st}" stroke-width="${sw}" ${ex}/>`;
+const E = (x, y, rx, ry, fill, st = 'none', sw = 0, ex = '') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${st}" stroke-width="${sw}" ${ex}/>`;
+const R = (x, y, w, h, fill, st = 'none', sw = 0, rx = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="${st}" stroke-width="${sw}" ${ex}/>`;
+let seed = 7; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+const OUT = '#2a1a14';
+
+const DEFS = `<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a86b8"/><stop offset=".45" stop-color="#e8a88a"/><stop offset=".75" stop-color="#f8cf9a"/><stop offset="1" stop-color="#fde6c0"/></linearGradient>
+<linearGradient id="mtn1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a8aa8"/><stop offset="1" stop-color="#d8b4a4"/></linearGradient>
+<linearGradient id="mtn2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a7088"/><stop offset="1" stop-color="#b89a98"/></linearGradient>
+<linearGradient id="pillar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a1a16"/><stop offset=".35" stop-color="#b8302a"/><stop offset=".6" stop-color="#d8463a"/><stop offset="1" stop-color="#8a201a"/></linearGradient>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe2c8"/><stop offset="1" stop-color="#d8c4a0"/></linearGradient>
+<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a89478"/><stop offset="1" stop-color="#6a5a48"/></linearGradient>
+<linearGradient id="qipao" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#173a7a"/><stop offset=".45" stop-color="#2858b0"/><stop offset=".8" stop-color="#3a70c8"/><stop offset="1" stop-color="#2a5aa8"/></linearGradient>
+<linearGradient id="skin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9a07a"/><stop offset=".4" stop-color="#f0c39c"/><stop offset="1" stop-color="#f7d2ae"/></linearGradient>
+<linearGradient id="hairG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a170e"/><stop offset=".6" stop-color="#3e2416"/><stop offset="1" stop-color="#5a3622"/></linearGradient>
+<radialGradient id="glowW"><stop offset="0" stop-color="#ffd890" stop-opacity=".9"/><stop offset=".4" stop-color="#ffb860" stop-opacity=".35"/><stop offset="1" stop-color="#ff9a40" stop-opacity="0"/></radialGradient>
+<radialGradient id="lantern" cx=".4" cy=".4"><stop offset="0" stop-color="#ffd27a"/><stop offset=".5" stop-color="#f05a30"/><stop offset="1" stop-color="#a8201a"/></radialGradient>
+<radialGradient id="vig" cx="50%" cy="45%" r="75%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#1a0a10" stop-opacity=".75"/></radialGradient>
+<radialGradient id="blush"><stop offset="0" stop-color="#e88a7a" stop-opacity=".55"/><stop offset="1" stop-color="#e88a7a" stop-opacity="0"/></radialGradient>
+<radialGradient id="iris" cx=".5" cy=".4"><stop offset="0" stop-color="#8a5a32"/><stop offset=".7" stop-color="#4a2a16"/><stop offset="1" stop-color="#22130a"/></radialGradient>
+<filter id="b4"><feGaussianBlur stdDeviation="4"/></filter><filter id="b8"><feGaussianBlur stdDeviation="8"/></filter><filter id="b14" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter><filter id="b2"><feGaussianBlur stdDeviation="2"/></filter>
+<filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .4  0 0 0 0 .3  0 0 0 .07 0"/></filter>
+</defs>`;
+
+// ---------- FONDO (quieto; se desenfoca) ----------
+function fondo() {
+  let s = R(0, 0, 1080, 1920, 'url(#sky)');
+  s += C(760, 760, 90, '#fff4d8', 'none', 0, 'opacity=".9"') + C(760, 760, 260, 'url(#glowW)');
+  s += P('M -20 900 L 90 760 L 180 820 L 300 690 L 420 800 L 520 720 L 640 820 L 760 700 L 880 790 L 1000 720 L 1100 800 L 1100 1000 L -20 1000 Z', 'url(#mtn1)');
+  s += P('M -20 960 C 80 880 160 900 240 860 C 330 820 380 900 470 880 C 560 860 620 920 720 900 C 820 880 900 920 1100 870 L 1100 1060 L -20 1060 Z', 'url(#mtn2)');
+  // techo del pabellón: tejas en filas, aleros curvos
+  s += P('M -40 980 C 200 940 880 940 1120 980 L 1120 1030 L -40 1030 Z', '#3a2e2e', OUT, 4);
+  s += P('M -60 1050 C 120 1010 300 1000 540 1000 C 780 1000 960 1010 1140 1050 C 1100 1000 1080 960 1040 950 L 40 950 C 0 960 -20 1000 -60 1050 Z', '#5a4848', OUT, 4);
+  for (let i = 0; i < 40; i++) { const x = -40 + i * 30; s += L(`M ${x} 955 C ${x + 2} 985 ${x + 4} 1010 ${x + 2} ${1030 - Math.abs(x - 540) * 0.02}`, '#2a2020', 3); }
+  s += P('M -40 1046 C 200 1018 880 1018 1120 1046 L 1120 1066 C 880 1040 200 1040 -40 1066 Z', '#b88a3a', OUT, 3);
+  // vigas rojas bajo el alero con dibujos
+  s += R(-20, 1066, 1120, 46, '#9a2a22', OUT, 3);
+  for (let i = 0; i < 18; i++) s += R(10 + i * 62, 1074, 40, 30, i % 2 ? '#2a6a5a' : '#c89a3a', '#5a1a14', 2, 4);
+  // pared y celosías
+  s += R(-20, 1112, 1120, 420, 'url(#wall)');
+  for (const x of [150, 930]) { s += R(x - 110, 1160, 220, 280, '#5a2a1a', OUT, 4); for (let k = 0; k < 6; k++) s += L(`M ${x - 110} ${1180 + k * 45} L ${x + 110} ${1180 + k * 45}`, '#c8902a', 3) + L(`M ${x - 110 + k * 44} 1160 L ${x - 110 + k * 44} 1440`, '#c8902a', 3); }
+  s += R(400, 1150, 280, 382, '#6a2e1c', OUT, 4) + L('M 540 1150 L 540 1532', OUT, 4) + C(520, 1340, 8, '#d8a83a') + C(560, 1340, 8, '#d8a83a');
+  for (let k = 0; k < 5; k++) s += R(418 + (k % 2) * 140, 1170 + Math.floor(k / 2) * 120, 104, 96, 'none', '#4a1e12', 3, 4);
+  // pilares rojos con brillo
+  for (const x of [300, 780]) s += R(x - 34, 1100, 68, 440, 'url(#pillar)', OUT, 4) + R(x - 44, 1520, 88, 30, '#4a3a30', OUT, 3) + R(x - 44, 1096, 88, 22, '#c89a3a', OUT, 3);
+  // piso de piedra con juntas irregulares
+  s += R(-20, 1540, 1120, 400, 'url(#floor)');
+  for (let r = 0; r < 6; r++) { const y = 1550 + r * (40 + r * 14); s += L(`M -20 ${y} L 1100 ${y}`, '#5a4a3a', 3); for (let c = 0; c < 9; c++) { const x = c * 140 + (r % 2) * 70 + rnd() * 20; s += L(`M ${x} ${y} L ${x - (x - 540) * 0.15} ${y + 40 + r * 14}`, '#5a4a3a', 3); } }
+  // macetas con bambú
+  for (const [x, sc] of [[110, 1], [980, 1.1]]) { s += G(`translate(${x} 1560) scale(${sc})`, P('M -60 0 L 60 0 L 48 -90 L -48 -90 Z', '#2a5a7a', OUT, 4) + L('M -50 -60 L 50 -60', '#e8e0c8', 4) + [-24, 0, 22].map((dx, i) => L(`M ${dx} -90 C ${dx - 6} -200 ${dx + 6} -300 ${dx - 4} ${-380 - i * 30}`, '#4a7a3a', 9) + [0, 1, 2].map((k) => P(`M ${dx} ${-160 - k * 80} c 40 -20 80 -10 100 10 c -40 6 -70 0 -100 -10 z`, '#5a9a4a', '#2a4a22', 2) + P(`M ${dx} ${-200 - k * 80} c -40 -20 -80 -10 -100 10 c 40 6 70 0 100 -10 z`, '#4a8a3a', '#2a4a22', 2)).join('')).join('')); }
+  s += R(0, 0, 1080, 1920, '#000', 'none', 0, 0, 'filter="url(#paper)"');
+  return s;
+}
+// farol colgante (se mece)
+function farol(x, y, k, T, ph) {
+  const a = Math.sin(T * 1.6 + ph) * 3;
+  return G(`rotate(${a.toFixed(2)} ${x} ${y - 160 * k})`, L(`M ${x} ${y - 160 * k} L ${x} ${y - 60 * k}`, '#3a2a1a', 3 * k) + G(`translate(${x} ${y}) scale(${k})`,
+    R(-30, -66, 60, 14, '#c89a3a', OUT, 3, 3) + E(0, 0, 58, 60, 'url(#lantern)', OUT, 4) + [-34, -12, 12, 34].map((dx) => L(`M ${dx} -56 C ${dx * 1.5} -20 ${dx * 1.5} 20 ${dx} 56`, '#7a1a14', 2.5)).join('') +
+    R(-30, 52, 60, 14, '#c89a3a', OUT, 3, 3) + [-12, 0, 12].map((dx) => L(`M ${dx} 66 L ${dx + Math.sin(T * 2 + dx) * 3} 120`, '#d8463a', 4)).join('')) + C(x, y, 190 * k, 'url(#glowW)', 'none', 0, 'opacity=".8" style="mix-blend-mode:screen"'));
+}
+
+// ---------- CHUN-LI (dibujo detallado; solo se mueven ojos, boca, listones y respiración) ----------
+function cabello_atras() {
+  let s = P('M 380 700 C 370 560 440 500 540 496 C 640 500 710 560 700 700 C 700 760 690 800 680 830 L 400 830 C 390 800 380 760 380 700 Z', 'url(#hairG)', OUT, 6);
+  return s;
+}
+function chongo(x, y, f) { // chongo con funda blanca de seda y lazo
+  let s = C(x, y, 74, 'url(#hairG)', OUT, 6);
+  s += P(`M ${x - 76} ${y + 6} C ${x - 80} ${y - 70} ${x + 80} ${y - 70} ${x + 76} ${y + 6} C ${x + 60} ${y + 40} ${x - 60} ${y + 40} ${x - 76} ${y + 6} Z`, '#f8f4ec', OUT, 5);
+  for (const dx of [-50, -26, 0, 26, 50]) s += L(`M ${x + dx * 0.4} ${y - 52} C ${x + dx * 0.8} ${y - 20} ${x + dx} ${y + 10} ${x + dx * 1.05} ${y + 26}`, '#c8c0b0', 3);
+  s += P(`M ${x - 72 * f} ${y + 4} C ${x - 40 * f} ${y + 30} ${x + 20 * f} ${y + 30} ${x + 70 * f} ${y + 10}`, 'none', '#d8d0c0', 4);
+  s += P(`M ${x - 76} ${y + 6} C ${x - 60} ${y + 40} ${x + 60} ${y + 40} ${x + 76} ${y + 6} L ${x + 70} ${y + 30} C ${x + 40} ${y + 56} ${x - 40} ${y + 56} ${x - 70} ${y + 30} Z`, '#e8e0d0', OUT, 4);
+  s += P(`M ${x - 40 * f} ${y - 46} C ${x - 10 * f} ${y - 60} ${x + 20 * f} ${y - 56} ${x + 40 * f} ${y - 40}`, 'none', '#ffffff', 6, 'opacity=".8"');
+  return s;
+}
+function liston(x, y, len, T, ph, f) { // listón ancho de seda que ondea
+  const N = 6, A = [], B = [];
+  for (let i = 0; i <= N; i++) { const k = i / N, wv = Math.sin(T * 2.2 + ph - k * 3.2) * 22 * k, xx = x + f * (40 * k + 30 * k * k) + wv, yy = y + len * k, w = 17 - 3 * k, tw = Math.cos(T * 2.2 + ph - k * 3.2);
+    A.push([xx - w * (0.6 + 0.4 * tw), yy]); B.push([xx + w, yy + 4]); }
+  const pa = A.map((p, i) => `${i ? 'L' : 'M'} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' '), pb = B.reverse().map((p) => `L ${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+  const tip = A[N], tip2 = B[0];
+  return P(`${pa} L ${(tip[0] + tip2[0]) / 2} ${tip[1] + 26} ${pb} Z`, '#f8f4ec', OUT, 4) + L(A.map((p, i) => `${i ? 'L' : 'M'} ${(p[0] + 8).toFixed(1)} ${p[1].toFixed(1)}`).join(' '), '#d8d0c0', 4);
+}
+function cara(T) {
+  // óvalo con mandíbula marcada
+  let s = P('M 398 700 C 396 616 454 562 540 560 C 626 562 684 616 682 700 C 682 774 664 830 628 880 C 600 916 570 936 540 938 C 510 936 480 916 452 880 C 416 830 398 774 398 700 Z', 'url(#skin)', OUT, 6);
+  // plano de sombra (luz desde la derecha)
+  s += P('M 398 700 C 398 774 416 830 452 880 C 480 916 510 936 540 938 C 516 920 474 872 456 820 C 444 780 440 740 446 700 C 450 650 470 610 500 584 C 450 596 398 636 398 700 Z', '#c98a64', 'none', 0, 'opacity=".55"');
+  // sombra del pelo sobre la frente
+  s += P('M 420 640 C 460 610 620 610 662 640 L 662 600 L 420 600 Z', '#9a6248', 'none', 0, 'opacity=".35" filter="url(#b4)"');
+  // orejas
+  s += P('M 408 730 C 386 720 380 770 400 800 C 410 812 420 806 420 790 Z', '#e8b48c', OUT, 4) + P('M 672 730 C 694 720 700 770 680 800 C 670 812 660 806 660 790 Z', '#f4c8a2', OUT, 4);
+  s += C(398, 806, 7, '#d8b84a', OUT, 2) + C(682, 806, 7, '#d8b84a', OUT, 2); // aretes
+  // rubor
+  s += E(466, 820, 42, 22, 'url(#blush)') + E(614, 820, 42, 22, 'url(#blush)');
+  // cejas (firmes)
+  s += P('M 446 712 C 466 694 500 692 522 704 C 500 700 470 704 448 718 Z', '#2a170e', OUT, 2.5) + P('M 634 712 C 614 694 580 692 558 704 C 580 700 610 704 632 718 Z', '#2a170e', OUT, 2.5);
+  // ojos con párpado y parpadeo
+  const bl = (T % 4.1) > 3.95 ? 0.1 : 1;
+  for (const [cx, sd] of [[482, -1], [598, 1]]) {
+    const lx = cx - 42, rx = cx + 42, top = 756, bot = 778;
+    if (bl > 0.5) {
+      s += P(`M ${lx} 768 C ${cx - 20} ${top - 10} ${cx + 20} ${top - 12} ${rx} 764 C ${cx + 20} ${bot + 6} ${cx - 20} ${bot + 6} ${lx} 768 Z`, '#fbf6ee', 'none');
+      s += `<clipPath id="eye${cx}"><path d="M ${lx} 768 C ${cx - 20} ${top - 10} ${cx + 20} ${top - 12} ${rx} 764 C ${cx + 20} ${bot + 6} ${cx - 20} ${bot + 6} ${lx} 768 Z"/></clipPath>`;
+      const gx = Math.sin(T * 0.7) * 3;
+      s += `<g clip-path="url(#eye${cx})">${C(cx + 2 + gx, 768, 19, 'url(#iris)')}${C(cx + 2 + gx, 768, 7, '#120a06')}${C(cx + 7 + gx, 762, 4.5, '#fff')}${C(cx - 4 + gx, 774, 2, '#fff', 'none', 0, 'opacity=".7"')}${P(`M ${lx} 768 C ${cx - 20} ${top - 10} ${cx + 20} ${top - 12} ${rx} 764 L ${rx} 750 L ${lx} 750 Z`, '#000', 'none', 0, 'opacity=".18" transform="translate(0 6)"')}</g>`;
+      s += L(`M ${lx - 4} 770 C ${cx - 20} ${top - 12} ${cx + 22} ${top - 14} ${rx + 4} 762`, '#1a0e08', 5.5);
+      s += L(sd < 0 ? `M ${lx - 4} 770 L ${lx - 14} 762` : `M ${rx + 4} 762 L ${rx + 14} 754`, '#1a0e08', 4);
+      s += L(`M ${lx + 8} 774 C ${cx - 10} ${bot + 6} ${cx + 14} ${bot + 6} ${rx - 6} 772`, '#a8705a', 2);
+      s += L(`M ${lx + 4} 752 C ${cx - 16} ${top - 22} ${cx + 16} ${top - 24} ${rx - 2} 748`, '#b07a5e', 2, 'opacity=".7"');
+    } else s += L(`M ${lx} 770 C ${cx - 14} 778 ${cx + 14} 778 ${rx} 768`, '#1a0e08', 5);
+  }
+  // nariz
+  s += L('M 548 796 C 550 816 554 830 548 840', '#b8805e', 3) + P('M 526 844 C 534 852 552 852 560 842', 'none', '#9a6248', 3) + P('M 532 812 C 522 828 520 840 528 844 L 536 838 Z', '#c98a64', 'none', 0, 'opacity=".45"');
+  // boca (media sonrisa segura); se mueve un poco al hablar
+  const op = Math.max(0, Math.sin(T * 9)) * 0;
+  s += P(`M 502 880 C 520 872 534 874 540 877 C 548 873 566 871 586 876 C 570 884 552 886 540 885 C 524 886 512 885 502 880 Z`, '#b8584e', OUT, 2.4);
+  s += P(`M 508 882 C 520 896 560 898 582 880 C 566 ${892 + op} 520 ${892 + op} 508 882 Z`, '#d87a6e', 'none') + L('M 548 890 C 556 892 566 890 572 886', '#f0a090', 2.5, 'opacity=".8"');
+  s += L('M 584 876 C 590 872 594 868 596 864', '#9a6248', 2.4);
+  // sombra bajo la barbilla
+  return s;
+}
+function cabello_frente() {
+  const CAP = 'M 394 712 C 384 600 444 528 540 526 C 636 528 696 600 686 712 C 676 680 664 652 646 634 C 620 614 582 604 540 604 C 498 604 460 614 434 634 C 416 652 404 680 394 712 Z';
+  let s = `<clipPath id="cap"><path d="${CAP}"/></clipPath>` + P(CAP, 'url(#hairG)', OUT, 6);
+  let st = '';
+  for (let i = 0; i < 12; i++) { const k = i / 11; st += L(`M 538 530 C ${520 - k * 70} ${540 + k * 6} ${470 - k * 60} ${580 + k * 30} ${440 - k * 40} ${640 + k * 60}`, '#5a3622', 2.5); st += L(`M 542 530 C ${560 + k * 70} ${540 + k * 6} ${610 + k * 60} ${580 + k * 30} ${640 + k * 40} ${640 + k * 60}`, '#6a4430', 2.5); }
+  st += L('M 590 548 C 630 562 660 596 670 640', '#b08866', 10, 'opacity=".55"') + L('M 480 552 C 456 566 440 590 432 616', '#6a4834', 8, 'opacity=".5"');
+  s += `<g clip-path="url(#cap)">${st}</g>` + L('M 540 528 L 540 604', '#1a0e08', 3);
+  // mechones cortos junto a las orejas
+  s += P('M 402 664 C 388 714 392 760 404 800 C 412 776 416 736 424 700 Z', 'url(#hairG)', OUT, 4) + P('M 678 664 C 692 714 688 760 676 800 C 668 776 664 736 656 700 Z', '#4a2c1a', OUT, 4);
+  return s;
+}
+function cuerpo(T) {
+  const br = Math.sin(T * 1.6) * 4; // respiración
+  let s = '';
+  // brazos (piel) a los lados
+  s += P('M 236 1200 C 214 1360 214 1520 240 1700 C 252 1800 262 1880 270 1960 L 360 1960 C 350 1860 344 1760 340 1660 C 330 1500 334 1360 340 1240 Z', 'url(#skin)', OUT, 6);
+  s += P('M 844 1200 C 866 1360 866 1520 840 1700 C 828 1800 818 1880 810 1960 L 720 1960 C 730 1860 736 1760 740 1660 C 750 1500 746 1360 740 1240 Z', 'url(#skin)', OUT, 6);
+  s += P('M 236 1200 C 214 1360 214 1520 240 1700 C 252 1800 262 1880 270 1960 L 290 1960 C 270 1800 250 1600 262 1300 Z', '#c98a64', 'none', 0, 'opacity=".5"');
+  // cuello con sombra
+  s += P('M 494 930 L 494 1030 L 586 1030 L 586 930 Z', '#f0c39c', OUT, 5) + P('M 494 940 C 520 980 560 980 586 950 L 586 990 L 494 990 Z', '#b8785a', 'none', 0, 'opacity=".55"');
+  // torso del qipao
+  s += G(`translate(0 ${br.toFixed(1)}) scale(1 ${(1 + br / 900).toFixed(4)})`, (() => {
+    let q = P('M 330 1100 C 380 1060 450 1040 490 1032 L 590 1032 C 630 1040 700 1060 750 1100 C 770 1300 760 1500 740 1640 L 700 1960 L 380 1960 L 340 1640 C 320 1500 310 1300 330 1100 Z', 'url(#qipao)', OUT, 6);
+    // abertura diagonal con orilla dorada y botones de nudo
+    q += L('M 540 1036 C 600 1060 650 1110 690 1180', '#e8c04a', 14) + L('M 540 1036 C 600 1060 650 1110 690 1180', '#a8801e', 3, 'transform="translate(0 7)"');
+    for (const [x, y] of [[586, 1062], [628, 1098], [664, 1144]]) q += E(x, y, 14, 7, '#e8c04a', '#8a6414', 2, `transform="rotate(35 ${x} ${y})"`);
+    // bordados dorados (nubes en espiral)
+    const sw = (x, y, k) => L(`M ${x} ${y} c ${18 * k} ${-22 * k} ${46 * k} ${-4 * k} ${34 * k} ${18 * k} c ${-8 * k} ${14 * k} ${-28 * k} ${8 * k} ${-20 * k} ${-6 * k}`, '#e8c04a', 6) + L(`M ${x} ${y} c ${-20 * k} ${10 * k} ${-40 * k} ${4 * k} ${-46 * k} ${-14 * k}`, '#e8c04a', 6);
+    q += sw(430, 1200, 1.4) + sw(610, 1290, 1.2) + sw(460, 1420, 1.1) + sw(650, 1480, 1.0);
+    // pliegues y sombra lateral
+    for (const d of ['M 400 1160 C 420 1300 410 1440 400 1600', 'M 470 1300 C 490 1400 486 1520 476 1640', 'M 690 1260 C 676 1400 680 1520 690 1620']) q += L(d, '#12306a', 5, 'opacity=".6"');
+    q += P('M 330 1100 C 310 1300 320 1500 340 1640 L 380 1960 L 420 1960 C 380 1700 360 1400 380 1120 Z', '#0e2a5e', 'none', 0, 'opacity=".55"');
+    q += P('M 740 1640 C 760 1500 770 1300 750 1100 C 760 1300 752 1500 730 1700 Z', '#7aa8f0', 'none', 0, 'opacity=".5"');
+    // cuello alto con orilla dorada
+    q += P('M 480 1036 C 480 1000 600 1000 600 1036 L 600 1050 C 570 1060 510 1060 480 1050 Z', '#2858b0', OUT, 5) + L('M 482 1046 C 510 1056 570 1056 598 1046', '#e8c04a', 6);
+    // faja blanca
+    q += P('M 344 1650 C 450 1672 630 1672 736 1650 L 732 1730 C 630 1752 450 1752 348 1730 Z', '#f6f2ea', OUT, 5) + L('M 350 1690 C 450 1710 630 1710 730 1690', '#d0c8b8', 3) + P('M 344 1650 C 450 1672 630 1672 736 1650 L 734 1670 C 630 1690 450 1690 346 1670 Z', '#ffffff', 'none', 0, 'opacity=".6"');
+    // panel delantero
+    q += P('M 470 1740 L 610 1740 L 620 1960 L 460 1960 Z', '#2858b0', OUT, 5) + L('M 470 1748 L 462 1960 M 610 1748 L 618 1960', '#e8c04a', 8);
+    return q;
+  })());
+  // mangas abombadas (con pliegues)
+  for (const [x, f] of [[300, -1], [780, 1]]) {
+    s += P(`M ${x - 92} 1150 C ${x - 100} 1060 ${x - 30} 1010 ${x + 10 * f} 1012 C ${x + 70} 1016 ${x + 104} 1080 ${x + 96} 1160 C ${x + 90} 1220 ${x + 50} 1250 ${x} 1250 C ${x - 50} 1250 ${x - 88} 1216 ${x - 92} 1150 Z`, 'url(#qipao)', OUT, 6);
+    for (const dx of [-50, -18, 16, 48]) s += L(`M ${x + dx * 0.6} 1030 C ${x + dx} 1100 ${x + dx * 1.1} 1180 ${x + dx * 0.9} 1240`, '#12306a', 4, 'opacity=".6"');
+    s += P(`M ${x - 80} 1210 C ${x - 40} 1252 ${x + 40} 1252 ${x + 80} 1210 L ${x + 76} 1234 C ${x + 40} 1270 ${x - 40} 1270 ${x - 76} 1234 Z`, '#e8c04a', OUT, 3);
+    s += L(`M ${x + 30 * f} 1040 C ${x + 60 * f} 1060 ${x + 80 * f} 1100 ${x + 82 * f} 1150`, f > 0 ? '#8ab8ff' : '#2a4a8a', 8, 'opacity=".55"');
+    s += L(`M ${x - 20} 1120 c 14 -18 38 -4 28 12 c -6 10 -20 6 -16 -4`, '#e8c04a', 5);
+  }
+  // brazaletes con picos (abajo)
+  for (const [x, f] of [[300, -1], [770, 1]]) { s += R(x - 50, 1860, 100, 70, '#2a2a30', OUT, 4, 10); for (let k = 0; k < 4; k++) s += P(`M ${x - 40 + k * 26} 1860 L ${x - 30 + k * 26} 1826 L ${x - 20 + k * 26} 1860 Z`, '#d8dce4', OUT, 2.5); }
+  return s;
+}
+function chunli(T) {
+  const ph = 0.4;
+  let s = liston(372, 570, 560, T, 0, -1) + liston(708, 570, 560, T, 1.3, 1);
+  s += cabello_atras() + chongo(424, 548, -1) + chongo(656, 548, 1);
+  s += cuerpo(T) + cara(T) + cabello_frente();
+  // luz de borde (atardecer a la derecha)
+  s += L('M 676 690 C 676 778 656 846 618 904', '#ffd8a0', 6, 'opacity=".7"') + L('M 844 1200 C 866 1360 866 1520 840 1700', '#ffd8a0', 6, 'opacity=".6"');
+  return s;
+}
+
+function escena(T) {
+  const z = 1 + 0.03 * Math.min(1, T / 6), cx = 540 + Math.sin(T * 0.3) * 8;
+  let bg = fondo() + farol(150, 1000, 0.9, T, 0) + farol(930, 1000, 0.9, T, 1.7);
+  let s = `<g transform="translate(${-14 * T / 6} 0)"><g filter="url(#b8)">${bg}</g></g>`;  // fondo desenfocado que se mueve lento
+  s += `<g transform="translate(${cx} 1000) scale(${z}) translate(-540 -1000)">${chunli(T)}</g>`;
+  // primer plano: rama de ciruelo muy desenfocada
+  s += `<g filter="url(#b14)" transform="translate(${-30 * T / 6} 0)">${L('M 1120 300 C 980 340 900 420 860 520', '#3a2418', 22)}${[[900, 430], [960, 360], [1020, 330], [870, 500]].map(([x, y]) => C(x, y, 30, '#f4a8b8')).join('')}</g>`;
+  s += `<rect width="1080" height="1920" fill="#ff9a50" opacity=".12" style="mix-blend-mode:soft-light"/>` + R(0, 0, 1080, 1920, 'url(#vig)');
+  // etiqueta de lugar discreta
+  s += R(48, 1780, 300, 56, '#1a1210', '#c8a46a', 2, 4, 'opacity=".9"') + `<text x="198" y="1817" text-anchor="middle" font-family="DejaVu Serif" font-weight="bold" font-size="24" letter-spacing="4" fill="#f4e4c0">CHINA · 1990</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${DEFS}${s}</svg>`;
+}
+const T = +(new URLSearchParams(location.search).get('t') || 2);
+window.setT = (t) => { document.getElementById('v').innerHTML = escena(t); }; setT(T);
+</script></body></html>
