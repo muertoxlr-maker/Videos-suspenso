@@ -91,3 +91,15 @@ Ver la imagen completa y **recortes en grande** de la cara, manos/brazos y cada 
 - ¿La imagen se ve gris o lavada? ¿La luz viene de un solo lado y el personaje la recibe?
 - ¿Hay zonas grandes lisas y vacías (en el fondo o en la ropa)? → agregar detalle.
 Decirle al usuario con honestidad qué sigue débil.
+
+## 8. Ideas tomadas de otras skills (revisadas)
+De la skill oficial `algorithmic-art` (Anthropic; es para arte abstracto con p5.js, no para ilustración, así que no
+se instaló — solo se tomaron estas ideas, con palabras propias):
+- **Todo lo aleatorio con semilla**, para que la imagen salga idéntica cada vez y cada cuadro de la animación coincida.
+- **Parámetros con nombre** al inicio de cada escena (cantidad de piedras, tamaño, colores, intensidad de luz) en vez
+  de números regados: así se afina rápido sin romper nada.
+- **Paleta pensada**, no colores al azar: 1 color dominante, 1 de contraste (la luz), neutros de apoyo; variar cada
+  pieza dentro de esa paleta con `mix()`.
+- **Jerarquía visual**: lo más contrastado y detallado va donde debe mirar el ojo (la cara); el resto, con menos
+  contraste. Complejidad sin ruido: detalle sí, pero ordenado.
+- **Afinar en vueltas**: cambiar un parámetro, mirar en grande, volver a cambiar. Nunca entregar el primer intento.
