@@ -137,7 +137,7 @@ function pared_objetos() {
   s += R(560, 300, 100, 130, '#7a5430', OUT, 4, 3) + R(572, 312, 76, 106, '#9ab0a0', OUT, 2) + P('M 572 390 Q 600 360 620 380 T 648 370 L 648 418 L 572 418 Z', '#5a7a58') + C(628, 334, 9, '#f0e0a0');
   // estante con frascos y planta
   s += R(520, 1000, 160, 18, '#5a3a22', OUT, 3) + P('M 530 1018 L 545 1044 L 560 1018 Z M 640 1018 L 655 1044 L 670 1018 Z', '#4a2e1a', OUT, 2);
-  s += R(534, 940, 34, 60, '#a8643a', OUT, 3, 6) + P('M 551 940 C 530 900 520 880 528 860 M 551 940 C 556 900 580 880 590 870 M 551 940 C 548 905 552 880 560 856', 'none', '#4a7a3a', 6);
+  s += R(534, 950, 34, 50, '#a8643a', OUT, 3, 6);
   s += R(590, 952, 30, 48, '#3a5a7a', OUT, 3, 5) + R(630, 960, 38, 40, '#c8b080', OUT, 3, 4) + R(628, 954, 42, 10, '#7a5a3a', OUT, 2, 3);
   return s;
 }
@@ -148,7 +148,7 @@ const H = 300, CX = 640, CHIN = 1170;
 const SK = '#f0c49c', SKS = '#c98e68', HA = '#3a2214', HAS = '#24140a', SH = '#3c6e8c', SHS = '#28506a', LW = 4;
 function personaje(T) {
   const br = Math.sin(T * 1.6) * 3;  // respiración
-  const sh = CHIN + 0.5 * H + br * 0.4, sw = 0.8 * H, wy = CHIN + 2 * H, ww = 0.55 * H;
+  const sh = CHIN + 0.3 * H + br * 0.4, sw = 0.8 * H, wy = CHIN + 2 * H, ww = 0.55 * H;
   let s = '';
   // brazos caídos (detrás del torso, se ven a los lados)
   for (const d of [-1, 1]) {
@@ -157,15 +157,15 @@ function personaje(T) {
     s += P(`M ${x1 + d * 34} ${y1 - 200} Q ${x1 + d * 38} ${y1 - 60} ${x1 + d * 34} ${y1} L ${x2 + d * 28} ${y2} L ${x2 + d * 10} ${y2} L ${x1 + d * 16} ${y1} Q ${x1 + d * 20} ${y1 - 100} ${x1 + d * 16} ${y1 - 200} Z`, SHS, 'none', 0, 'opacity=".9"');
   }
   // torso (camisa de cuello alto) con una sombra al lado derecho
-  const torso = `M ${CX - 0.19 * H} ${CHIN + 20} L ${CX - 0.2 * H} ${sh - 20} Q ${CX - sw + 60} ${sh - 22} ${CX - sw + 4} ${sh + 40} Q ${CX - sw + 4} ${sh + 260} ${CX - ww - 20} ${wy} L ${CX - ww - 30} 1960 L ${CX + ww + 30} 1960 L ${CX + ww + 20} ${wy} Q ${CX + sw - 4} ${sh + 260} ${CX + sw} ${sh + 50} Q ${CX + sw - 60} ${sh - 22} ${CX + 0.2 * H} ${sh - 20} L ${CX + 0.19 * H} ${CHIN + 20} Z`;
+  const torso = `M ${CX - 0.19 * H} ${CHIN + 4} L ${CX - 0.2 * H} ${sh - 30} Q ${CX - sw + 60} ${sh - 22} ${CX - sw + 4} ${sh + 40} Q ${CX - sw + 4} ${sh + 260} ${CX - ww - 20} ${wy} L ${CX - ww - 30} 1960 L ${CX + ww + 30} 1960 L ${CX + ww + 20} ${wy} Q ${CX + sw - 4} ${sh + 260} ${CX + sw} ${sh + 50} Q ${CX + sw - 60} ${sh - 22} ${CX + 0.2 * H} ${sh - 30} L ${CX + 0.19 * H} ${CHIN + 4} Z`;
   s += P(torso, SH, OUT, LW);
   s += P(`M ${CX + 60} ${sh} Q ${CX + sw - 30} ${sh} ${CX + sw - 6} ${sh + 60} Q ${CX + sw - 10} ${sh + 260} ${CX + ww + 16} ${wy} L ${CX + ww + 26} 1960 L ${CX + 120} 1960 Q ${CX + 150} ${sh + 300} ${CX + 60} ${sh} Z`, SHS, 'none', 0, 'opacity=".85"');
   // costura de las mangas y línea del brazo pegado al cuerpo
   for (const d of [-1, 1]) s += L(`M ${CX + d * (sw - 70)} ${sh - 6} Q ${CX + d * (sw - 96)} ${sh + 60} ${CX + d * (sw - 92)} ${sh + 130} L ${CX + d * (ww + 40)} 1960`, d > 0 ? '#1c3c52' : OUT, 3, 'opacity=".85"');
   // cuello de la camisa, botones y pliegues
-  s += P(`M ${CX - 0.21 * H} ${CHIN + 10} Q ${CX} ${CHIN + 40} ${CX + 0.21 * H} ${CHIN + 10} L ${CX + 0.22 * H} ${CHIN + 70} Q ${CX} ${CHIN + 96} ${CX - 0.22 * H} ${CHIN + 70} Z`, '#4a86a6', OUT, LW);
-  s += L(`M ${CX + 8} ${CHIN + 88} L ${CX + 26} 1960`, OUT, 3);
-  for (let i = 0; i < 5; i++) s += C(CX + 18 + i * 3.4, CHIN + 150 + i * 120, 7, '#e8d8b0', OUT, 2);
+  s += P(`M ${CX - 0.2 * H} ${CHIN + 2} Q ${CX} ${CHIN + 26} ${CX + 0.2 * H} ${CHIN + 2} L ${CX + 0.21 * H} ${CHIN + 34} Q ${CX} ${CHIN + 58} ${CX - 0.21 * H} ${CHIN + 34} Z`, '#4a86a6', OUT, LW);
+  s += L(`M ${CX + 8} ${CHIN + 54} L ${CX + 26} 1960`, OUT, 3);
+  for (let i = 0; i < 5; i++) s += C(CX + 18 + i * 3.4, CHIN + 110 + i * 120, 7, '#e8d8b0', OUT, 2);
   s += L(`M ${CX - sw + 40} ${sh + 120} Q ${CX - 120} ${sh + 160} ${CX - 60} ${sh + 260} M ${CX + sw - 50} ${sh + 140} Q ${CX + 110} ${sh + 190} ${CX + 70} ${sh + 300}`, SHS, 3, 'opacity=".8"');
   s += R(CX - ww - 24, wy - 24, 2 * ww + 48, 48, '#2a2a2a', OUT, LW, 6) + R(CX - 22, wy - 20, 44, 40, '#c8a040', OUT, 3, 4);
   // cuello
